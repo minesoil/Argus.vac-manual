@@ -7,11 +7,13 @@
 - [Watch the Galley B recovery and Office A regression](robot_control/navigation-v36/RESULTS.md)
 - [Read the 24 December home handoff and its original context](https://github.com/minesoil/Argus.vac-manual/pull/7/changes/532cb7a04753c019237fc4c33837dc17ed95973d)
 
-## 24 December 2026 · Argus-Direct manual controller
+## 24 December 2026 · Home handoff
+
+**[Read the original home handoff](robot_control/navigation-v31/HANDOFF-HOME-2026-12-24.md)** · [Motion evidence and simulation videos](robot_control/progress/2026-12-24-motion.md)
 
 [Connection guide, boot recovery and field results](robot_control/progress/2026-12-24-argus-direct.md)
 
-The Pi hosts the controller on Argus-Direct and sends manual commands to the Mega over USB. The latest handoff reports the camera and controller back online. Physical stopping and automatic obstacle protection remain unverified.
+The Pi hosts the controller on Argus-Direct and sends manual commands to the Mega over USB. The manual service was inactive at the end of the 24 December zero-output test. On 27 December, the camera and manual services were active. The later check sampled camera frames and LiDAR returns without requesting movement. Keep motor power disconnected. Powered autonomy and braking on the floor are unverified.
 
 ## Earlier navigation work · 20 December 2026
 

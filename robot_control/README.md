@@ -4,11 +4,13 @@
 
 The code lives in [Argus_Vac_Main_Code](https://github.com/minesoil/Argus_Vac_Main_Code/tree/work/v31-shadow/robot_control). Check the [24 December handoff](https://github.com/minesoil/Argus.vac-manual/pull/7/changes/532cb7a04753c019237fc4c33837dc17ed95973d) for the direct USB build. Older entries describe the setup in use on each date.
 
-## 24 December 2026 · Argus-Direct manual controller
+## 24 December 2026 · Home handoff
+
+**[Read the original home handoff](navigation-v31/HANDOFF-HOME-2026-12-24.md)** · [Motion evidence and simulation videos](progress/2026-12-24-motion.md)
 
 [Connection guide, boot recovery and field results](progress/2026-12-24-argus-direct.md)
 
-The Pi hosts the controller on Argus-Direct and sends manual commands to the Mega over USB. The latest handoff reports the camera and controller back online. Physical stopping and automatic obstacle protection remain unverified.
+The Pi hosts the controller on Argus-Direct and sends manual commands to the Mega over USB. The manual service was inactive at the end of the 24 December zero-output test. On 27 December, the camera and manual services were active. The later check sampled camera frames and LiDAR returns without requesting movement. Keep motor power disconnected. Powered autonomy and braking on the floor are unverified.
 
 **20 December 2026** · [V3.2 handoff](navigation-v31/HANDOFF-V32.md) · [20 December field record](progress/2026-12-20-v32.md) · [Stationary checks](navigation-v31/FLOOR-CHECK.md)
 

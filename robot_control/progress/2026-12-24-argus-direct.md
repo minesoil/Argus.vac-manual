@@ -8,6 +8,28 @@ The installed V3.3 manual controller uses the Orange Pi and USB Mega. The ESP32 
 
 Manual speed defaults to 35% and can reach 100%. The joystick requires fresh video. Releasing it requests Stop, and the Mega has an independent 350 ms command timeout. Manual driving has **no automatic obstacle guard**. Keep motor power disconnected for bench checks. Acknowledged zero targets do not establish physical braking or wheel direction. Powered stopping and floor operation remain unverified.
 
+## Front clearance reference · 24 December
+
+Justin measured **70 mm (7 cm) from the centre of the C1 rotation axis to the front edge of the robot**, horizontally along the robot's forward direction. This is a body dimension, not a braking distance or a safety margin.
+
+For a flat box square to the robot, use the forward distance from the scanner to the face, then subtract 70 mm to get the gap ahead of the nose. A box 250 mm ahead of the nose should be about 320 mm from the C1 on the robot's centreline. This is a placement example, not a test result. Do not subtract 70 mm from an oblique range without projecting it onto the forward axis first.
+
+The [earlier profile](2026-12-16-navigation.md) places the C1 80 mm ahead of the drive axle. That is a different offset. Justin confirmed that the [370 mm tire span](../V1-BUILD-PLAN.md) runs from the outside of the left tire to the outside of the right tire. Using 185 mm per side for the body assumes the sensor is centred and nothing projects beyond the tires. Measure both sides of the assembled robot before using that width for clearance decisions.
+
+## Parked box check · 24 December
+
+With drive power disconnected, a read-only diagnostic sampled the manual controller's C1 feed. The camera confirmed the scene changes. The diagnostic checked 400 mm ahead of the nose across a provisional 185 mm on each side of the scanner, using the configured 7.5° front angle. All 180 samples had advancing sequence numbers, met the 300 ms freshness limit and contained returns in each of the 36 forward 5° sectors.
+
+| Scene | Median nearest forward gap in estimated width | Median centre gap | Sampled zone |
+| --- | ---: | ---: | --- |
+| Original box placement | 972 mm | 1,457 mm | 60/60 CLEAR |
+| Box removed | 1,422 mm | 1,458 mm | 60/60 CLEAR |
+| Upright box placed close | 210 mm | 262 mm | 60/60 BLOCKED |
+
+Gaps are forward projections minus the 70 mm nose offset. The centre statistic uses rays within 2° of the configured forward direction. The first placement mainly changed returns to the left of centre. In the close trial the camera showed a roughly centred face, but LiDAR changes were asymmetric. Verify alignment with measured targets before making steering decisions. These are not ground-truth distances or a complete edge test.
+
+**CLEAR only describes the sampled area at LiDAR height.** This was not an automatic braking test. During USB recovery the camera and Mega reappeared, but the running controller still held the disconnected Mega serial device. Live sensors and a running web server did not prove a working motor link. No drive commands were issued by the diagnostic.
+
 ## What happened
 
 | Observation | Evidence and outcome |
@@ -38,3 +60,21 @@ The handoff describes temporary forwarding, masquerading and a port 80 redirect 
 The last Pi software run passed 39 tests before the final buffering change. The manual service, camera feed and C1 were checked while stopped. V3.4 and V3.5 navigation studies remain offline experiments.
 
 [Code and service details](https://github.com/minesoil/Argus_Vac_Main_Code/blob/work/v31-shadow/robot_control/argus_avoidance/V33.md) · [Hotspot recovery](https://github.com/minesoil/Argus_Vac_Main_Code/blob/work/v31-shadow/robot_control/argus_avoidance/tools/wifi33/README.md)
+
+## Supervised qualification update · 24 December
+
+[Code PR #11](https://github.com/minesoil/Argus_Vac_Main_Code/pull/11) contains the USB guard, parked replay and zero-output trial at 7c2feac. The three results below answer different questions.
+
+- **Manual, wheels raised:** both wheels turned and stopped after a single 10% command was not renewed. The Pi reported lease expiry and zero targets by 496 ms, before the backup Stop at 601 ms. This does not isolate the Mega watchdog or establish floor stopping distance.
+- **Simulated wheels, live C1:** the bounded straight run ended at the half-second limit. A separate injected obstacle stopped simulated output on the next observation.
+- **Real USB, motor supply disconnected:** the three-second attempt timed out disarmed before three consecutive complete revolutions. Missing-bin counts were 5: 8, 15: 5, 48: 5. These are per-bin counts, not a total of distinct failed sweeps. No arm or drive frames were issued. Calibration was unchanged and both USB ports were released. The manual controller and legacy bridge were left inactive.
+
+### Six-second startup window: motor-off test passed
+
+Two sensor-only tests first got three complete scans in a row at 3.19 and 3.31 seconds. The old test gave up at three seconds. [Revision e8e1d1b](https://github.com/astra-openclaw/Argus_Vac_Main_Code/commit/e8e1d1b9869eeacac493431eeaf9849dbfb0705f) gives the scanner six seconds to get ready **before** arming. It does not relax the rules while running.
+
+- After 3.398 seconds, scan 15 completed the readiness check.
+- Scans 16–18 agreed on straight travel. On scans 18–22 the Mega confirmed all five messages. Each requested zero speed on both wheels.
+- The half-second timer ended the trial. The controller confirmed stopped targets and released both USB ports. Calibration stayed unchanged.
+
+This proves the decision and communication chain worked in this trial, not that the robot can brake on the floor. The drive supply was disconnected. A separate powered controller, tested motion limits and supervised approval are still needed. The manual service was left inactive.

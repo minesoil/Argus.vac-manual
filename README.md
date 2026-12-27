@@ -4,11 +4,13 @@
 
 Open the missing-scan lesson for a five-second experiment you can run without the robot. For the physical build, read the [home handoff](https://github.com/minesoil/Argus.vac-manual/pull/7/changes/532cb7a04753c019237fc4c33837dc17ed95973d) and its [pinned source](https://github.com/astra-openclaw/Argus_Vac_Main_Code/tree/131f9b81d0e6f06f30abad943a199a06e61c7aea) before using older setup notes.
 
-## 24 December 2026 · Argus-Direct manual controller
+## 24 December 2026 · Home handoff
+
+**[Read the original home handoff](robot_control/navigation-v31/HANDOFF-HOME-2026-12-24.md)** · [Motion evidence and simulation videos](robot_control/progress/2026-12-24-motion.md)
 
 [Connection guide, boot recovery and field results](robot_control/progress/2026-12-24-argus-direct.md)
 
-The Pi hosts the controller on Argus-Direct and sends manual commands to the Mega over USB. The latest handoff reports the camera and controller back online. Physical stopping and automatic obstacle protection remain unverified.
+The Pi hosts the controller on Argus-Direct and sends manual commands to the Mega over USB. The manual service was inactive at the end of the 24 December zero-output test. On 27 December, the camera and manual services were active. The later check sampled camera frames and LiDAR returns without requesting movement. Keep motor power disconnected. Powered autonomy and braking on the floor are unverified.
 
 ## Earlier V3.2 field work · 20 December 2026
 
