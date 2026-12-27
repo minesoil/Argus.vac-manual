@@ -1,5 +1,9 @@
 # Argus robot control
 
+[Missing-scan coding exercise](LEARN.md) · [Version history](TIMELINE.md) · [V3.6 results and replays](navigation-v36/RESULTS.md)
+
+The code lives in [Argus_Vac_Main_Code](https://github.com/minesoil/Argus_Vac_Main_Code/tree/work/v31-shadow/robot_control). Check the [24 December handoff](https://github.com/minesoil/Argus.vac-manual/pull/7/changes/532cb7a04753c019237fc4c33837dc17ed95973d) for the direct USB build. Older entries describe the setup in use on each date.
+
 ## 24 December 2026 · Argus-Direct manual controller
 
 [Connection guide, boot recovery and field results](progress/2026-12-24-argus-direct.md)

@@ -1,5 +1,12 @@
 # Document index
 
+## 27 December 2026 · Learn and compare
+
+- [Write a test for a missing LiDAR scan](robot_control/LEARN.md)
+- [Follow the build from the first sensor check to the latest simulation](robot_control/TIMELINE.md)
+- [Watch the Galley B recovery and Office A regression](robot_control/navigation-v36/RESULTS.md)
+- [Read the 24 December home handoff and its original context](https://github.com/minesoil/Argus.vac-manual/pull/7/changes/532cb7a04753c019237fc4c33837dc17ed95973d)
+
 ## 24 December 2026 · Argus-Direct manual controller
 
 [Connection guide, boot recovery and field results](robot_control/progress/2026-12-24-argus-direct.md)

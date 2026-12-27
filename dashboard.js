@@ -7,7 +7,59 @@ const DEFAULT_FILE = 'robot_control/PROJECT-STATUS.md';
 const CACHE_KEY = `argus-tree-v1:${REPO}:${BRANCH}`;
 const MAX_TEXT = 1024 * 1024;
 const $ = id => document.getElementById(id);
-const state = { files: [], ref: BRANCH, selected: '', text: '', filter: 'all', source: false, request: 0, ready: false, archive: {} };
+const SITE_NOTES = new Set([
+  DEFAULT_FILE,
+  'robot_control/LEARN.md',
+  'robot_control/TIMELINE.md',
+  'robot_control/navigation-v36/RESULTS.md',
+  'robot_control/progress/2026-12-16-navigation.md'
+]);
+const SITE_V36_MEDIA = new Set([
+  'robot_control/navigation-v36/galley-comparison.svg',
+  'robot_control/navigation-v36/replays/galley-b.mp4',
+  'robot_control/navigation-v36/replays/office-a.mp4'
+]);
+// The bundled historical catalog predates these pages and videos.
+const SITE_FILES = new Set([
+  ...SITE_NOTES,
+  ...SITE_V36_MEDIA,
+  'robot_control/navigation-v2/IMPLEMENTATION-ROADMAP.md',
+  'robot_control/navigation-v2/MISSION-CONTROL.md',
+  'robot_control/navigation-v2/README.md',
+  'robot_control/navigation-v2/RECOVERY-AND-SAFETY.md',
+  'robot_control/navigation-v2/RESULTS.md',
+  'robot_control/navigation-v2/SENSOR-INTEGRATION.md',
+  'robot_control/navigation-v2/STATE-MACHINE.md',
+  'robot_control/navigation-v2/SYSTEM-ARCHITECTURE.md',
+  'robot_control/navigation-v2/TESTING-AND-VALIDATION.md',
+  'robot_control/navigation-v2/replays/Argus-Delay.mp4',
+  'robot_control/navigation-v2/replays/Argus-Pivot-Comparison.mp4',
+  'robot_control/navigation-v2/replays/Argus-Recovery.mp4',
+  'robot_control/navigation-v2/replays/Argus-Robustness.mp4',
+  'robot_control/navigation-v2/replays/Argus-Route-Comparison.mp4',
+  'robot_control/navigation-v2/replays/Argus-V2-Simulation.mp4',
+  'robot_control/navigation-v3/RESULTS.md',
+  'robot_control/navigation-v3/replays/comparison.mp4',
+  'robot_control/navigation-v3/replays/hour.mp4',
+  'robot_control/navigation-v3/replays/new-rooms.mp4',
+  'robot_control/navigation-v31/RESULTS.md',
+  'robot_control/navigation-v31/FLOOR-CHECK.md',
+  'robot_control/navigation-v31/HANDOFF-V32.md',
+  'robot_control/navigation-v31/replays/comparison.mp4',
+  'robot_control/navigation-v31/replays/hour.mp4',
+  'robot_control/navigation-v31/replays/new-rooms.mp4',
+  'robot_control/progress/2026-11-14-c1-laptop-bench-test.md',
+  'robot_control/progress/2026-11-22-wall-follow-demo.md',
+  'robot_control/progress/2026-12-18-classroom.md',
+  'robot_control/progress/2026-12-19-navigation-v2.md',
+  'robot_control/progress/2026-12-20-v32.md',
+  'robot_control/progress/2026-12-24-argus-direct.md'
+]);
+const state = {
+  files: new Map(), repositoryPaths: new Set(), repositoryLoaded: false, ref: BRANCH,
+  selected: '', text: '', local: false, filter: 'all', source: false,
+  request: 0, ready: false, archive: {}
+};
 const codeExtensions = new Set(['py','js','ts','cpp','c','h','ino','json','yaml','yml','cfg','conf','xml','html','css','ps1','sh','toml','example']);
 const imageExtensions = new Set(['png','jpg','jpeg','gif','webp','svg','avif']);
 function ext(path) { return path.split('/').pop().split('.').pop().toLowerCase(); }
@@ -17,18 +69,60 @@ function fileKind(path) {
   return codeExtensions.has(ext(path)) || path.endsWith('/argus') ? 'code' : 'other';
 }
 function encodedPath(path) { return path.split('/').map(encodeURIComponent).join('/'); }
-function rawURL(path) { return `https://raw.githubusercontent.com/${REPO}/${state.ref}/${encodedPath(path)}`; }
+function rawURL(path) { return rawPrefix() + encodedPath(path); }
+function rawPrefix() { return `https://raw.githubusercontent.com/${REPO}/${state.ref}/`; }
 function githubURL(path) { return `https://github.com/${REPO}/blob/${state.ref}/${encodedPath(path)}`; }
+function siteURL(path) { return new URL(encodedPath(path), document.baseURI).href; }
+function fileHash(path, section = '') {
+  return '#file=' + encodeURIComponent(path) + (section ? '&section=' + encodeURIComponent(section) : '');
+}
+function prefersSiteCopy(path) {
+  return SITE_NOTES.has(path) || SITE_V36_MEDIA.has(path) ||
+    (SITE_FILES.has(path) && !state.repositoryPaths.has(path));
+}
 function el(tag, text, className) { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
 function setNotice(message) { $('notice').textContent = message; $('notice').hidden = !message; }
 function safeURL(value, path) {
   try {
     if (/^[a-z][a-z\d+.-]*:/i.test(value) && !/^https?:/i.test(value)) return null;
-    if (value.startsWith('#')) return null;
-    const base = rawURL(path.slice(0, path.lastIndexOf('/') + 1));
-    const url = new URL(value, base);
+    const url = new URL(value, rawURL(path));
     return ['https:', 'http:'].includes(url.protocol) ? url : null;
   } catch { return null; }
+}
+function markdownLink(parent, label, target, isImage, path) {
+  const url = safeURL(target, path);
+  if (!url) return false;
+
+  let repositoryPath, section;
+  try {
+    if (url.href.startsWith(rawPrefix())) {
+      const rawPath = new URL(rawPrefix()).pathname;
+      repositoryPath = decodeURIComponent(url.pathname.slice(rawPath.length));
+      section = decodeURIComponent(url.hash.slice(1));
+    }
+  } catch { return false; }
+
+  if (isImage) {
+    const img = el('img');
+    img.alt = label;
+    img.loading = 'lazy';
+    if (state.local && repositoryPath && !url.hash) {
+      img.onerror = () => { img.onerror = null; img.src = url.href; };
+      img.src = siteURL(repositoryPath);
+    } else img.src = url.href;
+    parent.append(img);
+  } else {
+    const a = el('a', label);
+    if (repositoryPath && state.files.has(repositoryPath)) {
+      a.href = fileHash(repositoryPath, section);
+    } else {
+      a.href = url.href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+    parent.append(a);
+  }
+  return true;
 }
 // Build markdown with DOM nodes; embedded HTML is displayed as text, never executed.
 function inline(parent, text, path) {
@@ -41,18 +135,8 @@ function inline(parent, text, path) {
     else if (token.startsWith('**')) parent.append(el('strong', token.slice(2,-2)));
     else {
       const parts = token.match(/^(!?)\[([^\]]*)\]\(([^)]+)\)$/);
-      const url = safeURL(parts[3], path);
-      if (!url) parent.append(document.createTextNode(token));
-      else if (parts[1]) { const img = el('img'); img.src = url.href; img.alt = parts[2]; img.loading = 'lazy'; parent.append(img); }
-      else {
-        const a = el('a', parts[2]);
-        const rawPrefix = `https://raw.githubusercontent.com/${REPO}/${state.ref}/`;
-        if (url.href.startsWith(rawPrefix)) {
-          const target = decodeURIComponent(url.href.slice(rawPrefix.length));
-          a.href = state.files.some(f => f.path === target) ? '#file=' + encodeURIComponent(target) : url.href;
-        } else a.href = url.href;
-        if (!a.getAttribute('href').startsWith('#')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-        parent.append(a);
+      if (!markdownLink(parent, parts[2], parts[3], Boolean(parts[1]), path)) {
+        parent.append(document.createTextNode(token));
       }
     }
     start = match.index + token.length;
@@ -61,6 +145,7 @@ function inline(parent, text, path) {
 }
 function markdown(text, path) {
   const root = document.createDocumentFragment(), lines = text.replace(/\r/g,'').split('\n');
+  const headingIds = new Set();
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
@@ -71,14 +156,30 @@ function markdown(text, path) {
       i++; const pre = el('pre'); pre.append(el('code',code.join('\n'))); root.append(pre); continue;
     }
     const heading = line.match(/^(#{1,6})\s+(.+?)\s*#*$/);
-    if (heading) { const h = el('h'+heading[1].length); inline(h,heading[2],path); root.append(h); i++; continue; }
+    if (heading) {
+      const h = el('h' + heading[1].length);
+      inline(h, heading[2], path);
+      const slug = h.textContent.toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, '').replace(/ /g, '-');
+      let id = 'section-' + slug;
+      for (let suffix = 1; headingIds.has(id); suffix++) id = `section-${slug}-${suffix}`;
+      headingIds.add(id);
+      h.id = id;
+      h.tabIndex = -1;
+      root.append(h);
+      i++;
+      continue;
+    }
     if (/^\s*([-*_])(?:\s*\1){2,}\s*$/.test(line)) { root.append(el('hr')); i++; continue; }
     if (line.includes('|') && i+1 < lines.length && /^\s*\|?\s*:?-{3,}/.test(lines[i+1])) {
       const table=el('table'), header=el('thead'), body=el('tbody');
       const row=(value,tag)=>{const tr=el('tr');value.trim().replace(/^\||\|$/g,'').split('|').forEach(v=>{const cell=el(tag);inline(cell,v.trim(),path);tr.append(cell);});return tr;};
       header.append(row(line,'th')); i+=2;
       while(i<lines.length && lines[i].includes('|') && lines[i].trim()) body.append(row(lines[i++],'td'));
-      table.append(header,body);root.append(table);continue;
+      table.append(header,body);
+      const scroll = el('div', undefined, 'table-scroll');
+      scroll.append(table);
+      root.append(scroll);
+      continue;
     }
     if (/^\s*(?:[-*+] |\d+\. )/.test(line)) {
       const ordered=/^\s*\d+\./.test(line), list=el(ordered?'ol':'ul');
@@ -114,6 +215,8 @@ const explanations = {
   'ManualGuard.h': 'The ESP32 assisted-mode stop latch, forward bounds and independent camera-guard expiry. Clear reports never resume driving.',
   'obstacles.py': 'Calibrated floor-appearance comparison and a local annotated preview. It does not measure distance or directly command motors.',
   'manual_guard.py': 'Checks frame freshness and reports clear, blocked or fault over the single serial owner using a scoped token and increasing sequence.',
+  'LEARN.md': 'A starting route through the Argus code, with a small offline exercise.',
+  'TIMELINE.md': 'The dated build record, including hardware checks and simulator experiments.',
   'PROJECT-STATUS.md': 'Recorded hardware results, deployment status and open questions.',
   '2026-12-16-navigation.md': 'Two powered corner trials, the difference between simulated and measured clearance, and a proposed approach to room coverage.',
   'PHONE-START-DESIGN.md': 'How a phone request reaches the Pi follower, how Stop invalidates it, and which installation and hardware checks still need to happen.',
@@ -145,97 +248,381 @@ function explain(path) {
   if(fileKind(path)==='docs') return ['Project documentation. The rendered view makes the text easier to read; the source view shows the exact committed file. Its date and stated scope determine whether it describes plans or verified results.', 'General explanation for a new documentation file; add a specific entry in dashboard.js when needed.'];
   return ['A repository file available in its original form. Its folder and source provide context. This dashboard has no reviewed, file-specific explanation for it yet.', 'New files appear automatically; this fallback avoids inventing their purpose.'];
 }
+function updateExplanation() {
+  const [explanation, origin] = explain(state.selected);
+  $('file-explanation').textContent = explanation;
+  $('explanation-origin').textContent = origin;
+}
+
+function setFiles(repositoryFiles) {
+  const combined = new Map(repositoryFiles.map(file => [file.path, file]));
+  state.repositoryPaths = new Set(combined.keys());
+  for (const path of SITE_FILES) {
+    if (!combined.has(path)) combined.set(path, { path });
+  }
+  state.files = new Map([...combined].sort(([a], [b]) => a.localeCompare(b)));
+}
+
 function renderFiles() {
-  const query=$('search').value.toLowerCase().trim();
-  const files=state.files.filter(f=>(state.filter==='all'||(state.filter==='archive'?f.path.startsWith('archive/'):fileKind(f.path)===state.filter))&&(f.path+' '+(state.archive[f.path]?.title||'')).toLowerCase().includes(query));
-  $('file-count').textContent=`${files.length} / ${state.files.length}`;
-  const tree=$('file-tree');tree.replaceChildren();
-  const groups=new Map([['',tree]]);
-  files.forEach(file=>{
-    const parts=file.path.split('/');let prefix='';
-    for(let i=0;i<parts.length-1;i++) {const parent=prefix;prefix+=(prefix?'/':'')+parts[i];if(!groups.has(prefix)){const d=el('details');d.open=Boolean(query)||state.selected.startsWith(prefix+'/')||parts.length<3;d.append(el('summary',parts[i]));groups.get(parent).append(d);groups.set(prefix,d);}}
-    const link=el('a',undefined,'file-link'+(file.path===state.selected?' selected':''));link.href='#file='+encodeURIComponent(file.path);link.title=file.path;if(file.path===state.selected)link.setAttribute('aria-current','page');link.append(el('span',fileKind(file.path)==='docs'?'▤':'◇','file-icon'),el('span',parts.at(-1)));groups.get(prefix).append(link);
+  const query = $('search').value.toLowerCase().trim();
+  const files = [...state.files.values()].filter(file => {
+    const matchesFilter = state.filter === 'all' || (state.filter === 'archive'
+      ? file.path.startsWith('archive/') : fileKind(file.path) === state.filter);
+    const label = file.path + ' ' + (state.archive[file.path]?.title || '');
+    return matchesFilter && label.toLowerCase().includes(query);
   });
-  if(!files.length)tree.append(el('p','No files match this search.','empty'));
+  $('file-count').textContent = `${files.length} / ${state.files.size}`;
+
+  const tree = $('file-tree');
+  tree.replaceChildren();
+  const groups = new Map([['', tree]]);
+  for (const file of files) {
+    const parts = file.path.split('/');
+    let prefix = '';
+    for (const folder of parts.slice(0, -1)) {
+      const parent = prefix;
+      prefix += (prefix ? '/' : '') + folder;
+      if (!groups.has(prefix)) {
+        const details = el('details');
+        details.open = Boolean(query) || state.selected.startsWith(prefix + '/') || parts.length < 3;
+        details.append(el('summary', folder));
+        groups.get(parent).append(details);
+        groups.set(prefix, details);
+      }
+    }
+    const selected = file.path === state.selected;
+    const link = el('a', undefined, selected ? 'file-link selected' : 'file-link');
+    link.href = fileHash(file.path);
+    link.title = file.path;
+    if (selected) link.setAttribute('aria-current', 'page');
+    const icon = el('span', fileKind(file.path) === 'docs' ? '▤' : '◇', 'file-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    link.append(icon, el('span', parts.at(-1)));
+    groups.get(prefix).append(link);
+  }
+  if (!files.length) tree.append(el('p', 'No files match this search.', 'empty'));
 }
+
+function currentFileURL() {
+  return state.local ? siteURL(state.selected) : rawURL(state.selected);
+}
+
+function updateFileLinks() {
+  const github = $('github-file');
+  const hasRemoteFile = state.repositoryPaths.has(state.selected);
+  github.href = hasRemoteFile ? githubURL(state.selected) : `https://github.com/${REPO}`;
+  github.textContent = hasRemoteFile ? 'Open in GitHub ↗' : 'Manual on GitHub ↗';
+  $('download').href = currentFileURL();
+}
+
 function renderContent() {
-  const area=$('file-content');area.replaceChildren();
-  const type=ext(state.selected);
-  if(imageExtensions.has(type) && !state.source){const img=el('img');img.src=rawURL(state.selected);img.alt=state.selected;img.onerror=()=>setNotice('Image could not be loaded. Open the raw file to inspect it.');area.append(img);}
-  else if(imageExtensions.has(type))area.append(el('p','Image source is available through Raw file.','empty'));
-  else if(type==='mp4') {
-    const video=el('video');
-    video.controls=true;
-    video.preload='none';
-    video.playsInline=true;
-    video.setAttribute('aria-label',$('file-name').textContent);
-    video.onerror=()=>{
-      if(area.contains(video))setNotice('Video playback unavailable. Use Raw file to download this replay.');
+  const area = $('file-content');
+  const type = ext(state.selected);
+  area.replaceChildren();
+
+  if (imageExtensions.has(type) && !state.source) {
+    const img = el('img');
+    img.src = currentFileURL();
+    img.alt = state.selected;
+    img.onerror = () => {
+      if (area.contains(img)) setNotice('Image could not be loaded. Try the Raw file link.');
     };
-    video.src=rawURL(state.selected);
+    area.append(img);
+  } else if (imageExtensions.has(type)) {
+    area.append(el('p', 'Image source is available through Raw file.', 'empty'));
+  } else if (type === 'mp4') {
+    const video = el('video');
+    video.controls = true;
+    video.preload = 'none';
+    video.playsInline = true;
+    video.setAttribute('aria-label', $('file-name').textContent);
+    video.onerror = () => {
+      if (!area.contains(video)) return;
+      if (!state.local && SITE_FILES.has(state.selected)) {
+        state.local = true;
+        $('file-meta').textContent = 'MP4 · Site copy';
+        updateFileLinks();
+        video.src = currentFileURL();
+        return;
+      }
+      setNotice('Video playback unavailable. Use Raw file to download this replay.');
+    };
+    video.src = currentFileURL();
     area.append(video);
+  } else if (['mp3', 'm4a', 'wav', 'ogg'].includes(type)) {
+    const audio = el('audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.src = currentFileURL();
+    area.append(audio);
+  } else if (type === 'pdf') {
+    const frame = el('iframe');
+    frame.title = 'PDF preview';
+    frame.src = currentFileURL();
+    frame.setAttribute('sandbox', '');
+    area.append(frame, el('p', 'If your browser cannot display the PDF, use Raw file.'));
+  } else if (!state.text && !['md', 'txt'].includes(type)) {
+    area.append(el('p', 'Use Raw file to download this format.', 'empty'));
+    const record = state.archive[state.selected];
+    if (record?.readable) {
+      const link = el('a', 'Read the extracted text →');
+      link.href = fileHash(record.readable);
+      area.append(link);
+    }
+  } else if (type === 'md' && !state.source) {
+    area.append(markdown(state.text, state.selected));
+  } else {
+    area.append(codeView(state.text, !state.source && fileKind(state.selected) === 'code'));
   }
-  else if(['mp3','m4a','wav','ogg'].includes(type)) {const audio=el('audio');audio.controls=true;audio.preload='none';audio.src=rawURL(state.selected);area.append(audio);}
-  else if(type==='pdf') {const frame=el('iframe');frame.title='PDF preview';frame.src=rawURL(state.selected);frame.setAttribute('sandbox','');area.append(frame);area.append(el('p','If your browser cannot display the PDF, use Raw file.'));}
-  else if(!state.text && !['md','txt'].includes(type)) {area.append(el('p','Use Raw file to download this format.','empty'));const record=state.archive[state.selected];if(record?.readable){const a=el('a','Read the extracted text →');a.href='#file='+encodeURIComponent(record.readable);area.append(a);}}
-  else if(type==='md'&&!state.source)area.append(markdown(state.text,state.selected));
-  else area.append(codeView(state.text,!state.source&&fileKind(state.selected)==='code'));
 }
+
+async function readText(path, preferLocal) {
+  for (const local of [preferLocal, !preferLocal]) {
+    try {
+      const response = await fetch(local ? siteURL(path) : rawURL(path), {
+        cache: local ? 'no-cache' : 'default'
+      });
+      if (!response.ok) continue;
+      if (local && ext(path) !== 'html' && response.headers.get('content-type')?.includes('text/html')) continue;
+      return { text: await response.text(), local };
+    } catch {
+      // Try the other copy if the server or connection is unavailable.
+    }
+  }
+  throw Error('The preview could not be downloaded. Try Refresh or open the manual in GitHub.');
+}
+
 async function openFile(path) {
-  const request=++state.request;
-  state.selected=path;state.text='';state.ready=false;renderFiles();
-  $('file-name').textContent=path.split('/').pop();$('breadcrumb').textContent=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'REPOSITORY ROOT';$('file-meta').textContent='Loading…';
-  $('github-file').href=githubURL(path);$('download').href=rawURL(path);$('copy').disabled=true;
-    const [explanation,origin]=explain(path);$('file-explanation').textContent=explanation;$('explanation-origin').textContent=origin;
-  const area=$('file-content');area.setAttribute('aria-busy','true');area.replaceChildren(el('p','Loading file…','empty'));setNotice('');
+  const request = ++state.request;
+  const file = state.files.get(path);
+  const type = ext(path);
+  const area = $('file-content');
+  state.selected = path;
+  state.text = '';
+  state.ready = false;
+  state.local = prefersSiteCopy(path);
+
+  renderFiles();
+  $('file-name').textContent = path.split('/').pop();
+  $('breadcrumb').textContent = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : 'Repository root';
+  $('file-meta').textContent = 'Loading…';
+  $('copy').disabled = true;
+  updateFileLinks();
+  updateExplanation();
+  area.setAttribute('aria-busy', 'true');
+  area.replaceChildren(el('p', 'Loading file…', 'empty'));
+  setNotice('');
+
   try {
-    const file=state.files.find(f=>f.path===path);if(!file)throw Error('This path is not in the current repository. Choose a file from the browser.');
-    if(imageExtensions.has(ext(path))){state.ready=true;$('file-meta').textContent=`Image · ${Math.ceil((file.size||0)/1024)} KB`;renderContent();return;}
-    if(['pdf','mp4','mp3','m4a','wav','ogg','pptx','docx','xlsx','stl','step','stp','shapr','fzz','fz','fzpz','iam','ipt','tflite','pgm','dae','ico'].includes(ext(path))){state.ready=true;$('file-meta').textContent=`${ext(path).toUpperCase()} · ${Math.ceil((file.size||0)/1024)} KB`;renderContent();return;}
-    if(file.size>MAX_TEXT)throw Error('This file is larger than the 1 MB preview limit. Open it in GitHub or use Raw file.');
-    const response=await fetch(rawURL(path));if(!response.ok)throw Error(`GitHub returned ${response.status}. Try Refresh or open the file in GitHub.`);
-    const text=await response.text();if(request!==state.request)return;
-    if(text.length>MAX_TEXT||text.includes('\u0000'))throw Error('This format is available as a raw download. Text preview is unavailable.');
-    state.text=text;state.ready=true;$('copy').disabled=false;
-    $('file-meta').textContent=`${ext(path).toUpperCase()} · ${text.split('\n').length} lines · ${Math.max(1,Math.ceil((file.size||text.length)/1024))} KB · ${state.ref===BRANCH?'main':state.ref.slice(0,7)}`;
+    if (!file) throw Error('This path is unavailable. Choose a file from the browser.');
+    if (imageExtensions.has(type) || ['pdf','mp4','mp3','m4a','wav','ogg','pptx','docx','xlsx','stl','step','stp','shapr','fzz','fz','fzpz','iam','ipt','tflite','pgm','dae','ico'].includes(type)) {
+      const size = file.size ? ` · ${Math.ceil(file.size / 1024)} KB` : '';
+      $('file-meta').textContent = type.toUpperCase() + size + (state.local ? ' · Site copy' : '');
+    } else {
+      if (file.size > MAX_TEXT) throw Error('This file is larger than the 1 MB preview limit. Open it in GitHub or use Raw file.');
+      const { text, local } = await readText(path, state.local);
+      if (request !== state.request) return;
+      if (text.length > MAX_TEXT || text.includes('\u0000')) {
+        throw Error('This format is available as a raw download. Text preview is unavailable.');
+      }
+      state.text = text;
+      state.local = local;
+      $('copy').disabled = false;
+      updateFileLinks();
+      const label = local ? 'Site copy' : state.ref.slice(0, 7);
+      const size = Math.max(1, Math.ceil((local ? new Blob([text]).size : file.size || text.length) / 1024));
+      $('file-meta').textContent = `${type.toUpperCase()} · ${text.split('\n').length} lines · ${size} KB · ${label}`;
+    }
+    state.ready = true;
     renderContent();
-  }catch(error){if(request===state.request){setNotice(error.message);area.replaceChildren(el('p','Preview unavailable. The original file is still accessible using the links above.','empty'));$('file-meta').textContent='Preview unavailable';}}
-  finally{if(request===state.request)area.setAttribute('aria-busy','false');}
+  } catch (error) {
+    if (request !== state.request) return;
+    setNotice(error.message);
+    area.replaceChildren(el('p', 'Preview unavailable.', 'empty'));
+    $('file-meta').textContent = 'Preview unavailable';
+  } finally {
+    if (request === state.request) area.setAttribute('aria-busy', 'false');
+  }
 }
-function route() {let path;try{path=new URLSearchParams(location.hash.slice(1)).get('file')||DEFAULT_FILE;}catch{path=DEFAULT_FILE;}openFile(path);}
-async function jsonFetch(url) {const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);try{const r=await fetch(url,{signal:controller.signal});if(!r.ok)throw Error(`GitHub ${r.status}`);return await r.json();}finally{clearTimeout(timeout);}}
-async function loadRepository() {
-  $('refresh').disabled=true;$('sync-label').textContent='Checking latest commit…';
-  let source='GitHub';
+
+function setFileList(open) {
+  const toggle = $('file-list-toggle');
+  toggle.closest('.sidebar').toggleAttribute('data-tree-open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.textContent = open ? 'Hide file list' : 'Show file list';
+}
+
+async function route({ initial = false, reveal = false, reload = false } = {}) {
+  const hash = location.hash;
+  const params = new URLSearchParams(hash.slice(1));
+  const file = params.get('file');
+  if (hash && !file && !initial) return;
+  const path = file || DEFAULT_FILE;
+  const section = params.get('section');
+  if (section && state.source) setSource(false);
+
+  let loading;
+  if (state.repositoryLoaded || SITE_NOTES.has(path) || SITE_V36_MEDIA.has(path)) {
+    if (reload || !state.ready || state.selected !== path) loading = openFile(path);
+  }
+  if (file && reveal) {
+    setFileList(false);
+    $('viewer').focus({ preventScroll: true });
+    $('viewer').scrollIntoView();
+  }
+
+  await loading;
+  if (section && location.hash === hash && state.selected === path && state.ready) {
+    const heading = $('section-' + section);
+    if (heading) {
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView();
+    }
+  }
+}
+
+async function jsonFetch(url) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const branch=await jsonFetch(`${API}/branches/${BRANCH}`);
-    const tree=await jsonFetch(`${API}/git/trees/${branch.commit.sha}?recursive=1`);
-    if(tree.truncated)throw Error('Repository exceeds the recursive listing limit');
-    const data={ref:branch.commit.sha,files:tree.tree.filter(f=>f.type==='blob').map(({path,size})=>({path,size})),savedAt:Date.now()};
-    state.files=data.files;state.ref=data.ref;
-    try{localStorage.setItem(CACHE_KEY,JSON.stringify(data));}catch{/* Storage can be disabled. */}
-  } catch(error) {
-    let data;try{data=JSON.parse(localStorage.getItem(CACHE_KEY));}catch{/* No cache. */}
-    if(data&&Array.isArray(data.files)&&typeof data.ref==='string'){source='Cached listing';state.files=data.files;state.ref=data.ref;}
-    else {try{const snapshot=await jsonFetch('catalog.json');state.files=snapshot.files;state.ref=snapshot.ref;source='Bundled snapshot';}catch{state.files=[];}}
-    if(!state.files.length){$('sync-label').textContent='GitHub unavailable';$('file-tree').replaceChildren(el('p','Cannot load files. Try Refresh or open GitHub.','empty'));$('file-content').replaceChildren(el('p','Repository unavailable. Check your connection and try Refresh.','empty'));$('file-content').setAttribute('aria-busy','false');$('refresh').disabled=false;return;}
+    const response = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
+    if (!response.ok) throw Error(`Could not load the listing (HTTP ${response.status}).`);
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
   }
-  state.files.sort((a,b)=>a.path.localeCompare(b.path));
-  if(state.files.some(f=>f.path==='archive/manifest.json')) {
-    try {const manifest=await jsonFetch(rawURL('archive/manifest.json'));state.archive={};for(const record of manifest.records){if(record.path&&!state.archive[record.path])state.archive[record.path]=record;if(record.readable&&!state.archive[record.readable])state.archive[record.readable]=record;}}catch{/* File browsing still works if archive metadata is unavailable. */}
-  }
-  $('sync-label').textContent=`${source} · ${state.ref.slice(0,7)}`;
-  $('refresh').disabled=false;route();
-  if(source!=='GitHub')setNotice('GitHub is unavailable or rate limited. Showing an older file listing; use Refresh to retry.');
 }
+
+async function loadArchive() {
+  if (!state.repositoryPaths.has('archive/manifest.json')) return;
+  const ref = state.ref;
+  try {
+    const manifest = await jsonFetch(rawURL('archive/manifest.json'));
+    if (state.ref !== ref) return;
+    const archive = {};
+    for (const record of manifest.records) {
+      if (record.path && !archive[record.path]) archive[record.path] = record;
+      if (record.readable && !archive[record.readable]) archive[record.readable] = record;
+    }
+    state.archive = archive;
+    if (state.selected.startsWith('archive/')) {
+      updateExplanation();
+      if (state.ready) renderContent();
+    }
+    if ($('search').value.trim()) renderFiles();
+  } catch {
+    // Site links and archive files remain browseable without archive metadata.
+  }
+}
+
+async function loadRepository({ reload = false } = {}) {
+  $('refresh').disabled = true;
+  $('sync-label').textContent = 'Checking latest commit…';
+  let source = 'GitHub';
+  let data;
+  try {
+    const branch = await jsonFetch(`${API}/branches/${BRANCH}`);
+    const tree = await jsonFetch(`${API}/git/trees/${branch.commit.sha}?recursive=1`);
+    if (tree.truncated) throw Error('Repository exceeds the recursive listing limit');
+    data = {
+      ref: branch.commit.sha,
+      files: tree.tree.filter(file => file.type === 'blob').map(({ path, size }) => ({ path, size })),
+      savedAt: Date.now()
+    };
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch { /* Storage can be disabled. */ }
+  } catch {
+    try { data = JSON.parse(localStorage.getItem(CACHE_KEY)); } catch { /* No cache. */ }
+    if (data && Array.isArray(data.files) && typeof data.ref === 'string') {
+      source = 'Cached listing';
+    } else {
+      try {
+        data = await jsonFetch('catalog.json');
+        source = 'Bundled snapshot';
+      } catch {
+        data = { files: [], ref: BRANCH };
+        source = 'Site files';
+      }
+    }
+  }
+
+  state.ref = data.ref;
+  state.repositoryLoaded = true;
+  state.archive = {};
+  setFiles(data.files);
+  $('sync-label').textContent = source === 'Site files' ? source : `${source} · ${state.ref.slice(0, 7)}`;
+  $('refresh').disabled = false;
+  renderFiles();
+
+  if (!reload && state.ready && state.local && (SITE_NOTES.has(state.selected) || SITE_V36_MEDIA.has(state.selected))) {
+    updateFileLinks();
+    // Refresh guide links using the completed listing without restarting open media.
+    if (SITE_NOTES.has(state.selected)) renderContent();
+    void route({ initial: true });
+  } else {
+    void route({ initial: true, reload: true });
+  }
+  void loadArchive();
+}
+
+function setSource(source) {
+  state.source = source;
+  for (const [button, active] of [[$('preview-tab'), !source], [$('source-tab'), source]]) {
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  if (state.ready) renderContent();
+}
+
 function init() {
-  $('search').addEventListener('input',renderFiles);
-  document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{state.filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});renderFiles();}));
-  [$('preview-tab'),$('source-tab')].forEach((button,i)=>button.addEventListener('click',()=>{state.source=Boolean(i);$('preview-tab').classList.toggle('active',!i);$('source-tab').classList.toggle('active',Boolean(i));$('preview-tab').setAttribute('aria-pressed',String(!i));$('source-tab').setAttribute('aria-pressed',String(Boolean(i)));if(state.ready)renderContent();}));
-  $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(state.text);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy',1500);}catch{setNotice('Copy is unavailable in this browser. Use Source or Raw file.');}});
-  $('refresh').addEventListener('click',loadRepository);
-  addEventListener('hashchange',()=>{if(state.files.length)route();});
-  addEventListener('keydown',event=>{if(event.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){event.preventDefault();$('search').focus();}});
-  loadRepository();
+  $('search').addEventListener('input', () => {
+    if ($('search').value.trim()) setFileList(true);
+    renderFiles();
+  });
+  const filters = document.querySelectorAll('[data-filter]');
+  filters.forEach(button => button.addEventListener('click', () => {
+    state.filter = button.dataset.filter;
+    filters.forEach(filter => {
+      filter.classList.toggle('active', filter === button);
+      filter.setAttribute('aria-pressed', String(filter === button));
+    });
+    setFileList(true);
+    renderFiles();
+  }));
+  $('file-list-toggle').addEventListener('click', event => {
+    setFileList(event.currentTarget.getAttribute('aria-expanded') === 'false');
+  });
+  $('preview-tab').addEventListener('click', () => setSource(false));
+  $('source-tab').addEventListener('click', () => setSource(true));
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(state.text);
+      $('copy').textContent = 'Copied';
+      setTimeout(() => { $('copy').textContent = 'Copy'; }, 1500);
+    } catch {
+      setNotice('Copy is unavailable in this browser. Use Source or Raw file.');
+    }
+  });
+  $('refresh').addEventListener('click', () => loadRepository({ reload: true }));
+  addEventListener('hashchange', () => { void route({ reveal: true }); });
+  addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#file="]');
+    if (link?.hash === location.hash && !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
+      event.preventDefault();
+      void route({ reveal: true });
+    }
+  });
+  addEventListener('keydown', event => {
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey &&
+        !document.activeElement.closest('input, textarea, [contenteditable="true"]')) {
+      event.preventDefault();
+      $('search').focus();
+    }
+  });
+
+  setFiles([]);
+  renderFiles();
+  void route({ initial: true, reveal: true });
+  void loadRepository();
 }
-if(typeof document!=='undefined')init();
+
+if (typeof document !== 'undefined') init();

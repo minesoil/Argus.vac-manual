@@ -1,38 +1,52 @@
 // Run from the manual root with Node.js, Playwright and Chromium available.
-// Intercept every request so the test exercises the checkout without GitHub.
+// ARGUS_TEST_CHROMIUM can point to an existing Chrome or Edge executable.
+// Every request is intercepted so the tests never access GitHub.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
 
-for (const [version, expected] of [['v2', 6], ['v3', 3]]) {
-  test(`Navigation ${version} replay gallery`, { timeout: 90000 },
-    t => checkGallery(t, version, expected));
+async function openBrowser(t, options) {
+  const executablePath = process.env.ARGUS_TEST_CHROMIUM;
+  const browser = await chromium.launch(executablePath ? { executablePath } : {});
+  t.after(() => browser.close());
+  const page = await browser.newPage(options);
+  page.setDefaultTimeout(10000);
+  return page;
 }
 
-async function checkGallery(t, version, expected) {
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
-  const page = await browser.newPage();
-  page.setDefaultTimeout(10000);
+for (const [version, expected] of [['v2', 6], ['v3', 3], ['v31', 3], ['v36', 2]]) {
+  for (const published of [true, false]) {
+    test(`Navigation ${version} replay gallery (${published ? 'GitHub listing' : 'bundled snapshot'})`,
+      { timeout: 90000 }, t => checkGallery(t, version, expected, published));
+  }
+}
 
+async function checkGallery(t, version, expected, published) {
+  const page = await openBrowser(t);
   const dir = `robot_control/navigation-${version}/`;
   const report = dir + 'RESULTS.md';
   const files = [report, ...fs.readdirSync(dir + 'replays')
     .filter(name => name.endsWith('.mp4')).map(name => dir + 'replays/' + name)];
   const tree = files.map(path => ({ path, type: 'blob', size: fs.statSync(path).size }));
-  tree.push({ path: 'large.txt', type: 'blob', size: 1500000 });
+  const large = { path: 'large.txt', type: 'blob', size: 1500000 };
+  tree.push(large);
   const sha = 'a'.repeat(40);
   const raw = 'https://raw.githubusercontent.com/minesoil/Argus.vac-manual/' + sha + '/';
-  const site = 'https://manual.test/';
+  const site = 'https://manual.test/Argus.vac-manual/';
+  const fromGitHub = published && version !== 'v36';
   await page.route('**/*', route => {
     const url = route.request().url();
-    if (url.includes('/branches/')) return route.fulfill({ json: { commit: { sha } } });
-    if (url.includes('/git/trees/')) return route.fulfill({ json: { tree } });
-    if (url.startsWith(raw) && files.includes(url.slice(raw.length))) {
+    if (published && url.includes('/branches/')) return route.fulfill({ json: { commit: { sha } } });
+    if (published && url.includes('/git/trees/')) return route.fulfill({ json: { tree } });
+    if (published && url.startsWith(raw) && files.includes(url.slice(raw.length))) {
       return route.fulfill({ path: url.slice(raw.length), headers: { 'Access-Control-Allow-Origin': '*' } });
     }
-    if (url.startsWith(site)) return route.fulfill({ path: url.slice(site.length) || 'index.html' });
+    if (url === site + 'catalog.json') return route.fulfill({ json: { ref: sha, files: [large] } });
+    if (url.startsWith(site)) {
+      const path = url.slice(site.length) || 'index.html';
+      if (fs.existsSync(path)) return route.fulfill({ path });
+    }
     return route.abort();
   });
 
@@ -46,7 +60,7 @@ async function checkGallery(t, version, expected) {
     const href = await link.getAttribute('href');
     await link.click();
     await video.waitFor();
-    const src = raw + decodeURIComponent(href.slice('#file='.length));
+    const src = (fromGitHub ? raw : site) + decodeURIComponent(href.slice('#file='.length));
     assert.equal(await video.getAttribute('src'), src);
     assert.equal(await page.locator('#download').getAttribute('href'), src);
     await video.evaluate(async v => {
@@ -63,9 +77,173 @@ async function checkGallery(t, version, expected) {
 
   await page.goto(site + await links.first().getAttribute('href'));
   await page.reload();
+  await video.waitFor();
+  if (fromGitHub) {
+    await video.dispatchEvent('error');
+    assert.ok((await video.getAttribute('src')).startsWith(site));
+  }
   await video.dispatchEvent('error');
   assert.match(await page.locator('#notice').innerText(), /Raw file/);
   await page.goto(site + '#file=large.txt');
   await page.getByText('Preview unavailable.').waitFor();
   assert.match(await page.locator('#notice').innerText(), /1 MB/);
 }
+
+test('Mobile guide links and source work in a branch preview', { timeout: 40000 }, async t => {
+  const page = await openBrowser(t, { viewport: { width: 390, height: 844 } });
+  const site = 'https://manual.test/preview/';
+  const learn = 'robot_control/LEARN.md';
+  const timeline = 'robot_control/TIMELINE.md';
+  const results = 'robot_control/navigation-v36/RESULTS.md';
+  const archive = 'archive/README.md';
+  const diagram = 'robot_control/navigation-v36/galley-comparison.svg';
+  const strings = new Map([
+    [learn, '# Learning Argus\n\n[Simulation history](TIMELINE.md#simulations)'],
+    [timeline, '# Timeline\n\n## Simulations\n\n[Compare runs](navigation-v36/RESULTS.md)'],
+    [results, '# Navigation V3.6\n\n48 of 48 timer finishes.'],
+    [archive, '# Archive record']
+  ]);
+  const sha = 'b'.repeat(40);
+  let waitForGuide;
+  let guideRequested;
+
+  await page.route('**/*', route => {
+    const url = route.request().url();
+    if (url.includes('/branches/')) return route.fulfill({ json: { commit: { sha } } });
+    if (url.includes('/git/trees/')) return route.fulfill({ json: { tree: [{ path: archive, type: 'blob' }] } });
+    if (!url.startsWith(site)) return route.abort();
+    const path = url.slice(site.length) || 'index.html';
+    if (path === learn && waitForGuide) {
+      guideRequested();
+      return waitForGuide.then(() => route.fulfill({ body: '# Stale guide', contentType: 'text/plain' }));
+    }
+    if (strings.has(path)) return route.fulfill({ body: strings.get(path), contentType: 'text/plain' });
+    if (['index.html', 'dashboard.css', 'dashboard.js', diagram].includes(path)) return route.fulfill({ path });
+    return route.abort();
+  });
+
+  await page.goto(site);
+  assert.equal(await page.locator('.hero-kicker').innerText(), 'ARGUS BUILD NOTEBOOK');
+  const fullSize = page.getByRole('link', { name: 'Open the full-size Galley B route comparison' });
+  await fullSize.click();
+  await page.waitForURL(site + diagram);
+  assert.equal(await page.locator('svg').count(), 1);
+  await page.goBack();
+  assert.equal(await page.getByRole('link', { name: '24 Dec home handoff' }).getAttribute('href'),
+    'https://github.com/minesoil/Argus.vac-manual/pull/7/changes/532cb7a04753c019237fc4c33837dc17ed95973d');
+
+  await page.getByRole('link', { name: 'Start coding' }).click();
+  await page.getByRole('heading', { name: 'Learning Argus' }).waitFor();
+  assert.equal(await page.locator('#download').getAttribute('href'), site + learn);
+  assert.match(await page.locator('#file-meta').innerText(), /Site copy/);
+  assert.equal(await page.locator('#viewer').evaluate(node => node === document.activeElement), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+
+  await page.getByRole('button', { name: 'Source', exact: true }).click();
+  assert.match(await page.locator('.source-code').innerText(), /TIMELINE\.md#simulations/);
+  strings.set(learn, '# Learning Argus\n\nRefreshed guide.\n\n[Simulation history](TIMELINE.md#simulations)');
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await page.locator('.source-code').getByText('Refreshed guide.').waitFor();
+  await page.getByRole('button', { name: 'Formatted', exact: true }).click();
+  await page.getByRole('link', { name: 'Simulation history' }).click();
+  await page.locator('#section-simulations:focus').waitFor();
+  assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('file'), timeline);
+
+  await page.getByRole('link', { name: 'Compare runs' }).last().click();
+  await page.getByRole('heading', { name: 'Navigation V3.6', exact: true }).waitFor();
+  await page.getByRole('link', { name: 'Files & archive' }).click();
+  await page.getByRole('button', { name: 'Show file list' }).click();
+  await page.getByRole('searchbox').fill('timeline.md');
+  await page.locator('#file-tree').getByRole('link', { name: 'TIMELINE.md' }).click();
+  await page.getByRole('heading', { name: 'Simulations' }).waitFor();
+  assert.equal(await page.locator('#file-list-toggle').getAttribute('aria-expanded'), 'false');
+
+  await page.getByRole('link', { name: 'Old chats, notes & images' }).click();
+  await page.getByRole('heading', { name: 'Archive record' }).waitFor();
+  assert.match(await page.locator('#github-file').getAttribute('href'), /archive\/README\.md$/);
+
+  await page.getByRole('link', { name: 'Start coding' }).click();
+  await page.getByRole('heading', { name: 'Learning Argus' }).waitFor();
+  let releaseGuide;
+  waitForGuide = new Promise(resolve => { releaseGuide = resolve; });
+  const requested = new Promise(resolve => { guideRequested = resolve; });
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await requested;
+  await page.getByRole('link', { name: 'Timeline', exact: true }).click();
+  await page.getByRole('heading', { name: 'Simulations' }).waitFor();
+  const response = page.waitForResponse(site + learn);
+  releaseGuide();
+  await (await response).finished();
+  assert.equal(await page.locator('#file-name').innerText(), 'TIMELINE.md');
+  assert.equal(await page.locator('#download').getAttribute('href'), site + timeline);
+});
+
+test('An unavailable published replay decodes from its bundled copy', { timeout: 40000 }, async t => {
+  const page = await openBrowser(t);
+  const site = 'https://manual.test/offline/';
+  const replay = 'robot_control/navigation-v3/replays/comparison.mp4';
+  const sha = 'c'.repeat(40);
+  const raw = `https://raw.githubusercontent.com/minesoil/Argus.vac-manual/${sha}/${replay}`;
+  let rawRequests = 0;
+  await page.route('**/*', route => {
+    const url = route.request().url();
+    if (url.includes('/branches/')) return route.fulfill({ json: { commit: { sha } } });
+    if (url.includes('/git/trees/')) return route.fulfill({ json: { tree: [{ path: replay, type: 'blob' }] } });
+    if (url === raw) {
+      rawRequests++;
+      return route.abort();
+    }
+    if (!url.startsWith(site)) return route.abort();
+    const path = url.slice(site.length) || 'index.html';
+    if (['index.html', 'dashboard.css', 'dashboard.js', replay].includes(path)) return route.fulfill({ path });
+    return route.abort();
+  });
+
+  await page.goto(site + '#file=' + encodeURIComponent(replay));
+  const video = page.locator('video');
+  await video.waitFor();
+  assert.equal(await video.getAttribute('src'), raw);
+  await video.evaluate(element => element.play().catch(() => {}));
+  await page.waitForFunction(source => document.querySelector('video')?.src === source, site + replay);
+  await video.evaluate(async element => {
+    await element.play();
+    await new Promise(resolve => element.requestVideoFrameCallback(resolve));
+    element.pause();
+  });
+  assert.equal(await page.locator('#download').getAttribute('href'), site + replay);
+  assert.equal(await page.locator('#file-meta').innerText(), 'MP4 · Site copy');
+  assert.equal(rawRequests, 1);
+  await video.dispatchEvent('error');
+  assert.match(await page.locator('#notice').innerText(), /Raw file/);
+  assert.equal(await video.getAttribute('src'), site + replay);
+});
+
+test('The bundled learning guide and timeline open without GitHub', { timeout: 40000 }, async t => {
+  const page = await openBrowser(t, { viewport: { width: 320, height: 680 } });
+  const site = 'https://manual.test/snapshot/';
+  const learn = 'robot_control/LEARN.md';
+  const timeline = 'robot_control/TIMELINE.md';
+  const bench = 'robot_control/progress/2026-11-14-c1-laptop-bench-test.md';
+  const demo = 'robot_control/progress/2026-11-22-wall-follow-demo.md';
+  const files = ['index.html', 'dashboard.css', 'dashboard.js', learn, timeline, bench, demo];
+  await page.route('**/*', route => {
+    const url = route.request().url();
+    if (!url.startsWith(site)) return route.abort();
+    const path = url.slice(site.length) || 'index.html';
+    if (files.includes(path)) return route.fulfill({ path });
+    return route.abort();
+  });
+
+  await page.goto(site + '#file=' + encodeURIComponent(learn));
+  for (const [path, link] of [[learn], [timeline, 'Timeline'], [bench, '14 November'], [demo, '22 November']]) {
+    if (link) {
+      if (path === demo) await page.goBack();
+      await page.getByRole('link', { name: link, exact: true }).click();
+    }
+    await page.getByRole('heading', { name: path.split('/').at(-1), exact: true }).waitFor();
+    await page.locator('#file-content[aria-busy="false"] h1').waitFor();
+    assert.equal(await page.locator('#download').getAttribute('href'), site + path);
+    assert.match(await page.locator('#file-meta').innerText(), /Site copy/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  }
+});

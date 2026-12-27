@@ -1,5 +1,9 @@
 # Argus Vac Manual
 
+[Start coding](robot_control/LEARN.md) · [Build timeline](robot_control/TIMELINE.md) · [Compare two navigation runs](robot_control/navigation-v36/RESULTS.md)
+
+Open the missing-scan lesson for a five-second experiment you can run without the robot. For the physical build, read the [home handoff](https://github.com/minesoil/Argus.vac-manual/pull/7/changes/532cb7a04753c019237fc4c33837dc17ed95973d) and its [pinned source](https://github.com/astra-openclaw/Argus_Vac_Main_Code/tree/131f9b81d0e6f06f30abad943a199a06e61c7aea) before using older setup notes.
+
 ## 24 December 2026 · Argus-Direct manual controller
 
 [Connection guide, boot recovery and field results](robot_control/progress/2026-12-24-argus-direct.md)

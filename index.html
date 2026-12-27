@@ -3,41 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101e28">
-  <meta name="description" content="Argus Vac project dashboard: source, documentation, test results and build progress.">
-  <title>Argus / Project dashboard</title>
+  <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="Follow the source code, hardware notes and navigation experiments for Argus, a student-built vacuum robot.">
+  <title>Argus Vac · Build notebook</title>
   <link rel="stylesheet" href="dashboard.css">
   <script src="dashboard.js" defer></script>
 </head>
-<body>
-  <a class="skip" href="#viewer">Skip to file</a>
+<body id="top">
+  <a class="skip" href="#viewer">Skip to file preview</a>
   <header class="topbar">
-    <a class="brand" href="#">Argus<span>Vacuum robot project</span></a>
-    <div class="header-right"><a id="repo-link" href="https://github.com/minesoil/Argus.vac-manual" target="_blank" rel="noopener">GitHub ↗</a></div>
+    <div class="page-width topbar-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Argus Vac</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#file=robot_control%2FTIMELINE.md">Timeline</a>
+        <a href="#files">Files &amp; archive</a>
+        <a id="repo-link" href="https://github.com/minesoil/Argus.vac-manual" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
   </header>
-  <main>
-    <section class="intro">
-      <div><h1>Files & notes</h1><p class="intro-copy">Code, wiring, tests, and progress on Argus.</p></div>
-      <div class="sync"><span id="sync-label" role="status">Loading repository…</span><button id="refresh" title="Reload the latest repository files">Refresh</button></div>
+  <main class="page-width">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow hero-kicker">Argus build notebook</p>
+        <h1 id="title">Building a<br class="hero-break"> vacuum robot.</h1>
+        <p>Follow the code, experiments, and setbacks that shaped Argus.</p>
+        <div class="hero-actions">
+          <a class="primary-action" href="#file=robot_control%2FLEARN.md">Start coding <span aria-hidden="true">→</span></a>
+          <a class="text-action" href="#file=robot_control%2Fnavigation-v36%2FRESULTS.md">Compare runs <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <figure class="trace">
+        <div class="trace-heading"><span>Galley B · seed 73</span><span>Simulation</span></div>
+        <a class="trace-link" href="robot_control/navigation-v36/galley-comparison.svg" aria-label="Open the full-size Galley B route comparison">
+          <img class="trace-image" src="robot_control/navigation-v36/galley-comparison.svg" width="920" height="600" alt="">
+        </a>
+        <figcaption>In the same simulated slip and delay, V3.5 stopped early and V3.6 reached the five-minute timer.</figcaption>
+      </figure>
     </section>
-    <aside class="build-note" aria-label="Last recorded progress"><time datetime="2026-12-16">16 Dec 2026</time><p>Two powered trials stopped before the turn. See what the LiDAR measured and how it affects room coverage.</p><a href="#file=robot_control%2Fprogress%2F2026-12-16-navigation.md">Read trial results →</a></aside>
-    <section class="workspace" aria-label="Repository browser">
-      <aside class="sidebar">
-        <div class="sidebar-heading"><h2>Project files</h2><span id="file-count" class="count">—</span></div>
-        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a file…" aria-label="Search file names and paths" autocomplete="off"><kbd>/</kbd></label>
-        <div class="filters" role="group" aria-label="Filter files"><button class="active" data-filter="all" aria-pressed="true">All</button><button data-filter="docs" aria-pressed="false">Docs</button><button data-filter="code" aria-pressed="false">Code</button><button data-filter="tests" aria-pressed="false">Tests</button><button data-filter="archive" aria-pressed="false">Archive</button></div>
-        <a class="archive-link" href="#file=archive%2FREADME.md">Old chats, notes & images →</a>
-        <nav id="file-tree" aria-label="Files"><p class="empty">Loading files…</p></nav>
-      </aside>
-      <article class="viewer" id="viewer" tabindex="-1">
-        <div class="file-heading"><div class="file-title"><p id="breadcrumb" class="eyebrow">ARGUS / REPOSITORY</p><h2 id="file-name">Opening project status…</h2><p id="file-meta" class="file-meta"></p></div><a id="github-file" class="button" href="https://github.com/minesoil/Argus.vac-manual" target="_blank" rel="noopener">Open in GitHub ↗</a></div>
-        <div class="viewer-toolbar"><div class="tabs" role="group" aria-label="File view"><button id="preview-tab" class="active" aria-pressed="true">Formatted</button><button id="source-tab" aria-pressed="false">Source</button></div><div class="file-actions"><button id="copy">Copy</button><a id="download" download>Raw file ↗</a></div></div>
-        <div id="notice" class="notice" role="status" hidden></div>
-        <div id="file-content" class="file-content" aria-busy="true"><p class="empty">Fetching the latest files…</p></div>
-        <section class="explanation" aria-labelledby="explanation-title"><h3 id="explanation-title">About this file</h3><p id="file-explanation">Select a file to see what it does.</p><p id="explanation-origin" class="explanation-origin"></p></section>
-      </article>
+
+    <section class="snapshot" aria-labelledby="snapshot-title">
+      <div class="snapshot-heading">
+        <h2 id="snapshot-title">V3.6 simulation results</h2>
+        <time datetime="2026-12-26">26 Dec 2026</time>
+      </div>
+      <dl class="metrics">
+        <div><dt>Five-minute timer finishes</dt><dd>48/48</dd></div>
+        <div><dt>Mean five-minute coverage</dt><dd>23.63%</dd></div>
+        <div><dt>Prolonged spins</dt><dd>4</dd></div>
+      </dl>
     </section>
-    <footer><span>Argus · Justin’s build notes</span><span>Repository files, not live robot data.</span></footer>
+
+    <aside class="build-note" aria-labelledby="hardware-title">
+      <div>
+        <h2 id="hardware-title">On the physical robot</h2>
+        <p>On 16 December, two powered corner trials stopped before completing the right turn. A later stationary check recorded five zero-speed acknowledgements. Physical stopping remains unverified.</p>
+      </div>
+      <div class="build-note-links">
+        <a class="text-action" href="#file=robot_control%2Fprogress%2F2026-12-16-navigation.md">16 Dec trial notes <span aria-hidden="true">→</span></a>
+        <a class="text-action" href="https://github.com/minesoil/Argus.vac-manual/pull/7/changes/532cb7a04753c019237fc4c33837dc17ed95973d">24 Dec home handoff <span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+
+    <section id="files" class="library" aria-labelledby="library-title">
+      <div class="library-heading">
+        <h2 id="library-title">Files &amp; archive</h2>
+        <div class="sync"><span id="sync-label" role="status">Loading repository…</span><button id="refresh" type="button" title="Reload the latest repository files">Refresh</button></div>
+      </div>
+      <div class="workspace">
+        <aside class="sidebar" aria-label="File tools">
+          <div class="sidebar-heading"><h3>Project files</h3><span id="file-count" class="count">—</span></div>
+          <label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="Find a file…" aria-label="Search file names and paths" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+          <div class="filters" role="group" aria-label="Filter files">
+            <button type="button" class="active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="docs" aria-pressed="false">Docs</button>
+            <button type="button" data-filter="code" aria-pressed="false">Code</button>
+            <button type="button" data-filter="tests" aria-pressed="false">Tests</button>
+            <button type="button" data-filter="archive" aria-pressed="false">Archive</button>
+          </div>
+          <a class="archive-link" href="#file=archive%2FREADME.md">Old chats, notes &amp; images <span aria-hidden="true">→</span></a>
+          <button id="file-list-toggle" class="file-list-toggle" type="button" aria-controls="file-tree" aria-expanded="false">Show file list</button>
+          <nav id="file-tree" aria-label="Project files"><p class="empty">Loading files…</p></nav>
+        </aside>
+        <article class="viewer" id="viewer" tabindex="-1" aria-labelledby="file-name">
+          <div class="file-heading">
+            <div class="file-title"><p id="breadcrumb" class="eyebrow">Repository</p><h3 id="file-name">Opening project status…</h3><p id="file-meta" class="file-meta"></p></div>
+            <a id="github-file" class="button" href="https://github.com/minesoil/Argus.vac-manual" target="_blank" rel="noopener">Open in GitHub ↗</a>
+          </div>
+          <div class="viewer-toolbar">
+            <div class="tabs" role="group" aria-label="File view"><button type="button" id="preview-tab" class="active" aria-pressed="true">Formatted</button><button type="button" id="source-tab" aria-pressed="false">Source</button></div>
+            <div class="file-actions"><button type="button" id="copy">Copy</button><a id="download" download>Raw file <span aria-hidden="true">↗</span></a></div>
+          </div>
+          <div id="notice" class="notice" role="status" hidden></div>
+          <div id="file-content" class="file-content" aria-busy="true"><p class="empty">Fetching the latest files…</p></div>
+          <section class="explanation" aria-labelledby="explanation-title"><h4 id="explanation-title">About this file</h4><p id="file-explanation">Select a file to see what it does.</p><p id="explanation-origin" class="explanation-origin"></p></section>
+        </article>
+      </div>
+    </section>
+    <noscript><p><a href="https://github.com/minesoil/Argus.vac-manual">Browse the source and build notes on GitHub.</a></p></noscript>
+    <footer><span>Argus Vac</span><a href="#top">Back to top <span aria-hidden="true">↑</span></a></footer>
   </main>
 </body>
 </html>

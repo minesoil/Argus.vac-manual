@@ -1,5 +1,13 @@
 # Argus progress
 
+## 27 December 2026 · Navigation and input faults
+
+[Learn with a missing scan](LEARN.md) · [Watch the paired simulations](navigation-v36/RESULTS.md) · [Build timeline](TIMELINE.md)
+
+V3.6 reached the timer in 48 of 48 synthetic five-minute runs. It still had four prolonged spins. A separate input check now rejects malformed scan metadata before it reaches the map. The Pi passed 28 focused tests with synthetic scans in a separate directory. These changes leave the installed V3.3 manual controller untouched.
+
+The [home handoff](https://github.com/minesoil/Argus.vac-manual/pull/7/changes/532cb7a04753c019237fc4c33837dc17ed95973d) records the stationary USB check. Camera calibration, loaded stopping and obstacle protection remain open.
+
 ## 24 December 2026 · Argus-Direct manual controller
 
 [Connection guide, boot recovery and field results](progress/2026-12-24-argus-direct.md)
