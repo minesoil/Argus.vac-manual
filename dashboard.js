@@ -9,12 +9,18 @@ const MAX_TEXT = 1024 * 1024;
 const $ = id => document.getElementById(id);
 const SITE_NOTES = new Set([
   DEFAULT_FILE,
+  'robot_control/INTEGRATION-HISTORY.md',
   'robot_control/LEARN.md',
   'robot_control/TIMELINE.md',
+  'robot_control/navigation-v31/HANDOFF-HOME-2026-12-24.md',
   'robot_control/navigation-v36/RESULTS.md',
-  'robot_control/progress/2026-12-16-navigation.md'
+  'robot_control/navigation-v37/RESULTS.md',
+  'robot_control/progress/2026-12-16-navigation.md',
+  'robot_control/progress/2026-12-24-motion.md'
 ]);
-const SITE_V36_MEDIA = new Set([
+const SITE_MEDIA = new Set([
+  'robot_control/navigation-v31/stop-study/Argus-Stop-1.mp4',
+  'robot_control/navigation-v31/stop-study/Argus-Stop-2.mp4',
   'robot_control/navigation-v36/galley-comparison.svg',
   'robot_control/navigation-v36/replays/galley-b.mp4',
   'robot_control/navigation-v36/replays/office-a.mp4'
@@ -22,7 +28,8 @@ const SITE_V36_MEDIA = new Set([
 // The bundled historical catalog predates these pages and videos.
 const SITE_FILES = new Set([
   ...SITE_NOTES,
-  ...SITE_V36_MEDIA,
+  ...SITE_MEDIA,
+  'robot_control/V1-BUILD-PLAN.md',
   'robot_control/navigation-v2/IMPLEMENTATION-ROADMAP.md',
   'robot_control/navigation-v2/MISSION-CONTROL.md',
   'robot_control/navigation-v2/README.md',
@@ -77,7 +84,7 @@ function fileHash(path, section = '') {
   return '#file=' + encodeURIComponent(path) + (section ? '&section=' + encodeURIComponent(section) : '');
 }
 function prefersSiteCopy(path) {
-  return SITE_NOTES.has(path) || SITE_V36_MEDIA.has(path) ||
+  return SITE_NOTES.has(path) || SITE_MEDIA.has(path) ||
     (SITE_FILES.has(path) && !state.repositoryPaths.has(path));
 }
 function el(tag, text, className) { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
@@ -150,9 +157,11 @@ function markdown(text, path) {
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
-    if (/^\s*```/.test(line)) {
+    const fence = line.match(/^\s*(`{3,}|~{3,})/);
+    if (fence) {
+      const endFence = new RegExp(`^\\s*${fence[1][0]}{${fence[1].length},}\\s*$`);
       const code = []; i++;
-      while (i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i++]);
+      while (i < lines.length && !endFence.test(lines[i])) code.push(lines[i++]);
       i++; const pre = el('pre'); pre.append(el('code',code.join('\n'))); root.append(pre); continue;
     }
     const heading = line.match(/^(#{1,6})\s+(.+?)\s*#*$/);
@@ -462,7 +471,7 @@ async function route({ initial = false, reveal = false, reload = false } = {}) {
   if (section && state.source) setSource(false);
 
   let loading;
-  if (state.repositoryLoaded || SITE_NOTES.has(path) || SITE_V36_MEDIA.has(path)) {
+  if (state.repositoryLoaded || SITE_NOTES.has(path) || SITE_MEDIA.has(path)) {
     if (reload || !state.ready || state.selected !== path) loading = openFile(path);
   }
   if (file && reveal) {
@@ -553,7 +562,7 @@ async function loadRepository({ reload = false } = {}) {
   $('refresh').disabled = false;
   renderFiles();
 
-  if (!reload && state.ready && state.local && (SITE_NOTES.has(state.selected) || SITE_V36_MEDIA.has(state.selected))) {
+  if (!reload && state.ready && state.local && (SITE_NOTES.has(state.selected) || SITE_MEDIA.has(state.selected))) {
     updateFileLinks();
     // Refresh guide links using the completed listing without restarting open media.
     if (SITE_NOTES.has(state.selected)) renderContent();

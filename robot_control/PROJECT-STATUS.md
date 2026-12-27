@@ -1,8 +1,16 @@
 # Argus progress
 
+## 28 December 2026 · What the Pi can see
+
+The [overnight checks](navigation-v37/RESULTS.md) ran separately from the manual controller. LiDAR could match adjacent scans in the dark. The camera kept sending frames but could not track image movement in those conditions. Replaying three older recordings in V3.3 stopped on missing or inconsistent evidence. Physical Start remains with the operator.
+
+[Find an earlier version](INTEGRATION-HISTORY.md) · [Read the original home handoff](navigation-v31/HANDOFF-HOME-2026-12-24.md)
+
 ## 27 December 2026 · Navigation and input faults
 
 [Learn with a missing scan](LEARN.md) · [Watch the paired simulations](navigation-v36/RESULTS.md) · [Build timeline](TIMELINE.md)
+
+[V3.7 and the 432 fault scenarios](navigation-v37/RESULTS.md) show when the planner should hold, recover or stay stopped. On 27 December, 32 live LiDAR packets and eight camera frames arrived from the manual service during a separate read-only check. The Pi still needs independent movement and stopping measurements before powered autonomy.
 
 V3.6 reached the timer in 48 of 48 synthetic five-minute runs. It still had four prolonged spins. A separate input check now rejects malformed scan metadata before it reaches the map. The Pi passed 28 focused tests with synthetic scans in a separate directory. These changes leave the installed V3.3 manual controller untouched.
 

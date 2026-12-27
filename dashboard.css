@@ -67,6 +67,7 @@ a:hover { color: var(--orange); }
 .snapshot-heading { align-self: center; }
 .snapshot-heading h2 { margin: 0 0 3px; font-size: 16px; line-height: 1.25; }
 .snapshot-heading time { color: var(--muted); font: 12px/1.5 var(--mono); }
+.snapshot-heading .text-action { padding-block: 5px; }
 .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; }
 .metrics div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 7px; padding-left: 20px; border-left: 1px solid var(--line); }
 .metrics dt { color: var(--muted); font-size: 13px; line-height: 1.4; }
@@ -178,7 +179,7 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10
   .hero-actions { margin-top: 18px; }
   .trace { padding: 13px 14px 12px; }
   .snapshot { grid-template-columns: 1fr; gap: 15px; padding: 17px 0 20px; }
-  .snapshot-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 12px; }
+  .snapshot-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 12px; }
   .snapshot-heading h2 { margin: 0; }
   .metrics { gap: 8px; }
   .metrics div { gap: 5px; padding-left: 9px; }

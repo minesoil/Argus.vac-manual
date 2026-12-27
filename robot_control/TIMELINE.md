@@ -21,6 +21,8 @@ Use the dated records to find the right hardware and software for each milestone
 | [23 December](https://github.com/minesoil/Argus_Vac_Main_Code/blob/5dc8a577a627d3394e69704f54b973139459d8fa/robot_control/argus_avoidance/results/2026-12-23-v35/README.md) | V3.4 and V3.5 | In simulation, prolonged spins fell from 20 to two. Mean coverage also fell from 25.40% to 23.20%. |
 | [24 December](progress/2026-12-24-argus-direct.md) | V3.3 manual | The Orange Pi now sends manual requests directly to the Mega over USB. The previous ESP32 command path remains in the archive. |
 | [26 December](navigation-v36/RESULTS.md) | V3.6 | All 48 five-minute simulations reached the timer. Four prolonged spins remained. Two matched videos show where coverage improved and where it fell. |
+| [27 December](navigation-v37/RESULTS.md) | V3.7 | After a completed turn, checking an already-clear forward exit removed one prolonged spin. Only one route changed in 65 simulation pairs. |
+| [28 December](INTEGRATION-HISTORY.md) | Review history | The code and manual histories include all ten reviewed revisions. Live LiDAR matching and the older recording replays ran separately from the manual controller. |
 
 The version numbers describe parallel experiments. Manual V3.3 and the later simulated planners serve different purposes. When reading old wiring notes, check which motor driver the drawing names. The older A4988 drawings belong to an earlier build. The current build uses TB6600 drivers.
 

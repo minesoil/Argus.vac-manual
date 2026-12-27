@@ -15,6 +15,15 @@ async function openBrowser(t, options) {
   return page;
 }
 
+async function decodeFrame(video) {
+  await video.evaluate(async element => {
+    if (!element.controls) throw Error('Missing playback controls');
+    await element.play();
+    await new Promise(resolve => element.requestVideoFrameCallback(resolve));
+    element.pause();
+  });
+}
+
 for (const [version, expected] of [['v2', 6], ['v3', 3], ['v31', 3], ['v36', 2]]) {
   for (const published of [true, false]) {
     test(`Navigation ${version} replay gallery (${published ? 'GitHub listing' : 'bundled snapshot'})`,
@@ -63,12 +72,7 @@ async function checkGallery(t, version, expected, published) {
     const src = (fromGitHub ? raw : site) + decodeURIComponent(href.slice('#file='.length));
     assert.equal(await video.getAttribute('src'), src);
     assert.equal(await page.locator('#download').getAttribute('href'), src);
-    await video.evaluate(async v => {
-      if (!v.controls) throw Error('Missing playback controls');
-      await v.play();
-      await new Promise(resolve => v.requestVideoFrameCallback(resolve));
-      v.pause();
-    });
+    await decodeFrame(video);
     played.add(src);
     await page.goBack();
     await links.first().waitFor();
@@ -129,8 +133,6 @@ test('Mobile guide links and source work in a branch preview', { timeout: 40000 
   await page.waitForURL(site + diagram);
   assert.equal(await page.locator('svg').count(), 1);
   await page.goBack();
-  assert.equal(await page.getByRole('link', { name: '24 Dec home handoff' }).getAttribute('href'),
-    'https://github.com/minesoil/Argus.vac-manual/pull/7/changes/532cb7a04753c019237fc4c33837dc17ed95973d');
 
   await page.getByRole('link', { name: 'Start coding' }).click();
   await page.getByRole('heading', { name: 'Learning Argus' }).waitFor();
@@ -205,11 +207,7 @@ test('An unavailable published replay decodes from its bundled copy', { timeout:
   assert.equal(await video.getAttribute('src'), raw);
   await video.evaluate(element => element.play().catch(() => {}));
   await page.waitForFunction(source => document.querySelector('video')?.src === source, site + replay);
-  await video.evaluate(async element => {
-    await element.play();
-    await new Promise(resolve => element.requestVideoFrameCallback(resolve));
-    element.pause();
-  });
+  await decodeFrame(video);
   assert.equal(await page.locator('#download').getAttribute('href'), site + replay);
   assert.equal(await page.locator('#file-meta').innerText(), 'MP4 · Site copy');
   assert.equal(rawRequests, 1);
@@ -246,4 +244,121 @@ test('The bundled learning guide and timeline open without GitHub', { timeout: 4
     assert.match(await page.locator('#file-meta').innerText(), /Site copy/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   }
+});
+
+const homeHandoff = 'robot_control/navigation-v31/HANDOFF-HOME-2026-12-24.md';
+const stopReplays = ['Argus-Stop-1.mp4', 'Argus-Stop-2.mp4']
+  .map(name => 'robot_control/navigation-v31/stop-study/' + name);
+
+test('The bundled home handoff, stop replays, motion record and reliability guide open offline',
+  { timeout: 40000 }, async t => {
+    const page = await openBrowser(t, { viewport: { width: 320, height: 680 } });
+    const site = 'https://manual.test/handoff/';
+    const motion = 'robot_control/progress/2026-12-24-motion.md';
+    const reliability = 'robot_control/navigation-v37/RESULTS.md';
+    const history = 'robot_control/INTEGRATION-HISTORY.md';
+    const projectGoal = 'robot_control/V1-BUILD-PLAN.md';
+    const files = ['index.html', 'dashboard.css', 'dashboard.js', homeHandoff, ...stopReplays,
+      motion, reliability, history, projectGoal];
+    await page.route('**/*', route => {
+      const url = route.request().url();
+      if (!url.startsWith(site)) return route.abort();
+      const path = url.slice(site.length) || 'index.html';
+      if (files.includes(path)) return route.fulfill({ path });
+      return route.abort();
+    });
+
+    await page.goto(site);
+    assert.equal(await page.locator('.snapshot time').getAttribute('datetime'), '2026-12-27');
+    assert.equal(await page.locator('.trace time').getAttribute('datetime'), '2026-12-26');
+    assert.equal(await page.getByRole('heading', { name: 'V3.7 simulation results' }).count(), 1);
+    assert.deepEqual(await page.locator('.snapshot dt').allTextContents(),
+      ['Five-minute timer finishes', 'Mean floor traversed', 'Prolonged spins']);
+    assert.deepEqual(await page.locator('.snapshot dd').allTextContents(), ['48/48', '23.65%', '3']);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+    await page.getByRole('link', { name: 'V3.7 reliability checks' }).click();
+    await page.getByRole('heading', { name: 'RESULTS.md', exact: true }).waitFor();
+    await page.locator('#file-content[aria-busy="false"] h1').waitFor();
+    assert.equal(await page.locator('#download').getAttribute('href'), site + reliability);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+
+    await page.getByRole('link', { name: 'Original pull requests', exact: true }).click();
+    await page.getByRole('heading', { name: 'INTEGRATION-HISTORY.md', exact: true }).waitFor();
+    await page.locator('#file-content[aria-busy="false"] h1').waitFor();
+    const comparisons = page.locator('#file-content a[href*="/compare/"]');
+    assert.equal(await comparisons.count(), 10);
+    for (const url of await comparisons.evaluateAll(links => links.map(link => link.href))) {
+      assert.match(url, /\/compare\/[0-9a-f]{40}\.\.\.[0-9a-f]{40}$/);
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+
+    const handoff = page.getByRole('link', { name: '24 Dec home handoff' });
+    assert.equal(await handoff.getAttribute('href'), '#file=' + encodeURIComponent(homeHandoff));
+    await handoff.click();
+    const handoffHeading = page.getByRole('heading', { name: 'HANDOFF-HOME-2026-12-24.md', exact: true });
+    await handoffHeading.waitFor();
+    const commands = page.locator('#file-content pre code').first();
+    assert.match(await commands.innerText(), /git status -sb\ngit fetch/);
+    assert.equal(await page.locator('#download').getAttribute('href'), site + homeHandoff);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+
+    const video = page.locator('video');
+    for (const replay of stopReplays) {
+      const hash = '#file=' + encodeURIComponent(replay);
+      await page.locator(`#file-content a[href="${hash}"]`).click();
+      await video.waitFor();
+      assert.equal(await video.getAttribute('src'), site + replay);
+      assert.equal(await page.locator('#download').getAttribute('href'), site + replay);
+      await decodeFrame(video);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+      await page.goBack();
+      await handoffHeading.waitFor();
+    }
+    await page.getByRole('link', { name: 'project goal' }).click();
+    await page.getByRole('heading', { name: 'V1-BUILD-PLAN.md', exact: true }).waitFor();
+    await page.locator('#file-content[aria-busy="false"] h1').waitFor();
+    assert.equal(await page.locator('#download').getAttribute('href'), site + projectGoal);
+    await page.goBack();
+    await handoffHeading.waitFor();
+    await page.getByRole('link', { name: 'motion and braking evidence' }).click();
+    await page.getByRole('heading', { name: /Motion and stopping evidence, 24 December 2026/ }).waitFor();
+    assert.equal(await page.locator('#download').getAttribute('href'), site + motion);
+  });
+
+test('A late GitHub main listing preserves the active bundled replay', { timeout: 40000 }, async t => {
+  const page = await openBrowser(t);
+  const site = 'https://manual.test/late-listing/';
+  const replay = stopReplays[0];
+  const sha = 'd'.repeat(40);
+  let releaseTree;
+  const pendingTree = new Promise(resolve => { releaseTree = resolve; });
+  await page.route('**/*', route => {
+    const url = route.request().url();
+    if (url.includes('/branches/main')) return route.fulfill({ json: { commit: { sha } } });
+    if (url.includes('/git/trees/')) {
+      return pendingTree.then(() => route.fulfill({ json: { tree: [{ path: replay, type: 'blob' }] } }));
+    }
+    if (!url.startsWith(site)) return route.abort();
+    const path = url.slice(site.length) || 'index.html';
+    if (['index.html', 'dashboard.css', 'dashboard.js', replay].includes(path)) return route.fulfill({ path });
+    return route.abort();
+  });
+  await page.goto(site + '#file=' + encodeURIComponent(replay));
+  const video = page.locator('video');
+  await decodeFrame(video);
+  const playingFile = await video.elementHandle();
+  const position = await playingFile.evaluate(async element => {
+    const seeked = new Promise(resolve => element.addEventListener('seeked', resolve, { once: true }));
+    element.currentTime = .5;
+    await seeked;
+    return element.currentTime;
+  });
+  releaseTree();
+  await page.getByText('GitHub · ddddddd', { exact: true }).waitFor();
+  assert.equal(await playingFile.evaluate(element => document.querySelector('video') === element), true);
+  assert.equal(await video.evaluate(element => element.currentTime), position);
+  assert.equal(await video.getAttribute('src'), site + replay);
+  assert.equal(await page.locator('#download').getAttribute('href'), site + replay);
+  assert.equal(await page.locator('#github-file').getAttribute('href'),
+    `https://github.com/minesoil/Argus.vac-manual/blob/${sha}/${replay}`);
 });

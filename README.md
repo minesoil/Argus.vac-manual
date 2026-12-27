@@ -1,6 +1,8 @@
 # Argus Vac Manual
 
-[Start coding](robot_control/LEARN.md) · [Build timeline](robot_control/TIMELINE.md) · [Compare two navigation runs](robot_control/navigation-v36/RESULTS.md)
+[Start coding](robot_control/LEARN.md) · [Build timeline](robot_control/TIMELINE.md) · [Compare two navigation runs](robot_control/navigation-v36/RESULTS.md) · [Find an earlier version](robot_control/INTEGRATION-HISTORY.md)
+
+The [V3.7 reliability checks](robot_control/navigation-v37/RESULTS.md) cover the simulator, Pi processing times and what the sensors could see in the dark. The physical robot still runs the V3.3 manual controller.
 
 Open the missing-scan lesson for a five-second experiment you can run without the robot. For the physical build, read the [home handoff](https://github.com/minesoil/Argus.vac-manual/pull/7/changes/532cb7a04753c019237fc4c33837dc17ed95973d) and its [pinned source](https://github.com/astra-openclaw/Argus_Vac_Main_Code/tree/131f9b81d0e6f06f30abad943a199a06e61c7aea) before using older setup notes.
 
