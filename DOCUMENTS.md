@@ -1,5 +1,18 @@
 # Document index
 
+## 24 December 2026 · Argus-Direct manual controller
+
+[Connection guide, boot recovery and field results](robot_control/progress/2026-12-24-argus-direct.md)
+
+The Pi hosts the controller on Argus-Direct and sends manual commands to the Mega over USB. The latest handoff reports the camera and controller back online. Physical stopping and automatic obstacle protection remain unverified.
+
+## Earlier navigation work · 20 December 2026
+
+- [V3.2 next-session handoff and readiness limits](robot_control/navigation-v31/HANDOFF-V32.md)
+- [Travel measurements, comparison tables and endpoint fitting method](robot_control/progress/2026-12-20-v32.md)
+- [Stationary floor checks and interpretation of LOST](robot_control/navigation-v31/FLOOR-CHECK.md)
+- [V3.1 offline results for comparison](robot_control/navigation-v31/RESULTS.md)
+
 [Manual home](README.md) · [Historical archive](archive/README.md) · [Robot code](https://github.com/minesoil/Argus_Vac_Main_Code)
 
 The handbook is a November 2026 snapshot. For later changes, read the progress logs in date order.
