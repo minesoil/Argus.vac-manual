@@ -258,8 +258,9 @@ test('The bundled home handoff, stop replays, motion record and reliability guid
     const reliability = 'robot_control/navigation-v37/RESULTS.md';
     const history = 'robot_control/INTEGRATION-HISTORY.md';
     const projectGoal = 'robot_control/V1-BUILD-PLAN.md';
+    const passive = 'robot_control/progress/2026-12-28-passive-sensor-check.md';
     const files = ['index.html', 'dashboard.css', 'dashboard.js', homeHandoff, ...stopReplays,
-      motion, reliability, history, projectGoal];
+      motion, reliability, history, projectGoal, passive];
     await page.route('**/*', route => {
       const url = route.request().url();
       if (!url.startsWith(site)) return route.abort();
@@ -276,6 +277,24 @@ test('The bundled home handoff, stop replays, motion record and reliability guid
       ['Five-minute timer finishes', 'Mean floor traversed', 'Prolonged spins']);
     assert.deepEqual(await page.locator('.snapshot dd').allTextContents(), ['48/48', '23.65%', '3']);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+
+    const passiveLink = page.getByRole('link', { name: 'Passive sensor check', exact: true });
+    assert.equal(await passiveLink.isVisible(), true);
+    assert.equal(await passiveLink.getAttribute('href'), '#file=' + encodeURIComponent(passive));
+    await passiveLink.click();
+    await page.getByRole('heading', { name: '28 December 2026 · Passive sensor check' }).waitFor();
+    assert.equal(await page.locator('#download').getAttribute('href'), site + passive);
+    assert.match(await page.locator('#file-content pre code').first().innerText(),
+      /\.venv\/bin\/python -IB check-5f64daa0\.pyz --cert \.\.\/manual33\/private\/server\.crt/);
+    assert.match(await page.getByRole('link', { name: 'pinned passive check code guide' }).getAttribute('href'),
+      /\/blob\/9ca4726f355903b4997981197f5f77c5af740ac7\/.*\/PASSIVE-CHECKS\.md$/);
+    assert.match(await page.getByRole('link', { name: 'pinned registration experiment' }).getAttribute('href'),
+      /\/blob\/ff3bd1a4b99c30e30fb5af193a2278a7bc2bfcf2\/.*\/2026-12-28-registration\/README\.md$/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+    await page.getByRole('link', { name: 'earlier Pi field record' }).click();
+    await page.getByRole('heading', { name: 'What changed overnight' }).waitFor();
+    assert.equal(await page.locator('#download').getAttribute('href'), site + reliability);
+
     await page.getByRole('link', { name: 'V3.7 reliability checks' }).click();
     await page.getByRole('heading', { name: 'RESULTS.md', exact: true }).waitFor();
     await page.locator('#file-content[aria-busy="false"] h1').waitFor();

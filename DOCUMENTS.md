@@ -14,6 +14,8 @@
 
 **[Read the original home handoff](robot_control/navigation-v31/HANDOFF-HOME-2026-12-24.md)** · [Motion evidence and simulation videos](robot_control/progress/2026-12-24-motion.md)
 
+[28 December follow-up on the passive sensor check](robot_control/progress/2026-12-28-passive-sensor-check.md)
+
 [Connection guide, boot recovery and field results](robot_control/progress/2026-12-24-argus-direct.md)
 
 The Pi hosts the controller on Argus-Direct and sends manual commands to the Mega over USB. The manual service was inactive at the end of the 24 December zero-output test. On 27 December, the camera and manual services were active. The later check sampled camera frames and LiDAR returns without requesting movement. Keep motor power disconnected. Powered autonomy and braking on the floor are unverified.

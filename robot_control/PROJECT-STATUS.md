@@ -4,7 +4,7 @@
 
 The [overnight checks](navigation-v37/RESULTS.md) ran separately from the manual controller. LiDAR could match adjacent scans in the dark. The camera kept sending frames but could not track image movement in those conditions. Replaying three older recordings in V3.3 stopped on missing or inconsistent evidence. Physical Start remains with the operator.
 
-[Find an earlier version](INTEGRATION-HISTORY.md) · [Read the original home handoff](navigation-v31/HANDOFF-HOME-2026-12-24.md)
+[Run the passive sensor check](progress/2026-12-28-passive-sensor-check.md) · [Find an earlier version](INTEGRATION-HISTORY.md) · [Read the original home handoff](navigation-v31/HANDOFF-HOME-2026-12-24.md)
 
 ## 27 December 2026 · Navigation and input faults
 

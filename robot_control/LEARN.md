@@ -69,4 +69,4 @@ To see a useful failure, change the expected value from `3.2` to `3.0` in your n
 
 For a second experiment, change only the room in your local copy. Keep a short note with your prediction, the input you changed, the first different row and the test you added. Leave the stop deadlines and clearance checks intact.
 
-[Compare two navigation versions](navigation-v36/RESULTS.md) · [Read the build timeline](TIMELINE.md)
+[Read the passive sensor check and registration experiment](progress/2026-12-28-passive-sensor-check.md) · [Compare two navigation versions](navigation-v36/RESULTS.md) · [Read the build timeline](TIMELINE.md)

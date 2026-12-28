@@ -16,7 +16,8 @@ const SITE_NOTES = new Set([
   'robot_control/navigation-v36/RESULTS.md',
   'robot_control/navigation-v37/RESULTS.md',
   'robot_control/progress/2026-12-16-navigation.md',
-  'robot_control/progress/2026-12-24-motion.md'
+  'robot_control/progress/2026-12-24-motion.md',
+  'robot_control/progress/2026-12-28-passive-sensor-check.md'
 ]);
 const SITE_MEDIA = new Set([
   'robot_control/navigation-v31/stop-study/Argus-Stop-1.mp4',

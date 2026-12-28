@@ -23,6 +23,7 @@ Use the dated records to find the right hardware and software for each milestone
 | [26 December](navigation-v36/RESULTS.md) | V3.6 | All 48 five-minute simulations reached the timer. Four prolonged spins remained. Two matched videos show where coverage improved and where it fell. |
 | [27 December](navigation-v37/RESULTS.md) | V3.7 | After a completed turn, checking an already-clear forward exit removed one prolonged spin. Only one route changed in 65 simulation pairs. |
 | [28 December](INTEGRATION-HISTORY.md) | Review history | The code and manual histories include all ten reviewed revisions. Live LiDAR matching and the older recording replays ran separately from the manual controller. |
+| [28 December](progress/2026-12-28-passive-sensor-check.md) | Passive sensor check | The Pi reported which LiDAR sweeps and camera images could be used. The offline registration comparison tested two fits separately. |
 
 The version numbers describe parallel experiments. Manual V3.3 and the later simulated planners serve different purposes. When reading old wiring notes, check which motor driver the drawing names. The older A4988 drawings belong to an earlier build. The current build uses TB6600 drivers.
 
