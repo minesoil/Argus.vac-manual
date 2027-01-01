@@ -1,0 +1,87 @@
+{
+  "id": "dimensions",
+  "title": "Which measurements describe the later chassis?",
+  "area": "build",
+  "date": "2026-12-24",
+  "kind": "Reported dimensions",
+  "tags": [
+    "geometry",
+    "envelope",
+    "tires",
+    "tyres",
+    "axle",
+    "C1",
+    "nose",
+    "millimetres",
+    "wheel",
+    "370",
+    "80",
+    "70"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Motion and geometry",
+      "target": "file:robot_control/progress/2026-12-24-motion.md",
+      "section": "wheels",
+      "primary": true
+    },
+    {
+      "label": "Scanner reference",
+      "target": "file:robot_control/progress/2026-12-24-argus-direct.md",
+      "section": "nose"
+    },
+    {
+      "label": "Geometry tests",
+      "target": "tests:test_geometry_parity.py"
+    },
+    {
+      "label": "Clearance calculations",
+      "target": "code:argus_avoidance/clearance_v2.py"
+    }
+  ],
+  "related": [
+    "layout",
+    "calibration",
+    "field-history",
+    "electronics"
+  ],
+  "sections": [
+    {
+      "id": "wheels",
+      "title": "Why the drawing and the notes differ",
+      "facts": {
+        "old": "70 mm",
+        "diameter": "80 mm",
+        "width": "35 mm",
+        "span": "370 mm"
+      },
+      "severity": "note",
+      "student": "The October drawing used wheels {old} across. In December the reported tires were {diameter} in diameter and {width} wide. They reached {span} from outside edge to outside edge. That span includes both tires, so it cannot stand in for the distance between their centres.",
+      "engineering": "The October wheel envelope was {old} in diameter. The later record gives {diameter} diameter, {width} width and {span} overall tire span. The outside dimension is distinct from measured centre track."
+    },
+    {
+      "id": "nose",
+      "title": "Start the ruler in the right place",
+      "facts": {
+        "nose": "70 mm",
+        "reading": "320 mm",
+        "gap": "250 mm"
+      },
+      "severity": "note",
+      "student": "The C1 scanner measures from its spinning centre. The nose is {nose} ahead of it. A flat box straight ahead with a reading of {reading} leaves about {gap} ahead of the nose along that line. A tilted box changes the geometry.",
+      "engineering": "The C1 rotation axis lies {nose} behind the forward deck edge. A normal, centred plane at a scanner range of {reading} gives {gap} axial clearance. Obliquity or an off-axis return invalidates that subtraction."
+    },
+    {
+      "id": "sweep",
+      "title": "Why the entire outline matters",
+      "facts": {
+        "distance": "200 mm"
+      },
+      "severity": "hold",
+      "student": "An early model with a shortened deck missed a rear obstacle {distance} away. The later check includes the deck and both tires throughout the move. The outline, the front angle and the stopping space still need independent checks.",
+      "engineering": "A truncated envelope falsely cleared a rear return at {distance}. Revised containment includes deck and tire shapes over the swept path. The physical envelope, heading transform and loaded stop margin remain unqualified."
+    }
+  ],
+  "order": 18
+}

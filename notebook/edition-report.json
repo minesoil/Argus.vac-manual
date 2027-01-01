@@ -1,0 +1,577 @@
+{
+  "coverage": {
+    "archive-guide": {
+      "hold": [],
+      "paired": true,
+      "sections": [
+        "search",
+        "alias",
+        "local",
+        "fallback"
+      ]
+    },
+    "bill-of-materials": {
+      "hold": [
+        "power"
+      ],
+      "paired": true,
+      "sections": [
+        "parts",
+        "conflict",
+        "power"
+      ]
+    },
+    "braking-feedback": {
+      "hold": [
+        "limit"
+      ],
+      "paired": true,
+      "sections": [
+        "signals",
+        "verdict",
+        "limit"
+      ]
+    },
+    "brush-width": {
+      "hold": [
+        "limit"
+      ],
+      "paired": true,
+      "sections": [
+        "question",
+        "hour",
+        "limit"
+      ]
+    },
+    "calibration": {
+      "hold": [
+        "travel"
+      ],
+      "paired": true,
+      "sections": [
+        "scale",
+        "comparison",
+        "travel"
+      ]
+    },
+    "camera-guard": {
+      "hold": [
+        "paper"
+      ],
+      "paired": true,
+      "sections": [
+        "plan",
+        "profile",
+        "clocks",
+        "latch",
+        "paper"
+      ]
+    },
+    "camera-recovery": {
+      "hold": [
+        "decision"
+      ],
+      "paired": true,
+      "sections": [
+        "break",
+        "restart",
+        "choices",
+        "score",
+        "decision"
+      ]
+    },
+    "camera-repeated-patterns": {
+      "hold": [
+        "lesson"
+      ],
+      "paired": true,
+      "sections": [
+        "repeat",
+        "clue",
+        "direction",
+        "lesson"
+      ]
+    },
+    "checks": {
+      "hold": [
+        "status"
+      ],
+      "paired": true,
+      "sections": [
+        "counts",
+        "platform",
+        "fixtures",
+        "read",
+        "status"
+      ]
+    },
+    "code-reference": {
+      "hold": [],
+      "paired": true,
+      "sections": [
+        "pin",
+        "roles",
+        "scope"
+      ]
+    },
+    "corner": {
+      "hold": [
+        "limit"
+      ],
+      "paired": true,
+      "sections": [
+        "turn",
+        "counter",
+        "limit"
+      ]
+    },
+    "dimensions": {
+      "hold": [
+        "sweep"
+      ],
+      "paired": true,
+      "sections": [
+        "wheels",
+        "nose",
+        "sweep"
+      ]
+    },
+    "earlier-workspaces": {
+      "hold": [
+        "open"
+      ],
+      "paired": true,
+      "sections": [
+        "names",
+        "tools",
+        "open"
+      ]
+    },
+    "early-checks": {
+      "hold": [
+        "copy"
+      ],
+      "paired": true,
+      "sections": [
+        "model",
+        "guard",
+        "firmware",
+        "copy"
+      ]
+    },
+    "electronics": {
+      "hold": [
+        "timeout"
+      ],
+      "paired": true,
+      "sections": [
+        "path",
+        "drivers",
+        "timeout"
+      ]
+    },
+    "evidence": {
+      "hold": [
+        "status",
+        "boundary"
+      ],
+      "paired": true,
+      "sections": [
+        "status",
+        "studies",
+        "test",
+        "boundary"
+      ]
+    },
+    "field-history": {
+      "hold": [
+        "limit"
+      ],
+      "paired": true,
+      "sections": [
+        "bench",
+        "corner",
+        "field",
+        "limit"
+      ]
+    },
+    "handbook": {
+      "hold": [
+        "record"
+      ],
+      "paired": true,
+      "sections": [
+        "state",
+        "signal",
+        "editor",
+        "pi",
+        "firmware",
+        "tour",
+        "tests",
+        "ros",
+        "record"
+      ]
+    },
+    "hidden-post": {
+      "hold": [
+        "labels"
+      ],
+      "paired": true,
+      "sections": [
+        "reveal",
+        "counterexample",
+        "labels"
+      ]
+    },
+    "layout": {
+      "hold": [
+        "limits"
+      ],
+      "paired": true,
+      "sections": [
+        "compare",
+        "scale",
+        "files",
+        "limits"
+      ]
+    },
+    "manual-map": {
+      "hold": [
+        "controller"
+      ],
+      "paired": true,
+      "sections": [
+        "manual",
+        "status",
+        "controller",
+        "editions"
+      ]
+    },
+    "manual-stop": {
+      "hold": [
+        "busy"
+      ],
+      "paired": true,
+      "sections": [
+        "loss",
+        "order",
+        "busy"
+      ]
+    },
+    "missing-scan": {
+      "hold": [
+        "deadline"
+      ],
+      "paired": true,
+      "sections": [
+        "setup",
+        "order",
+        "deadline",
+        "repeat"
+      ]
+    },
+    "mission-results": {
+      "hold": [
+        "decision"
+      ],
+      "paired": true,
+      "sections": [
+        "goal",
+        "outcomes",
+        "score",
+        "rounding",
+        "rerun",
+        "decision"
+      ]
+    },
+    "morning-scan-alignment": {
+      "hold": [
+        "limits"
+      ],
+      "paired": true,
+      "sections": [
+        "coverage",
+        "join",
+        "limits"
+      ]
+    },
+    "motion-estimate": {
+      "hold": [
+        "endpoints"
+      ],
+      "paired": true,
+      "sections": [
+        "records",
+        "estimate",
+        "missing",
+        "causes",
+        "windows",
+        "endpoints"
+      ]
+    },
+    "movies": {
+      "hold": [
+        "limit"
+      ],
+      "paired": true,
+      "sections": [
+        "play",
+        "versions",
+        "limit"
+      ]
+    },
+    "navigation-v2": {
+      "hold": [
+        "limit"
+      ],
+      "paired": true,
+      "sections": [
+        "pivot",
+        "lag",
+        "loops",
+        "limit"
+      ]
+    },
+    "navigation-v3": {
+      "hold": [
+        "limits"
+      ],
+      "paired": true,
+      "sections": [
+        "map",
+        "align",
+        "scores",
+        "limits"
+      ]
+    },
+    "navigation-v34": {
+      "hold": [
+        "limits"
+      ],
+      "paired": true,
+      "sections": [
+        "change",
+        "escape",
+        "limits"
+      ]
+    },
+    "navigation-v36": {
+      "hold": [
+        "count"
+      ],
+      "paired": true,
+      "sections": [
+        "galley",
+        "office",
+        "count"
+      ]
+    },
+    "navigation-v37": {
+      "hold": [
+        "timing"
+      ],
+      "paired": true,
+      "sections": [
+        "exit",
+        "scores",
+        "timing"
+      ]
+    },
+    "passive-check": {
+      "hold": [
+        "motion"
+      ],
+      "paired": true,
+      "sections": [
+        "light",
+        "sector",
+        "motion"
+      ]
+    },
+    "policy-replay": {
+      "hold": [
+        "compare"
+      ],
+      "paired": true,
+      "sections": [
+        "question",
+        "controls",
+        "compare",
+        "rerun"
+      ]
+    },
+    "scan-history": {
+      "hold": [
+        "wall"
+      ],
+      "paired": true,
+      "sections": [
+        "bench",
+        "sweep",
+        "frame",
+        "room",
+        "wall"
+      ]
+    },
+    "scan-timing": {
+      "hold": [
+        "lesson"
+      ],
+      "paired": true,
+      "sections": [
+        "clock",
+        "rounding",
+        "lesson"
+      ]
+    },
+    "school-lab": {
+      "hold": [
+        "hold"
+      ],
+      "paired": true,
+      "sections": [
+        "path",
+        "score",
+        "hold"
+      ]
+    },
+    "sensor-agreement": {
+      "hold": [
+        "chain"
+      ],
+      "paired": true,
+      "sections": [
+        "setup",
+        "false",
+        "motion",
+        "chain"
+      ]
+    },
+    "stop-distance": {
+      "hold": [
+        "limit"
+      ],
+      "paired": true,
+      "sections": [
+        "reference",
+        "timer",
+        "settling",
+        "obstacle",
+        "limit"
+      ]
+    },
+    "straight-stop": {
+      "hold": [
+        "limits"
+      ],
+      "paired": true,
+      "sections": [
+        "before",
+        "expiry",
+        "after",
+        "receipts",
+        "checks",
+        "confirmation",
+        "model",
+        "receiver",
+        "limits"
+      ]
+    },
+    "sweep-fit": {
+      "hold": [
+        "observations"
+      ],
+      "paired": true,
+      "sections": [
+        "fit",
+        "matches",
+        "turn",
+        "reflect",
+        "edges",
+        "observations",
+        "reproduce"
+      ]
+    },
+    "tape-turn": {
+      "hold": [
+        "result"
+      ],
+      "paired": true,
+      "sections": [
+        "view",
+        "join",
+        "framing",
+        "session",
+        "result"
+      ]
+    },
+    "toy-stop": {
+      "hold": [
+        "limit"
+      ],
+      "paired": true,
+      "sections": [
+        "lag",
+        "change",
+        "limit"
+      ]
+    },
+    "updating": {
+      "hold": [],
+      "paired": true,
+      "sections": [
+        "record",
+        "write",
+        "build",
+        "private"
+      ]
+    },
+    "vacuum": {
+      "hold": [
+        "plate"
+      ],
+      "paired": true,
+      "sections": [
+        "air",
+        "fit",
+        "plate"
+      ]
+    },
+    "virtual-route": {
+      "hold": [
+        "limit"
+      ],
+      "paired": true,
+      "sections": [
+        "step",
+        "compare",
+        "limit"
+      ]
+    }
+  },
+  "date": "2027-01-02",
+  "evidenceLinks": 238,
+  "guidedFiles": 185,
+  "guidedManualDocuments": 69,
+  "manualDocuments": 69,
+  "modules": 132,
+  "movies": 25,
+  "pairedByType": {
+    "controlGuides": 17,
+    "movieCaptions": 25,
+    "sections": 185,
+    "studyReports": 4,
+    "testModules": 132
+  },
+  "pairedReadings": 363,
+  "pendingManualDocuments": [],
+  "reference": "f540342e9166f810101a5b223c3ace24ba8f6955",
+  "sections": 185,
+  "sharedExamples": 5,
+  "sharedFacts": 458,
+  "sharedTables": 13,
+  "studies": 4,
+  "topics": 46,
+  "views": 17,
+  "warnings": 44
+}

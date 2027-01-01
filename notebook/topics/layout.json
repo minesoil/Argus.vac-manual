@@ -1,0 +1,96 @@
+{
+  "id": "layout",
+  "title": "What fits on the deck?",
+  "area": "build",
+  "date": "2026-10-13",
+  "kind": "CAD drawing",
+  "tags": [
+    "layout",
+    "CAD",
+    "Workshop",
+    "acrylic",
+    "component",
+    "lid",
+    "URDF",
+    "STL",
+    "design",
+    "AIVac",
+    "reconstruction",
+    "proposal"
+  ],
+  "view": "layout",
+  "links": [
+    {
+      "label": "Prototype drawing index",
+      "target": "file:archive/indexes/cad-protos.md",
+      "section": "compare"
+    },
+    {
+      "label": "Wheel and shaft project",
+      "target": "file:archive/indexes/wheel-shaft.md",
+      "section": "files"
+    },
+    {
+      "label": "Later body dimensions",
+      "target": "file:robot_control/progress/2026-12-24-motion.md",
+      "section": "limits"
+    },
+    {
+      "label": "Proposed printed parts",
+      "target": "file:robot_control/V1-PRINT-REGISTRY.md",
+      "section": "files"
+    }
+  ],
+  "related": [
+    "dimensions",
+    "electronics",
+    "vacuum",
+    "earlier-workspaces"
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "title": "Why the lid sits beside the robot",
+      "facts": {},
+      "severity": "note",
+      "student": "The October photos show the LiDAR lid removed. The reconstruction keeps it beside the base. The proposed layout places it over the deck and leaves space for planned parts. The earlier estimate shows an older idea of the chassis.",
+      "engineering": "The photo-derived October reconstruction preserves the detached scanner lid. The proposed assembly includes placement allowances for uninstalled components. The legacy estimate represents a separate design revision."
+    },
+    {
+      "id": "scale",
+      "title": "Measured, reported and guessed",
+      "facts": {
+        "diameter": "300 mm",
+        "thick": "3 mm",
+        "old": "10 mm",
+        "range": "60–70 mm",
+        "value": "65 mm"
+      },
+      "severity": "note",
+      "student": "The round acrylic base is {diameter} across. A correction put its thickness at {thick}, replacing {old}. The three spacers were reported as {range}. The drawing uses {value} because the exact length was unknown.",
+      "engineering": "The circular deck uses a {diameter} diameter and a corrected thickness of {thick}, superseding {old}. The three standoffs were reported in the {range} interval. The reconstruction assumes its midpoint, {value}."
+    },
+    {
+      "id": "files",
+      "title": "How the drawings relate",
+      "facts": {},
+      "severity": "note",
+      "student": "The position numbers locate each part’s centre. The angles describe its rotation. The original design files and exports stay in the PC library. The browser draws outlines from their dimensions, so a box around a motor represents space it needs.",
+      "engineering": "Local dimensions, centre coordinates and roll, pitch and yaw define projected envelopes. The editable design records and layout-only STL and URDF exports remain in the PC library. An assembly envelope omits its internal geometry."
+    },
+    {
+      "id": "limits",
+      "title": "Fit still needs evidence",
+      "facts": {},
+      "severity": "hold",
+      "student": "The underside, fasteners and cable ends were partly hidden. The drawing cannot prove that a part fits, a wire connects or the robot balances. Use the later measurements for the tires.",
+      "engineering": "Occluded underside geometry, fastener positions and cable endpoints remain uncertain. The reconstruction cannot establish mating fit, continuity or balance. Later measurements supersede its tire envelopes."
+    }
+  ],
+  "help": {
+    "student": "Choose a design and a part. Look from above, the side or the front to compare where it sits.",
+    "engineering": "Inspect local dimensions and centre coordinates in three projected views of the selected assembly."
+  },
+  "dataset": "notebook/data/layout.json",
+  "order": 17
+}

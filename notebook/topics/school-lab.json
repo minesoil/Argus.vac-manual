@@ -1,0 +1,69 @@
+{
+  "id": "school-lab",
+  "title": "Eight experiments from the December study",
+  "area": "simulations",
+  "date": "2026-12-30",
+  "kind": "Study guide",
+  "tags": [
+    "school",
+    "replay",
+    "lab",
+    "camera",
+    "signal",
+    "timing",
+    "Stop",
+    "DASHBOARD.html"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Tracking study",
+      "target": "code:results/2026-12-30-tracking/README.md"
+    },
+    {
+      "label": "Stop study",
+      "target": "code:STOP-STUDY.md"
+    },
+    {
+      "label": "Original tests",
+      "target": "tests:test_tracking_study.py"
+    }
+  ],
+  "related": [
+    "camera-recovery",
+    "camera-repeated-patterns",
+    "scan-timing",
+    "sensor-agreement",
+    "virtual-route",
+    "hidden-post",
+    "manual-stop",
+    "braking-feedback"
+  ],
+  "sections": [
+    {
+      "id": "path",
+      "title": "Follow one question",
+      "facts": {},
+      "severity": "note",
+      "student": "How can a robot appear to have stopped while it is still moving? Start with the camera. Follow the readings through a room, then look at the messages that can still reach the motor board. Each example keeps the controls and evidence for that step.",
+      "engineering": "Trace the claim of rest across image tracking, timing, independent scan estimates, delayed command application, message delivery and simulated chassis feedback. Each viewer isolates a separate test with its own time base."
+    },
+    {
+      "id": "score",
+      "title": "Why two counts can both be right",
+      "facts": {},
+      "severity": "note",
+      "student": "The interactive camera clips come from the practice set. The final comparison used different pictures that the team had saved for scoring. Use the practice clips to see how a failure happens. Use the separate scores to judge the change.",
+      "engineering": "The replay uses development fixtures. Selector evaluation uses reserved recipe and challenge batches with paired endpoints. Clip-level demonstrations explain mechanisms but cannot replace the held-out comparison."
+    },
+    {
+      "id": "hold",
+      "title": "Which question stays open?",
+      "facts": {},
+      "severity": "hold",
+      "student": "A computer can ask for zero speed. A board can reply. The robot may still be rolling. The camera pictures and rooms here were generated on a computer. The earlier stationary observations have a separate record.",
+      "engineering": "Host request, receiver acknowledgement and physical rest are distinct events. Synthetic images and simulated room trajectories supply no loaded braking measurement. Stationary observation counts have separate provenance."
+    }
+  ],
+  "order": 3
+}

@@ -3,80 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f8f6ef">
-  <meta name="description" content="Follow the source code, hardware notes and navigation experiments for Argus, a student-built vacuum robot.">
-  <title>Argus Vac · Build notebook</title>
+  <meta name="description" content="Study Argus Vac through recorded runs, Stop timing, build drawings and test evidence. Switch between Student and Engineering at the same step.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://raw.githubusercontent.com; media-src 'self' https://raw.githubusercontent.com; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; frame-src 'self' https://raw.githubusercontent.com; form-action 'none'; object-src 'none'; base-uri 'none'; worker-src 'none'">
+  <title>Argus Vac · Robotics notebook</title>
   <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="notebook/book.css">
+  <link rel="icon" href="notebook/mark.svg" type="image/svg+xml">
   <script src="dashboard.js" defer></script>
+  <script src="notebook/labs.js" defer></script>
+  <script src="notebook/app.js" defer></script>
 </head>
 <body id="top">
-  <a class="skip" href="#viewer">Skip to file preview</a>
+  <a class="skip" href="#main">Skip to the notebook</a>
   <header class="topbar">
     <div class="page-width topbar-inner">
-      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Argus Vac</a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="#file=robot_control%2FTIMELINE.md">Timeline</a>
-        <a href="#files">Files &amp; archive</a>
-        <a id="repo-link" href="https://github.com/minesoil/Argus.vac-manual" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"></span>Argus Vac</a>
+      <button type="button" id="menu" aria-expanded="false" aria-controls="main-nav">Menu</button>
+      <nav class="site-nav" id="main-nav" aria-label="Main">
+        <a href="#home">Home</a><a href="#simulations">Simulations</a><a href="#tests">Tests</a>
+        <a href="#build">Build</a><a href="#files">Library</a><a href="#history">History</a>
+        <a href="https://github.com/minesoil/Argus_Vac_Main_Code" target="_blank" rel="noopener noreferrer">Code ↗</a>
       </nav>
+      <div class="top-tools">
+        <button type="button" id="find" aria-label="Search the notebook" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span>Search</span></button>
+        <div class="edition" role="group" aria-label="Reading level">
+          <button type="button" data-level="student" aria-pressed="true">Student</button>
+          <button type="button" data-level="engineering" aria-pressed="false">Engineering</button>
+        </div>
+      </div>
     </div>
   </header>
-  <main class="page-width">
-    <section class="hero" aria-labelledby="title">
-      <div class="hero-copy">
-        <p class="eyebrow hero-kicker">Argus build notebook</p>
-        <h1 id="title">Building a<br class="hero-break"> vacuum robot.</h1>
-        <p>Follow the code, experiments, and setbacks that shaped Argus.</p>
-        <div class="hero-actions">
-          <a class="primary-action" href="#file=robot_control%2FLEARN.md">Start coding <span aria-hidden="true">→</span></a>
-          <a class="text-action" href="#file=robot_control%2Fnavigation-v36%2FRESULTS.md">Compare runs <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <figure class="trace">
-        <div class="trace-heading"><span>Galley B · seed 73</span><span>Simulation</span></div>
-        <a class="trace-link" href="robot_control/navigation-v36/galley-comparison.svg" aria-label="Open the full-size Galley B route comparison">
-          <img class="trace-image" src="robot_control/navigation-v36/galley-comparison.svg" width="920" height="600" alt="">
-        </a>
-        <figcaption>In the same simulated slip and delay, V3.5 stopped early and V3.6 reached the five-minute timer. <time datetime="2026-12-26">26 Dec 2026</time></figcaption>
-      </figure>
-    </section>
-
-    <section class="snapshot" aria-labelledby="snapshot-title">
-      <div class="snapshot-heading">
-        <div class="snapshot-label">
-          <h2 id="snapshot-title">V3.7 simulation results</h2>
-          <time datetime="2026-12-27">27 Dec 2026</time>
-        </div>
-        <a class="text-action" href="#file=robot_control%2Fnavigation-v37%2FRESULTS.md">V3.7 reliability checks <span aria-hidden="true">→</span></a>
-      </div>
-      <dl class="metrics">
-        <div><dt>Five-minute timer finishes</dt><dd>48/48</dd></div>
-        <div><dt>Mean floor traversed</dt><dd>23.65%</dd></div>
-        <div><dt>Prolonged spins</dt><dd>3</dd></div>
-      </dl>
-    </section>
-
-    <aside class="build-note" aria-labelledby="hardware-title">
-      <div>
-        <h2 id="hardware-title">On the physical robot</h2>
-        <p>On 16 December, two powered corner trials stopped before completing the right turn. A later stationary check recorded five zero-speed acknowledgements. Physical stopping remains unverified.</p>
-      </div>
-      <div class="build-note-links">
-        <a class="text-action" href="#file=robot_control%2Fprogress%2F2026-12-28-passive-sensor-check.md">Passive sensor check <span aria-hidden="true">→</span></a>
-        <a class="text-action" href="#file=robot_control%2Fprogress%2F2026-12-16-navigation.md">16 Dec trial notes <span aria-hidden="true">→</span></a>
-        <a class="text-action" href="#file=robot_control%2Fnavigation-v31%2FHANDOFF-HOME-2026-12-24.md">24 Dec home handoff <span aria-hidden="true">→</span></a>
-      </div>
-    </aside>
-
-    <section id="files" class="library" aria-labelledby="library-title">
+  <div id="statusline" class="page-width">
+    <a class="hold" href="#topic=evidence"><b>HOLD</b> <span id="bound">Physical stopping remains unverified.</span></a>
+    <div class="tools"><a id="owner-label" href="#pc" hidden>PC library</a><button type="button" id="share">Copy link</button></div>
+  </div>
+  <div class="page-width" id="message" role="status" hidden></div>
+  <dialog id="finder" aria-labelledby="find-title">
+    <div class="bar"><h2 id="find-title">Search Argus</h2><button id="dismiss" type="button">Close</button></div>
+    <label class="search"><span class="search-icon" aria-hidden="true"></span><input id="query" type="search" placeholder="Stop, V3.7, a file or test name…" aria-label="Search topics, tests and files" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+    <div class="bar"><span id="result-count" role="status"></span><select id="search-in" aria-label="Search in"><option value="all">Everything</option><option value="topic">Topics</option><option value="test">Tests</option><option value="file">Files &amp; media</option><option value="code">Code reference</option></select></div>
+    <div id="results"></div>
+  </dialog>
+  <main id="main" class="page-width" tabindex="-1">
+    <div id="page"><h1>Argus Vac</h1><p>Opening the notebook…</p></div>
+    <section id="files" hidden class="library" aria-labelledby="library-title">
       <div class="library-heading">
-        <h2 id="library-title">Files &amp; archive</h2>
+        <h2 id="library-title">Library</h2>
         <div class="sync"><span id="sync-label" role="status">Loading repository…</span><button id="refresh" type="button" title="Reload the latest repository files">Refresh</button></div>
       </div>
       <div class="workspace">
         <aside class="sidebar" aria-label="File tools">
           <div class="sidebar-heading"><h3>Project files</h3><span id="file-count" class="count">—</span></div>
-          <label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="Find a file…" aria-label="Search file names and paths" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+          <label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="File name or topic" aria-label="Filter project files" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
           <div class="filters" role="group" aria-label="Filter files">
             <button type="button" class="active" data-filter="all" aria-pressed="true">All</button>
             <button type="button" data-filter="docs" aria-pressed="false">Docs</button>
@@ -84,27 +64,56 @@
             <button type="button" data-filter="tests" aria-pressed="false">Tests</button>
             <button type="button" data-filter="archive" aria-pressed="false">Archive</button>
           </div>
+          <div class="filters" aria-label="More file types">
+            <button type="button" data-filter="media" aria-pressed="false">Media</button>
+            <button type="button" data-filter="designs" aria-pressed="false">Designs</button>
+            <button type="button" data-filter="data" aria-pressed="false">Data</button>
+            <button type="button" data-filter="owner" aria-pressed="false" id="owner-filter" hidden>On this PC</button>
+          </div>
+          <details id="pc-tools" hidden><summary id="pc-tool-label">Filter PC files</summary><div id="pc-options"></div></details>
           <a class="archive-link" href="#file=archive%2FREADME.md">Old chats, notes &amp; images <span aria-hidden="true">→</span></a>
           <button id="file-list-toggle" class="file-list-toggle" type="button" aria-controls="file-tree" aria-expanded="false">Show file list</button>
           <nav id="file-tree" aria-label="Project files"><p class="empty">Loading files…</p></nav>
         </aside>
+        <article id="pc-overview" tabindex="-1" hidden></article>
         <article class="viewer" id="viewer" tabindex="-1" aria-labelledby="file-name">
           <div class="file-heading">
-            <div class="file-title"><p id="breadcrumb" class="eyebrow">Repository</p><h3 id="file-name">Opening project status…</h3><p id="file-meta" class="file-meta"></p></div>
+            <div class="file-title"><p id="breadcrumb" class="eyebrow">Repository</p><h3 id="file-name">Opening project status…</h3><p id="file-meta" class="file-meta"></p><p id="file-version" class="file-meta" hidden></p></div>
             <a id="github-file" class="button" href="https://github.com/minesoil/Argus.vac-manual" target="_blank" rel="noopener">Open in GitHub ↗</a>
           </div>
+          <div id="file-context"></div>
           <div class="viewer-toolbar">
             <div class="tabs" role="group" aria-label="File view"><button type="button" id="preview-tab" class="active" aria-pressed="true">Formatted</button><button type="button" id="source-tab" aria-pressed="false">Source</button></div>
-            <div class="file-actions"><button type="button" id="copy">Copy</button><a id="download" download>Raw file <span aria-hidden="true">↗</span></a></div>
+            <div class="file-actions"><button type="button" id="find-in-file" hidden aria-expanded="false" aria-controls="file-find-bar">Find in file</button><button type="button" id="copy">Copy</button><a id="download" download>Raw file <span aria-hidden="true">↗</span></a></div>
           </div>
-          <div id="notice" class="notice" role="status" hidden></div>
+          <div id="file-find-bar" role="search" aria-label="Within this file" hidden>
+            <input id="file-query" type="search" maxlength="256" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Find in this file" aria-label="Find text in this file">
+            <output id="file-matches" aria-live="polite"></output>
+            <div class="match-actions">
+              <button type="button" id="prev-match" aria-label="Previous match">Previous</button>
+              <button type="button" id="next-match" aria-label="Next match">Next</button>
+              <button type="button" id="end-find" aria-label="Close file search">Close</button>
+            </div>
+          </div>
+          <div id="chapters"></div><div id="notice" class="notice" role="status" hidden></div>
           <div id="file-content" class="file-content" aria-busy="true"><p class="empty">Fetching the latest files…</p></div>
+          <div id="file-evidence"></div>
           <section class="explanation" aria-labelledby="explanation-title"><h4 id="explanation-title">About this file</h4><p id="file-explanation">Select a file to see what it does.</p><p id="explanation-origin" class="explanation-origin"></p></section>
         </article>
       </div>
     </section>
-    <noscript><p><a href="https://github.com/minesoil/Argus.vac-manual">Browse the source and build notes on GitHub.</a></p></noscript>
-    <footer><span>Argus Vac</span><a href="#top">Back to top <span aria-hidden="true">↑</span></a></footer>
+    <noscript><p>Turn on JavaScript to use the replays or <a href="https://github.com/minesoil/Argus.vac-manual">read the project files on GitHub</a>.</p></noscript>
+    <footer>
+      <span>Argus Vac · <a href="#topic=evidence">Evidence guide</a></span>
+      <a href="#file=robot_control%2FLEARN.md">Start coding</a>
+      <a href="#file=robot_control%2FTIMELINE.md">Timeline</a>
+      <a href="#files">Files &amp; archive</a>
+      <a href="#file=robot_control%2Fnavigation-v31%2FHANDOFF-HOME-2026-12-24.md" class="library-shortcut">24 Dec home handoff</a>
+      <a href="#file=robot_control%2Fnavigation-v37%2FRESULTS.md" class="library-shortcut">V3.7 reliability checks</a>
+      <a href="#topic=updating">Add an experiment</a>
+      <a href="#topic=code-reference">Code revisions</a>
+      <a href="https://github.com/minesoil/Argus.vac-manual" rel="noreferrer" id="repo-link">Manual on GitHub ↗</a>
+    </footer>
   </main>
 </body>
 </html>

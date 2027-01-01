@@ -1,0 +1,162 @@
+{
+  "id": "early-checks",
+  "title": "What the first software checks proved",
+  "area": "history",
+  "date": "2026-11-10",
+  "order": 145,
+  "kind": "Historical checks",
+  "tags": [
+    "November",
+    "ROS 2",
+    "collision monitor",
+    "host C++",
+    "ESP32",
+    "tape",
+    "handbook",
+    "firmware",
+    "deployment",
+    "synthetic model"
+  ],
+  "links": [
+    {
+      "label": "First PC checks",
+      "target": "file:robot_control/argus_avoidance/reports/VERIFICATION.md",
+      "section": "model"
+    },
+    {
+      "label": "Board and ROS observations",
+      "target": "file:robot_control/argus_avoidance/reports/ORANGE-PI-CHECK.md",
+      "section": "guard"
+    },
+    {
+      "label": "First sketch checks",
+      "target": "file:robot_control/firmware/esp32_wifi_controlcam_auto/VERIFICATION.md",
+      "section": "firmware",
+      "primary": true
+    },
+    {
+      "label": "Handbook test receipt",
+      "target": "file:handbook/evidence/OFFLINE_CHECKS_2026-11-10.md",
+      "section": "copy"
+    },
+    {
+      "label": "Host checks and target build",
+      "target": "file:handbook/evidence/OFFLINE_FIRMWARE_CHECKS.md",
+      "section": "firmware"
+    },
+    {
+      "label": "Snapshot inventory",
+      "target": "file:handbook/inventory/FILES.md",
+      "section": "copy"
+    },
+    {
+      "label": "Historical command record",
+      "target": "file:handbook/commands/RECORDED_PI_COMMANDS.md",
+      "section": "copy"
+    },
+    {
+      "label": "Original software overview",
+      "target": "file:robot_control/argus_avoidance/README.md",
+      "section": "guard"
+    },
+    {
+      "label": "November reader guide",
+      "target": "file:robot_control/argus_avoidance/START-HERE.md",
+      "section": "copy"
+    },
+    {
+      "label": "Assisted upload record",
+      "target": "file:robot_control/ASSISTED-MANUAL.md",
+      "section": "firmware"
+    }
+  ],
+  "related": [
+    "handbook",
+    "tape-turn",
+    "camera-guard",
+    "checks"
+  ],
+  "sections": [
+    {
+      "id": "model",
+      "title": "A collision check needs a body shape",
+      "facts": {
+        "count": "44",
+        "cases": "9",
+        "body": "0.22 m",
+        "margin": "0.03 m",
+        "space": "0.02 m",
+        "rays": "720",
+        "sensor": "10 Hz",
+        "control": "20 Hz",
+        "step": "0.01 s"
+      },
+      "severity": "note",
+      "student": "The first {count} checks included a model with {cases} situations. Argus was a circle of radius {body} with another {margin} of space required for motion. A tight corner left {space}, so the model stayed still. The scanner generated {rays} rays at {sensor}, the controller decided at {control} and the program checked for contact every {step}. None of those cases showed contact.",
+      "engineering": "The initial {count} tests included {cases} scenarios with a circular {body} radius and {margin} motion margin. The constrained corner started at {space} clearance and remained stopped. Each sweep contained {rays} simulated rays at {sensor}. Control ran at {control} with a {step} integration and contact interval. There were no contact substeps in the modeled cases.",
+      "table": [
+        [
+          "Software group",
+          "Tests",
+          "Question"
+        ],
+        [
+          "Controller",
+          "26",
+          "Does each input lead to the expected decision?"
+        ],
+        [
+          "Offline adapters",
+          "11",
+          "Do the message handlers preserve the rules?"
+        ],
+        [
+          "Geometry and scenarios",
+          "7",
+          "Does the modeled footprint touch an obstacle?"
+        ]
+      ]
+    },
+    {
+      "id": "guard",
+      "title": "A requested turn can still have zero output",
+      "facts": {
+        "input": "46",
+        "output": "23",
+        "wait": "10 s",
+        "clearance": "9.2 cm"
+      },
+      "severity": "note",
+      "student": "The board reproduced a simulated wall approach with {clearance} of clearance. In a separate ROS experiment, generated scans caused the planner to ask for forward travel or a turn. The safety check saw zero in all {input} sampled inputs and {output} sampled outputs. Losing the scan kept the system in a fault. A separate check waited {wait} without receiving a real scan.",
+      "engineering": "The on-board wall simulation reported {clearance} minimum modeled clearance. In an isolated ROS preview, synthetic scans exercised the planner and scan loss latched a fault. All {input} sampled guard inputs and {output} sampled guard outputs were zero despite the internal requests. The regular ROS network supplied no live scan during a distinct {wait} observation."
+    },
+    {
+      "id": "firmware",
+      "title": "Why the application sizes differ",
+      "facts": {
+        "first": "933,052 bytes",
+        "actual": "941,568 bytes",
+        "example": "941,584 bytes",
+        "draft": "7 November",
+        "install": "9 November",
+        "build": "10 November"
+      },
+      "severity": "note",
+      "student": "The {draft} draft compiled to {first}. The assisted version uploaded on {install} had {actual} and passed its upload check. The handbook used example settings on {build} and produced {example}. That last file stayed on the PC. The computer tests stood in for the clock, browser and board connections, so they could check the order of messages but could not measure a floor stop.",
+      "engineering": "The {draft} draft used {first}. The hash-verified {install} assisted upload used {actual}. A {build} rebuild with example configuration produced {example} and remained unflashed. Host checks exercised the sketch and browser through simulated clocks and interfaces. Build size, target compilation and upload identity answer different questions from loaded braking."
+    },
+    {
+      "id": "copy",
+      "title": "Which copy did the team check?",
+      "facts": {
+        "checks": "103",
+        "time": "18.932 s",
+        "files": "74",
+        "compared": "72"
+      },
+      "severity": "hold",
+      "student": "The laptop ran {checks} Python checks against the saved handbook in {time}, with none skipped. The review checked {files} file sizes and hashes and made {compared} comparisons with the maintained source. A hash is a short way to check that two files have the same bytes. Nobody proved that the recorded commands could rebuild a fresh spare computer from scratch. Treat them as history and keep Argus on HOLD.",
+      "engineering": "The sanitized handbook snapshot passed {checks} Python cases in {time} with no skips. Independent review confirmed {files} size and digest entries and {compared} source comparisons. The saved command log has no verified clean-install reproduction on a spare board. Its contents document the historical environment. HOLD remains in force."
+    }
+  ]
+}

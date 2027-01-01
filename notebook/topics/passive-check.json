@@ -1,0 +1,108 @@
+{
+  "id": "passive-check",
+  "title": "Two stationary checks, two different gaps",
+  "area": "history",
+  "date": "2026-12-28",
+  "kind": "Stationary observation",
+  "tags": [
+    "camera",
+    "brightness",
+    "LiDAR",
+    "passive",
+    "sector",
+    "tracking",
+    "hold",
+    "move03",
+    "move04",
+    "move05"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Original report",
+      "target": "file:robot_control/progress/2026-12-28-passive-sensor-check.md",
+      "section": "light",
+      "primary": true
+    },
+    {
+      "label": "Later replay table",
+      "target": "file:robot_control/navigation-v37/RESULTS.md",
+      "section": "motion"
+    },
+    {
+      "label": "Sensor checks",
+      "target": "tests:test_sensor_check.py"
+    },
+    {
+      "label": "Observation checks",
+      "target": "tests:test_onboard_check.py"
+    }
+  ],
+  "related": [
+    "morning-scan-alignment",
+    "camera-recovery",
+    "calibration",
+    "sweep-fit",
+    "motion-estimate"
+  ],
+  "sections": [
+    {
+      "id": "light",
+      "title": "The dark sample",
+      "facts": {
+        "scans": "12",
+        "images": "60",
+        "matches": "0/59",
+        "level": "3/255"
+      },
+      "severity": "note",
+      "student": "In the first check, all {scans} scans finished. The camera sent {images} images but tracked {matches} pairs. The lower strip’s middle brightness reading was only {level}. Receiving a picture and tracking it are different things.",
+      "engineering": "All {scans} sweeps completed in the early window. Despite {images} fresh images, tracking accepted {matches} pairs at median lower-strip luminance {level}. Acquisition alone did not provide usable optical motion."
+    },
+    {
+      "id": "sector",
+      "title": "The brighter sample",
+      "facts": {
+        "level": "198/255",
+        "pairs": "51",
+        "images": "54",
+        "sector": "71",
+        "scans": "11/12"
+      },
+      "severity": "note",
+      "student": "Later the strip reached {level} and the tracker found {pairs} pairs in {images} images. A range reading went missing in sector {sector}, leaving {scans} complete scans. The light changed along with other conditions, so this comparison cannot isolate the cause.",
+      "engineering": "In the later window, median luminance was {level} with {pairs} tracked pairs among {images} observations. A missing return in sector {sector} left {scans} sweeps complete. The uncontrolled comparison cannot attribute causation to lighting alone."
+    },
+    {
+      "id": "motion",
+      "title": "Replaying the older movement files",
+      "facts": {},
+      "severity": "hold",
+      "student": "The later software ended each replay of an old movement recording with FAULT_STOP. That means the software found a problem and refused to continue. The table shows which check failed first. No independent wheel measurement showed how much ground the robot covered.",
+      "engineering": "The later replay terminated in FAULT_STOP for each historical motion input. The table identifies the first rejection. Missing independent wheel measurements precluded verified traversal.",
+      "table": [
+        [
+          "Recording",
+          "First problem",
+          "Replay outcome"
+        ],
+        [
+          "move03",
+          "Scan 7 could not align with the previous scan",
+          "FAULT_STOP"
+        ],
+        [
+          "move04",
+          "Scan 2 was incomplete",
+          "FAULT_STOP"
+        ],
+        [
+          "move05",
+          "Reverse alignment failed on scan 3",
+          "FAULT_STOP"
+        ]
+      ]
+    }
+  ],
+  "order": 130
+}

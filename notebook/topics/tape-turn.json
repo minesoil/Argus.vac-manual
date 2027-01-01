@@ -1,0 +1,118 @@
+{
+  "id": "tape-turn",
+  "title": "Why Argus stopped at the tape corner",
+  "area": "history",
+  "date": "2026-11-09",
+  "kind": "Tethered trial",
+  "order": 143,
+  "tags": [
+    "camera",
+    "floor",
+    "tape follower",
+    "sharp turn",
+    "confidence",
+    "gap",
+    "November",
+    "phone",
+    "joystick",
+    "crop",
+    "steering",
+    "caster"
+  ],
+  "links": [
+    {
+      "label": "Line-following checks",
+      "target": "file:robot_control/argus_avoidance/reports/TAPE-PREVIEW-CHECK.md",
+      "section": "view"
+    },
+    {
+      "label": "Sharp-corner trial record",
+      "target": "file:robot_control/argus_avoidance/reports/CORNER-CHECK.md",
+      "section": "join"
+    },
+    {
+      "label": "Historical phone design",
+      "target": "file:robot_control/argus_avoidance/PHONE-START-DESIGN.md",
+      "section": "session"
+    }
+  ],
+  "related": [
+    "camera-guard",
+    "corner",
+    "early-checks",
+    "field-history"
+  ],
+  "sections": [
+    {
+      "id": "view",
+      "title": "Why a good camera score was not enough",
+      "facts": {
+        "frames": "15",
+        "error": "−0.11",
+        "confidence": "0.94",
+        "band": "28%",
+        "smaller": "24%"
+      },
+      "severity": "note",
+      "student": "In a stationary check, {frames} readings put the tape left of center. Its position error was about {error} on the detector’s scale, with about {confidence} confidence. At first the detector used the bottom {band} of the frame. A change in light made the tape blend into a distant rug. Restricting the check to {smaller} separated them in the saved pictures. That only showed the detector could find the line in those views.",
+      "engineering": "The stationary preview returned {frames} consistent left classifications at approximately {error} normalized lateral error and {confidence} confidence. Exposure changes connected the target to a rug in the lower {band} region of interest. Reducing it to {smaller} separated the saved components. The result establishes frame-level detection under those conditions."
+    },
+    {
+      "id": "join",
+      "title": "The first stop was a broken line",
+      "facts": {
+        "angle": "45°",
+        "distance": "12 cm",
+        "rows": "116",
+        "near": "60.3%",
+        "far": "34.5%",
+        "needed": "70%",
+        "result": "+0.0558"
+      },
+      "severity": "note",
+      "student": "Argus stopped about {distance} before a {angle} tape turn. In the lowest {rows} image rows, one dark piece spanned {near} and the other {far}. A single connected piece had to span {needed}. Adding the percentages would hide the gap. After the join overlapped, the unchanged detector called the same pose forward with an error of {result}. The stop location cannot tell us the size of the camera’s blind spot.",
+      "engineering": "The first observed stop was roughly {distance} before a {angle} join. The bottom {rows} rows contained disjoint components spanning {near} and {far}. Neither met the {needed} per-component continuity criterion. An overlapped join at the same pose restored the forward classification at {result} error without a threshold change. This is not a blind-zone calibration."
+    },
+    {
+      "id": "framing",
+      "title": "Why cropping more could hide the failure",
+      "facts": {
+        "low": "58.6%",
+        "n": "48",
+        "rows": "63 of 116",
+        "tape": "35.3%"
+      },
+      "severity": "note",
+      "student": "At the next stop the nearby tape filled just {low} of the band. The camera bracket also supported the caster, so the view could not simply tilt down. A narrower crop wrongly accepted the original gap. The revised rule trimmed a separate dark strip at the top only if at least half the rows and at least {n} rows remained. A later strip covered {rows} rows and the tape spanned only {tape}. The detector stopped again.",
+      "engineering": "The next near-field component covered {low} of the region. The camera and caster shared a fixed mount. A narrower crop introduced a false acceptance on the gap fixture. The revised rule excluded only a disconnected top band spanning both sides and retained at least half the image band and {n} rows. The next band occupied {rows} rows. With a tape span of {tape}, the detector refused again."
+    },
+    {
+      "id": "session",
+      "title": "What a phone request meant in November",
+      "facts": {
+        "maximum": "30 s",
+        "interval": "400 ms",
+        "watch": "1 s",
+        "lease": "350 ms"
+      },
+      "severity": "note",
+      "student": "The phone asked for one session, with a time limit of {maximum}. It sent a small message every {interval} to show the page was still open. Missing these messages for {watch} ended the session. Each individual wheel request also expired after {lease}. Stop, a manual takeover or a restart invalidated an old request. These were rules for that November system.",
+      "engineering": "The November supervisor consumed a single request bound to a control epoch and token. The session cap was {maximum}, phone heartbeat interval {interval}, heartbeat timeout {watch} and command lease {lease}. Stop, takeover and reboot invalidated prior requests. These independent software deadlines belong to that historical controller."
+    },
+    {
+      "id": "result",
+      "title": "A tighter turn still ended early",
+      "facts": {
+        "start": "0.35",
+        "end": "0.65",
+        "outer": "25%",
+        "count": "93",
+        "range": "+0.51 to +0.55",
+        "confidence": "0.85 to 0.76"
+      },
+      "severity": "hold",
+      "student": "The revised steering rule reduced the inside wheel request when the size of the steering error exceeded {start}. It reached zero at {end} while the outside stayed at {outer}. All {count} software checks passed. In the tethered run Argus turned more sharply, but the error reached {range}. Confidence fell from {confidence}, and too much of the floor looked like tape. The outputs returned to zero. Neither a complete corner nor a cable-free run was verified. Keep Argus on HOLD.",
+      "engineering": "The revised steering law tapered the inner request above absolute error {start} to zero at {end}, holding the outer request at {outer}. Despite {count} passing checks and a sharper observed turn, the tethered trial reported right errors of {range} and confidence falling from {confidence}. Excess dark coverage terminated the run with zero outputs. Corner completion and untethered operation remain unverified. HOLD applies."
+    }
+  ]
+}

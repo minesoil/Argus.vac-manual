@@ -1,0 +1,114 @@
+{
+  "id": "navigation-v37",
+  "title": "When a clear exit saves one more turn",
+  "area": "simulations",
+  "date": "2026-12-27",
+  "kind": "Navigation study",
+  "tags": [
+    "V3.7",
+    "landing",
+    "faults",
+    "stability",
+    "timing",
+    "reliability",
+    "Pi",
+    "forward"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Manual results",
+      "target": "file:robot_control/navigation-v37/RESULTS.md",
+      "section": "scores",
+      "primary": true
+    },
+    {
+      "label": "Reference tables",
+      "target": "code:results/2026-12-27-v37/README.md"
+    },
+    {
+      "label": "Fault outcomes",
+      "target": "code:results/2026-12-27-v37/faults.csv"
+    },
+    {
+      "label": "Completed turn tests",
+      "target": "tests:test_landing_v37.py"
+    },
+    {
+      "label": "Recorded sensor check",
+      "target": "file:robot_control/progress/2026-12-28-passive-sensor-check.md",
+      "section": "timing"
+    }
+  ],
+  "related": [
+    "navigation-v36",
+    "missing-scan",
+    "virtual-route",
+    "evidence"
+  ],
+  "sections": [
+    {
+      "id": "exit",
+      "title": "Look ahead after braking",
+      "facts": {
+        "time": "129.6 s",
+        "angle": "155°",
+        "spin": "9.6 s",
+        "changed": "1 of 65"
+      },
+      "severity": "note",
+      "student": "At {time} in Galley B the old planner wanted another {angle} left turn. After the previous turn finished braking, the new planner checked the space ahead and went straight. It saved a {spin} spin. Only {changed} matched routes changed.",
+      "engineering": "After a failed exit and completed turn, the candidate tests forward clearance before requesting another turn. In Galley B at {time} this replaced a {angle} left request and removed a {spin} spin. Only {changed} paired routes diverged."
+    },
+    {
+      "id": "scores",
+      "title": "What else stayed the same?",
+      "facts": {
+        "timer": "48/48",
+        "a": "23.63%",
+        "b": "23.65%",
+        "hour": "49.54%"
+      },
+      "severity": "note",
+      "student": "Both versions finished {timer} short runs. The average floor reached moved from {a} to {b}. Both covered {hour} in the separate hour. The fault tests below also count expected stops as correct outcomes.",
+      "engineering": "Both policies reached {timer} short timers. Mean traversal changed from {a} to {b} with the separate hour unchanged at {hour}. The fault cohort includes expected termination as a valid outcome.",
+      "table": [
+        [
+          "Expected outcome",
+          "Short runs across V3.5–V3.7"
+        ],
+        [
+          "Timer finish",
+          "252"
+        ],
+        [
+          "Operator cancellation",
+          "72"
+        ],
+        [
+          "Sensor fault",
+          "108"
+        ],
+        [
+          "Total",
+          "432"
+        ]
+      ]
+    },
+    {
+      "id": "timing",
+      "title": "A deadline with little room left",
+      "facts": {
+        "old": "362.77 ms",
+        "budget": "200 ms",
+        "new": "191.81 ms",
+        "rows": "342,825",
+        "left": "8.19 ms"
+      },
+      "severity": "hold",
+      "student": "A recovery decision on synthetic scans took {old} against a {budget} interval. Reusing angle calculations brought the slowest repeat to {new}. All {rows} decision rows still matched. The {left} left over excludes sensor capture and braking.",
+      "engineering": "Onboard computation over synthetic scans initially peaked at {old} per {budget} interval. Geometry reuse reduced the worst repeated observation to {new} with {rows} identical decision records. The {left} residual excludes acquisition and physical braking."
+    }
+  ],
+  "order": 120
+}

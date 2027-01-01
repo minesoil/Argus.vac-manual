@@ -1,0 +1,86 @@
+{
+  "id": "evidence",
+  "title": "What HOLD means for Argus",
+  "area": "history",
+  "date": "2026-12-30",
+  "kind": "Decision",
+  "tags": [
+    "physical",
+    "safety",
+    "evidence",
+    "hold",
+    "stop",
+    "Phase 1",
+    "unknown",
+    "test",
+    "blocked"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Stop limits and schedules",
+      "target": "code:results/2026-12-30-phase-1/README.md"
+    },
+    {
+      "label": "Physical motion record",
+      "target": "file:robot_control/progress/2026-12-24-motion.md",
+      "section": "boundary"
+    },
+    {
+      "label": "Stationary check",
+      "target": "file:robot_control/progress/2026-12-28-passive-sensor-check.md",
+      "section": "studies"
+    },
+    {
+      "label": "Final study checks",
+      "target": "tests:test_straight_stop_study.py"
+    }
+  ],
+  "related": [
+    "straight-stop",
+    "manual-stop",
+    "braking-feedback",
+    "morning-scan-alignment",
+    "field-history"
+  ],
+  "sections": [
+    {
+      "id": "status",
+      "title": "No autonomous Start",
+      "facts": {
+        "date": "30 December 2026"
+      },
+      "severity": "hold",
+      "student": "The {date} record keeps Argus on HOLD. A simulated motor board can set its target to zero while a robot would still be rolling. Nobody has established the loaded stopping time or distance from this evidence.",
+      "engineering": "The {date} decision retains HOLD. A simulated zero target is a receiver state transition. Physical rest and loaded braking time and distance remain unverified."
+    },
+    {
+      "id": "studies",
+      "title": "Two different Stop studies",
+      "facts": {
+        "manual": "+654 ms",
+        "phase": "+599 ms"
+      },
+      "severity": "note",
+      "student": "The earlier manual experiment reached zero at {manual} in one delayed example. In the straight-run study, the new sender could take back a message that had yet to leave. Once it had left, both versions reached zero at {phase}. Each study imposed its own clock.",
+      "engineering": "The earlier manual timing fixture yielded {manual} to a zero target. The straight-run candidate could cancel an uncommitted renewal. After commitment, both variants produced {phase}. The imposed clocks and schedules are independent."
+    },
+    {
+      "id": "test",
+      "title": "What a pass means",
+      "facts": {},
+      "severity": "note",
+      "student": "A test can pass because it successfully shows a failure. Both senders accepted old scans with new labels. The camera can follow a repeated pattern in the wrong direction. Neither result becomes safe when a program prints “passed.”",
+      "engineering": "A passing regression can reproduce a negative result. Neither sender rejected the relabeled input probes. A periodic image can admit a wrong-direction fit. Test success cannot override a failed acceptance criterion."
+    },
+    {
+      "id": "boundary",
+      "title": "What this notebook can do",
+      "facts": {},
+      "severity": "hold",
+      "student": "Use the replays to inspect saved decisions. A stationary observation can show that data arrived. A powered trial describes one earlier run. The dashboard cannot read or control the robot, verify power or grant permission to move.",
+      "engineering": "Replay, passive acquisition and historical powered evidence have different scopes. The notebook has no hardware interface, power-state check or authority to enable motion."
+    }
+  ],
+  "order": 127
+}

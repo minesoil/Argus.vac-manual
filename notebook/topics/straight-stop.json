@@ -1,0 +1,196 @@
+{
+  "id": "straight-stop",
+  "title": "Why did Stop fail?",
+  "area": "simulations",
+  "date": "2026-12-30",
+  "kind": "PC simulation",
+  "tags": [
+    "Phase 1",
+    "Stop",
+    "lease",
+    "straight run",
+    "reply",
+    "cancellation",
+    "HOLD"
+  ],
+  "view": "straight-stop",
+  "links": [
+    {
+      "label": "Study and method",
+      "target": "code:results/2026-12-30-phase-1/README.md"
+    },
+    {
+      "label": "Scheduled interruptions",
+      "target": "code:results/2026-12-30-phase-1/straight_stop_cases.py"
+    },
+    {
+      "label": "Candidate source",
+      "target": "code:results/2026-12-30-phase-1/straight_stop_candidate.py"
+    },
+    {
+      "label": "Simulated receiver",
+      "target": "code:results/2026-12-30-phase-1/straight_stop_harness.py",
+      "section": "model"
+    },
+    {
+      "label": "Reference reply rules",
+      "target": "root:robot_control/firmware/mega/ArgusMega33/Protocol.h",
+      "section": "model"
+    },
+    {
+      "label": "Exact test source",
+      "target": "code:tests/test_straight_stop_study.py"
+    },
+    {
+      "label": "Find the test cases",
+      "target": "tests:test_straight_stop_study.py"
+    },
+    {
+      "label": "Manual stopping evidence",
+      "target": "file:robot_control/progress/2026-12-24-motion.md",
+      "section": "limits"
+    }
+  ],
+  "related": [
+    "manual-stop",
+    "braking-feedback",
+    "sensor-agreement",
+    "evidence"
+  ],
+  "sections": [
+    {
+      "id": "before",
+      "title": "When the computer could still cancel",
+      "facts": {
+        "left": "250 ms"
+      },
+      "severity": "note",
+      "student": "A drive lease gives the simulated motor board permission to keep moving until a deadline. The lease had {left} left when the computer received Stop. It was about to send a renewal, a message that would give the board more time. The computer could still cancel it. The test dropped both Stop messages on the way to the board.",
+      "engineering": "At Stop invocation the receiver’s drive lease had {left} remaining. The renewal was pending. The sender could withdraw it until it committed the request to the simulated channel. The fixture dropped both Stop transmissions before receiver acceptance."
+    },
+    {
+      "id": "expiry",
+      "title": "How the board reached zero",
+      "facts": {
+        "arrival": "+249 ms",
+        "margin": "1 ms",
+        "duration": "350 ms",
+        "old": "+599 ms",
+        "new": "+250 ms"
+      },
+      "severity": "note",
+      "student": "The original sender held a lock, so Stop had to wait its turn. The sender went ahead with the renewal. The board accepted it at {arrival}, with {margin} left, and granted {duration} from then. Its targets first reached zero at {old}. The candidate, an experimental sender, canceled the renewal and reached zero at {new}.",
+      "engineering": "The unchanged sender committed after invocation while holding the lock needed by Stop. Acceptance at {arrival}, {margin} before expiry, renewed the lease for {duration}. The first observed zero target was at {old}. The candidate ordered the Stop notice before the pending offer, withdrew it and observed zero at {new}."
+    },
+    {
+      "id": "after",
+      "title": "When the renewal had already left",
+      "facts": {
+        "sent": "−10 ms",
+        "arrival": "+249 ms",
+        "end": "+599 ms"
+      },
+      "severity": "note",
+      "student": "Now the computer sent the renewal at {sent}, before Stop. The test held it until {arrival} and dropped both Stop messages again. Neither sender could take the renewal back. The targets reached zero at {end} in both runs.",
+      "engineering": "A commitment at {sent} preceded invocation. The fixture delayed delivery to {arrival} and dropped both Stops. Cancellation cannot retract committed work. Both receivers first showed zero targets at {end}."
+    },
+    {
+      "id": "receipts",
+      "title": "Did anyone hear back?",
+      "facts": {},
+      "severity": "note",
+      "student": "The replay reads the board directly, even when the computer gets no answer. Try Lost request and Lost reply. In the first case Stop never reached the board. In the second it reached the board and the targets went to zero, but the reply got lost. The computer had no confirmation either way. If two times match, read the event numbers in order within that run.",
+      "engineering": "The observer samples receiver state independently of host confirmation. Compare request loss with acknowledgement loss. Only the latter records acceptance of Stop and an immediate zero target. The host has no matching receipt in either case. Resolve identical timestamps by event ordinal within each variant."
+    },
+    {
+      "id": "checks",
+      "title": "What the tests caught",
+      "facts": {
+        "schedules": "88",
+        "events": "6,358",
+        "first": "70/88",
+        "second": "86/88",
+        "tests": "115"
+      },
+      "severity": "note",
+      "student": "Each version faced {schedules} schedules, with {events} events across both. The original met {first} expectations and the candidate met {second}. The table shows how many cases passed in each of four groups. Both versions accepted old scans with new labels. The separate suite passed {tests} software tests. Some pass when they reproduce a known failure.",
+      "engineering": "The study scored {schedules} schedules per variant and logged {events} events in total. The unchanged path met {first} expectations and the candidate met {second}. Four groups are shown below. Neither variant rejected relabeled input. The {tests} named regression passes include defect reproductions.",
+      "table": [
+        [
+          "Check",
+          "Original",
+          "Candidate"
+        ],
+        [
+          "Cancel a pending request",
+          "8/15",
+          "15/15"
+        ],
+        [
+          "Respect the deadline at handoff",
+          "4/12",
+          "12/12"
+        ],
+        [
+          "Show a lockout after an unconfirmed Stop",
+          "5/6",
+          "6/6"
+        ],
+        [
+          "Refuse a scan with a new label",
+          "0/2",
+          "0/2"
+        ]
+      ]
+    },
+    {
+      "id": "confirmation",
+      "title": "Why a missing reply matters",
+      "severity": "note",
+      "facts": {},
+      "student": "A lockout blocks another attempt to move. The original software reported a fault when the test link raised an error. If the link hid the timeout and returned normally, the original software accepted that answer. The candidate required a new reply that matched this Stop and blocked the test’s attempt to rearm after a hidden timeout. Both versions kept the straight run single use.",
+      "engineering": "The unchanged path faults on an adapter exception but accepts normal return after a suppressed timeout. The candidate requires a fresh acknowledgement matched to the current Stop. A hidden timeout blocked its direct rearm probe. StraightRun remained single use in both variants."
+    },
+    {
+      "id": "model",
+      "title": "Where the model differs from the board",
+      "severity": "note",
+      "facts": {
+        "host": "500 ms"
+      },
+      "student": "The candidate puts Stop, time changes and movement requests in one ordered list. On a real link the last chance to cancel could come at a different instant. The model reports a refusal directly to the test. The reference board code sends no refusal reply. The computer’s {host} run limit also has a separate clock. A request that already left can arrive after that limit.",
+      "engineering": "The candidate serializes Stop notices, clock changes and offers through CPython list insertion. Physical transport may have a different commit point. The fixture exposes synthetic rejection, whereas the reference protocol emits no negative acknowledgement. The host’s {host} run cap is independent of receiver expiry. A committed request can arrive after the cap."
+    },
+    {
+      "id": "receiver",
+      "title": "What if another renewal arrives?",
+      "facts": {
+        "trials": "88",
+        "initial": "350 ms",
+        "arrival": "+349 ms",
+        "bound": "+699 ms",
+        "later": "+698 ms",
+        "extra": "+1,048 ms"
+      },
+      "severity": "note",
+      "student": "A separate check used only the simulated board. These times are outside the {trials} paired schedules. Start with {initial} of permission left. A renewal arriving at {arrival} buys another {initial}, giving the board until {bound}. If the same sender renews again at {later}, the deadline moves to {extra}. The test put that second message into the model. It did not come from the candidate.",
+      "engineering": "In a receiver-only probe outside the {trials} paired schedules, the initial lease had {initial} remaining. Acceptance at {arrival} renewed it for {initial} and moved expiry to {bound}. A further renewal from the same sender at {later} extended it to {extra}. The fixture injected that frame directly. This result does not show the candidate issuing it."
+    },
+    {
+      "id": "limits",
+      "title": "Why Argus stays on HOLD",
+      "facts": {
+        "formula": "remaining time − 1 ms + 350 ms"
+      },
+      "severity": "hold",
+      "student": "If one drive request is on the way, the latest deadline in whole milliseconds is {formula}. This assumes a steady clock, expiry checks before each delivery, one sender and one session, no reset or rearming and no later drive request. The calculation cannot tell us how long it takes to observe zero, when the wheels would stop or how far they would roll.",
+      "engineering": "With one outstanding drive and prompt expiry checks, the latest whole-tick deadline is {formula}. This requires a continuously advancing receiver clock, expiry before delivery, one session and writer, no reset, rearm or later commitment. Observation delay, physical stopping time and loaded braking distance remain unbounded by this study."
+    }
+  ],
+  "help": {
+    "student": "Commitment is the moment the computer can no longer take back a request. Try Before commitment, then After commitment. Both Stop messages get lost. When does each board first set its targets to zero?",
+    "engineering": "Place Stop on either side of the instant a renewal becomes irrevocable. Both transmissions are dropped. Compare event order and the first zero targets on each simulated receiver."
+  },
+  "dataset": "notebook/data/straight-stop.json",
+  "order": 1
+}

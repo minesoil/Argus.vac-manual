@@ -1,0 +1,46 @@
+{
+  "id": "sample-timing",
+  "title": "Does a delayed reply change the measured gap?",
+  "date": "2027-01-01",
+  "area": "simulations",
+  "kind": "Teaching example",
+  "tags": [
+    "sample",
+    "sample-timing",
+    "timing",
+    "delay"
+  ],
+  "order": 200,
+  "view": null,
+  "links": [
+    {
+      "label": "Recorded timing check",
+      "target": "topic:manual-stop"
+    }
+  ],
+  "related": [
+    "manual-stop"
+  ],
+  "sections": [
+    {
+      "id": "example",
+      "title": "Check the subtraction",
+      "facts": {
+        "start": "20 ms",
+        "end": "55 ms",
+        "elapsed": "35 ms"
+      },
+      "severity": "note",
+      "student": "In this made-up example a timer starts at {start} and the reply comes at {end}. Subtract the first reading from the second to get {elapsed}.",
+      "engineering": "The illustrative clock records transmission at {start} and receipt at {end}. The elapsed interval is {elapsed} on that clock."
+    },
+    {
+      "id": "limits",
+      "title": "What the reply leaves out",
+      "facts": {},
+      "severity": "hold",
+      "student": "The clock tells us how long the reply took. There is no measurement of a moving wheel in this example.",
+      "engineering": "This synthetic round trip constrains message timing alone. Physical wheel motion remains unobserved."
+    }
+  ]
+}

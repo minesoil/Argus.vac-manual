@@ -1,0 +1,85 @@
+{
+  "id": "brush-width",
+  "title": "Why a wider brush changes the score",
+  "area": "simulations",
+  "date": "2026-12-19",
+  "kind": "Recorded comparison",
+  "tags": [
+    "width",
+    "brush",
+    "coverage",
+    "traversal",
+    "score",
+    "width-hour.csv",
+    "width-trials.csv",
+    "V2.2"
+  ],
+  "view": "brush-width",
+  "links": [
+    {
+      "label": "All trial measurements",
+      "target": "file:notebook/data/width-trials.csv",
+      "section": "question"
+    },
+    {
+      "label": "Hour measurements",
+      "target": "file:notebook/data/width-hour.csv",
+      "section": "hour"
+    },
+    {
+      "label": "Scoring model",
+      "target": "code:argus_avoidance/score_v2.py"
+    },
+    {
+      "label": "Width checks",
+      "target": "tests:test_v3.py"
+    }
+  ],
+  "related": [
+    "navigation-v2",
+    "navigation-v3",
+    "policy-replay",
+    "movies"
+  ],
+  "sections": [
+    {
+      "id": "question",
+      "title": "Hold the drive path still",
+      "facts": {
+        "a": "16 cm",
+        "b": "38 cm",
+        "c": "44 cm"
+      },
+      "severity": "note",
+      "student": "Try scoring one saved drive with the widths {a}, {b} and {c}. Each width paints a strip over the map. The wider strip reaches more squares even though the robot follows the same path.",
+      "engineering": "Rescore a single recorded trajectory with virtual strips of {a}, {b} and {c}. The swept footprints vary independently of the path and chassis. Compare unique cells under a fixed reference mask."
+    },
+    {
+      "id": "hour",
+      "title": "Check the hour mark",
+      "facts": {
+        "seed": "41",
+        "low": "55.90%",
+        "mid": "80.71%",
+        "high": "87.43%"
+      },
+      "severity": "note",
+      "student": "In Alcove A, seed {seed}, the hour score rises from {low} to {mid} and {high}. The floor score uses all floor squares as its denominator. It answers a different question from the reference score.",
+      "engineering": "For the nominal Alcove A hour, seed {seed}, reference traversal is {low}, {mid} and {high} in increasing width order. Floor traversal divides by the full floor-cell count, independent of the reference subset."
+    },
+    {
+      "id": "limit",
+      "title": "What the strip leaves out",
+      "facts": {},
+      "severity": "hold",
+      "student": "The strip has no suction, bristles or wall clearance. These results cannot tell us how much dirt Argus picks up or whether a wider part would fit.",
+      "engineering": "The scoring footprint does not model debris removal, brush contact or mechanical fit. Actual pickup and physical clearance remain unverified."
+    }
+  ],
+  "help": {
+    "student": "Choose a route, then switch between the reference area and the whole floor. Compare the three brush widths.",
+    "engineering": "Hold the recorded trajectory fixed. Compare scoring widths and area denominators across the matched and hour cohorts."
+  },
+  "dataset": "notebook/data/brush-width.json",
+  "order": 15
+}

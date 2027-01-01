@@ -1,0 +1,124 @@
+{
+  "id": "field-history",
+  "title": "What actually happened on the floor?",
+  "area": "history",
+  "date": "2026-12-28",
+  "kind": "Field record",
+  "tags": [
+    "corner",
+    "powered",
+    "classroom",
+    "V3.2",
+    "V3.3",
+    "motion",
+    "floor",
+    "bench",
+    "C1",
+    "wall",
+    "LiDAR"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Build timeline",
+      "target": "file:robot_control/TIMELINE.md",
+      "section": "field",
+      "primary": true
+    },
+    {
+      "label": "C1 bench test",
+      "target": "file:robot_control/progress/2026-11-14-c1-laptop-bench-test.md",
+      "section": "bench"
+    },
+    {
+      "label": "Box wall run",
+      "target": "file:robot_control/progress/2026-11-22-wall-follow-demo.md",
+      "section": "bench",
+      "primary": true
+    },
+    {
+      "label": "Indoor notes",
+      "target": "file:robot_control/progress/2026-12-14-indoor.md",
+      "section": "corner"
+    },
+    {
+      "label": "Two corner trials",
+      "target": "file:robot_control/progress/2026-12-16-navigation.md",
+      "section": "corner"
+    },
+    {
+      "label": "Classroom record",
+      "target": "file:robot_control/progress/2026-12-18-classroom.md",
+      "section": "corner"
+    },
+    {
+      "label": "Movement estimates",
+      "target": "file:robot_control/progress/2026-12-20-v32.md",
+      "section": "field"
+    },
+    {
+      "label": "Home handoff",
+      "target": "file:robot_control/navigation-v31/HANDOFF-HOME-2026-12-24.md",
+      "section": "field"
+    },
+    {
+      "label": "Passive readings",
+      "target": "file:robot_control/progress/2026-12-28-passive-sensor-check.md",
+      "section": "limit"
+    }
+  ],
+  "related": [
+    "corner",
+    "passive-check",
+    "calibration",
+    "evidence",
+    "tape-turn",
+    "scan-history",
+    "camera-guard"
+  ],
+  "sections": [
+    {
+      "id": "bench",
+      "title": "The first checks asked different questions",
+      "facts": {
+        "bench": "14 November",
+        "wall": "22 November",
+        "duration": "8 s"
+      },
+      "severity": "note",
+      "student": "On {bench} the scanner produced valid measurements over a laptop link. On {wall} the robot completed an {duration} wall-following trial beside boxes. Reading distances and driving beside a wall are separate results.",
+      "engineering": "The {bench} bench record demonstrates acquisition through the laptop interface. The {wall} powered wall-following record documents an {duration} run beside cardboard boxes. Neither test subsumes the other."
+    },
+    {
+      "id": "corner",
+      "title": "What the corner stopped",
+      "facts": {
+        "day": "16 December",
+        "next": "18 December"
+      },
+      "severity": "note",
+      "student": "Both powered trials on {day} ended before the right turn. By {next}, the project was asking how to choose another way around a blocked route. The comparison moved to simulated rooms.",
+      "engineering": "Neither {day} powered trial completed the right pivot. The {next} work shifted toward reassessment and alternate exits under blockage, evaluated first in simulation."
+    },
+    {
+      "id": "field",
+      "title": "Track the versions",
+      "facts": {
+        "early": "20 December",
+        "late": "24 December"
+      },
+      "severity": "note",
+      "student": "The {early} field record studied travel from LiDAR. The {late} record describes direct USB manual control. Later software replayed old movement files and returned FAULT_STOP on each one. Replaying them did not create new powered evidence.",
+      "engineering": "The {early} field study used scan-based travel estimation. The {late} record describes the direct manual USB path. Subsequent offline reanalysis faulted on all retained motion sequences. These are replay outcomes, separate from powered trials."
+    },
+    {
+      "id": "limit",
+      "title": "What remains unknown",
+      "facts": {},
+      "severity": "hold",
+      "student": "The scanner can see a wall, the wheels can follow it briefly and a later check can still end in a fault. None of those records measures how far a loaded robot travels after Stop.",
+      "engineering": "Evidence for scan acquisition, brief wall following and fault response does not quantify loaded residual travel after a Stop request."
+    }
+  ],
+  "order": 128
+}

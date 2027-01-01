@@ -1,0 +1,73 @@
+{
+  "id": "toy-stop",
+  "title": "Where does the extra distance come from?",
+  "area": "simulations",
+  "date": "2027-01-01",
+  "kind": "Teaching model",
+  "tags": [
+    "toy",
+    "speed",
+    "math",
+    "braking",
+    "lag",
+    "distance",
+    "formula"
+  ],
+  "view": "toy-stop",
+  "links": [
+    {
+      "label": "Recorded feedback test",
+      "target": "topic:braking-feedback"
+    },
+    {
+      "label": "Timing limits",
+      "target": "topic:straight-stop"
+    }
+  ],
+  "related": [
+    "braking-feedback",
+    "manual-stop",
+    "evidence",
+    "stop-distance"
+  ],
+  "sections": [
+    {
+      "id": "lag",
+      "title": "A rectangle and a triangle",
+      "facts": {
+        "speed": "200 mm/s",
+        "lag": "0.10 s",
+        "coast": "20 mm",
+        "brake": "400 mm/s²",
+        "tail": "50 mm",
+        "total": "70 mm"
+      },
+      "severity": "note",
+      "student": "Imagine a cart moving at {speed} for {lag} before it starts slowing down. The area under that flat part of the speed graph gives {coast}. Slow it by {brake} until rest. The triangle adds {tail} for a total of {total}.",
+      "engineering": "At constant speed {speed} during {lag} of delay, integration gives {coast}. Uniform deceleration of {brake} then contributes {tail}, yielding {total} total displacement."
+    },
+    {
+      "id": "change",
+      "title": "Double the starting speed",
+      "facts": {
+        "rule": "d = vt + v²/(2a)"
+      },
+      "severity": "note",
+      "student": "Use {rule}. The letters stand for starting speed, delay in seconds and the size of the deceleration. Doubling speed doubles the delay distance and makes the braking distance four times as large.",
+      "engineering": "In {rule}, v is initial speed, t is latency in seconds and a is the positive magnitude of deceleration. At fixed t and a, doubling v doubles the latency term and quadruples the braking term."
+    },
+    {
+      "id": "limit",
+      "title": "Keep the example on paper",
+      "facts": {},
+      "severity": "hold",
+      "student": "The numbers describe an imaginary cart. They cannot tell us what space Argus needs or how its motors behave.",
+      "engineering": "These illustrative inputs have no physical calibration. Do not use this idealized result as an Argus clearance or control limit."
+    }
+  ],
+  "help": {
+    "student": "Change the speed, delay or braking strength of an imaginary cart. The chart recalculates the distance.",
+    "engineering": "Vary the illustrative speed, delay and constant deceleration. The model recomputes displacement locally."
+  },
+  "order": 16
+}

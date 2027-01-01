@@ -1,0 +1,115 @@
+{
+  "id": "navigation-v2",
+  "title": "How the first routes got stuck",
+  "area": "simulations",
+  "date": "2026-12-19",
+  "kind": "Navigation study",
+  "tags": [
+    "V2",
+    "V2.1",
+    "V2.2",
+    "recovery",
+    "pivot",
+    "delay",
+    "slip",
+    "loop",
+    "brush"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "V2 results",
+      "target": "file:robot_control/navigation-v2/RESULTS.md",
+      "section": "lag",
+      "primary": true
+    },
+    {
+      "label": "States",
+      "target": "file:robot_control/navigation-v2/STATE-MACHINE.md",
+      "section": "pivot",
+      "primary": true
+    },
+    {
+      "label": "Recovery limits",
+      "target": "file:robot_control/navigation-v2/RECOVERY-AND-SAFETY.md",
+      "section": "limit"
+    },
+    {
+      "label": "Controller design",
+      "target": "file:robot_control/navigation-v2/SYSTEM-ARCHITECTURE.md",
+      "section": "pivot"
+    },
+    {
+      "label": "Offline model",
+      "target": "code:CLOSED_LOOP_V2.md"
+    },
+    {
+      "label": "V2.1 scores",
+      "target": "code:results/2026-12-19-v21/README.md"
+    },
+    {
+      "label": "V2.2 scores",
+      "target": "code:results/2026-12-19-v22/README.md"
+    },
+    {
+      "label": "Loop tests",
+      "target": "tests:test_loops_v22.py"
+    }
+  ],
+  "related": [
+    "policy-replay",
+    "brush-width",
+    "navigation-v3",
+    "movies",
+    "mission-results"
+  ],
+  "sections": [
+    {
+      "id": "pivot",
+      "title": "Leave room for a turn",
+      "facts": {},
+      "severity": "note",
+      "student": "A straight move can fit while the rear corner would hit a wall on the next turn. The planner checks the space the body sweeps through a turn, leaves a reserve and tries another direction when it gets stuck.",
+      "engineering": "Forward clearance does not imply pivot clearance. The planner evaluates the swept envelope, reserves pivot space and changes its ranking of candidate headings after repeated recovery attempts."
+    },
+    {
+      "id": "lag",
+      "title": "What delay changed",
+      "facts": {
+        "n": "48",
+        "a": "29/48",
+        "b": "36/48",
+        "old": "17.76%",
+        "coverage": "21.24%",
+        "seed": "73"
+      },
+      "severity": "note",
+      "student": "In {n} matched rooms and conditions, accounting for motor lag raised timer finishes from {a} to {b}. The model reached {coverage} of the reference floor on average, up from {old}. Office B under combined stress, seed {seed}, went backward.",
+      "engineering": "Under {n} matched scenarios, delay compensation improved timer completions from {a} to {b} and mean traversal from {old} to {coverage}. The Office B combined trial with seed {seed} regressed."
+    },
+    {
+      "id": "loops",
+      "title": "A loop can hide inside an average",
+      "facts": {
+        "revisit": "25 cm",
+        "count": "8",
+        "all": "0.40",
+        "both": "37",
+        "a": "24.29%",
+        "b": "23.98%"
+      },
+      "severity": "note",
+      "student": "The loop planner counts a repeat after {revisit} of travel and remembers {count} recent turn targets. Across all runs it gained {all} percentage points. In the {both} runs where both planners reached the timer, traversal fell from {a} to {b}.",
+      "engineering": "Loop recovery applies a {revisit} revisit threshold and stores {count} recent pivot targets. The overall gain of {all} percentage points reverses in the {both} paired timer completions, where mean traversal falls from {a} to {b}."
+    },
+    {
+      "id": "limit",
+      "title": "Read the outcome",
+      "facts": {},
+      "severity": "hold",
+      "student": "TIMEOUT means the model reached its timer. INCOMPLETE means a progress or retry limit ended the run early. The simulation cannot tell us that a route is safe on a real floor.",
+      "engineering": "TIMEOUT records duration completion. INCOMPLETE records early progress or retry termination. Sampled collision checks cannot validate physical clearance."
+    }
+  ],
+  "order": 116
+}

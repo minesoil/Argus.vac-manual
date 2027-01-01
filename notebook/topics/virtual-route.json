@@ -1,0 +1,87 @@
+{
+  "id": "virtual-route",
+  "title": "What moves after a Stop decision?",
+  "area": "simulations",
+  "date": "2026-12-30",
+  "kind": "Recorded replay",
+  "tags": [
+    "V3.7",
+    "ROUTE.html",
+    "queue",
+    "coast",
+    "lounge",
+    "dead end",
+    "missing scan"
+  ],
+  "view": "virtual-route",
+  "links": [
+    {
+      "label": "Room model",
+      "target": "code:argus_avoidance/rooms_v2.py"
+    },
+    {
+      "label": "Queue simulation",
+      "target": "code:argus_avoidance/closed_loop_v2.py"
+    },
+    {
+      "label": "Virtual Stop checks",
+      "target": "tests:test_v36_integration.py"
+    },
+    {
+      "label": "V3.7 result",
+      "target": "file:robot_control/navigation-v37/RESULTS.md",
+      "section": "limit"
+    }
+  ],
+  "related": [
+    "hidden-post",
+    "missing-scan",
+    "braking-feedback",
+    "school-lab"
+  ],
+  "sections": [
+    {
+      "id": "step",
+      "title": "Two clocks on the same route",
+      "facts": {
+        "tick": "200 ms",
+        "pose": "40 ms",
+        "n": "1",
+        "m": "2"
+      },
+      "severity": "note",
+      "student": "The planner decides every {tick}. The model records its position and heading every {pose}. A request waits in a queue before it takes effect. Nominal runs keep {n} slot. Slip and lag runs keep {m} slots and slow the braking.",
+      "engineering": "Decisions occur at {tick} intervals and axle poses at {pose} intervals. Nominal command latency is {n} queue slot. The combined condition uses {m} slots with simulated slip and weaker deceleration."
+    },
+    {
+      "id": "compare",
+      "title": "Try the same interruption in each room",
+      "facts": {
+        "drop": "400 ms",
+        "stop": "600 ms",
+        "path": "9.60 mm",
+        "angle": "3.67°"
+      },
+      "severity": "note",
+      "student": "Pick Nominal and Dropout and Stop. The scan goes missing at {drop}. Jump to Stop at {stop}. The queue is empty, yet the model travels another {path} in the lounge. In the dead end it turns another {angle}.",
+      "engineering": "In the nominal dropout plus Stop profile, the dropout at {drop} precedes cancellation at {stop}. Even with an empty pre-decision queue, residual travel reaches {path} in the lounge and residual absolute yaw reaches {angle} in the dead end."
+    },
+    {
+      "id": "limit",
+      "title": "Compare the larger study",
+      "facts": {
+        "through": "24",
+        "attempts": "32"
+      },
+      "severity": "hold",
+      "student": "In a larger study, {through} of {attempts} simulated Stops still let an earlier request take effect. The rest coasted or turned. The replay shows a selection of runs. It cannot measure a real USB delay or braking distance.",
+      "engineering": "Across the broader study, {through} of {attempts} cancellation cases applied a pending command. The remainder retained translational or angular velocity. These selected traces exclude USB transport and measured chassis dynamics."
+    }
+  ],
+  "help": {
+    "student": "Jump to a missed scan or Stop. Step forward and watch which older request still affects the model.",
+    "engineering": "Choose a trace event, advance the pose clock and compare the queued input with the new planner decision."
+  },
+  "dataset": "notebook/data/virtual-route.json",
+  "order": 8
+}

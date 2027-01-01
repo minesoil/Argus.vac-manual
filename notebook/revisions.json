@@ -1,0 +1,38 @@
+[
+  {
+    "date": "2026-12-30",
+    "repo": "Argus_Vac_Main_Code",
+    "ref": "f540342e9166f810101a5b223c3ace24ba8f6955",
+    "label": "Straight-run Stop comparison and the pinned reference"
+  },
+  {
+    "date": "2026-12-30",
+    "repo": "Argus_Vac_Main_Code",
+    "ref": "56fe1b40ca6796c54b050ac1b27ee81620f198f0",
+    "label": "Reserved camera study and earlier test suite"
+  },
+  {
+    "date": "2026-12-28",
+    "repo": "Argus.vac-manual",
+    "ref": "08eda37a1e70f3d0b579f4c3f9f590029a504247",
+    "label": "Original manual and dashboard before the migration"
+  },
+  {
+    "date": "2026-12-27",
+    "repo": "Argus_Vac_Main_Code",
+    "ref": "71ec1eb4a18955350beea201edfde0c3e8eea5e5",
+    "label": "Geometry timing comparison"
+  },
+  {
+    "date": "2026-12-27",
+    "repo": "Argus_Vac_Main_Code",
+    "ref": "ed6b7707d4ed5629eac00fc9a90b92dfe7129f33",
+    "label": "V3.7 fault and route evidence"
+  },
+  {
+    "date": "2026-12-16",
+    "repo": "Argus_Vac_Main_Code",
+    "ref": "df71dbe4f49c735c41482fbb86fffb952edcf84b",
+    "label": "Corner trial software named in the field report"
+  }
+]

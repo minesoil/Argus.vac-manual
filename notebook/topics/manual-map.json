@@ -1,0 +1,120 @@
+{
+  "id": "manual-map",
+  "title": "Which Argus guide should I open?",
+  "area": "history",
+  "date": "2027-01-02",
+  "order": 103,
+  "kind": "Reading guide",
+  "tags": [
+    "guide",
+    "manual",
+    "documents",
+    "README",
+    "project status",
+    "handbook",
+    "earlier dashboard",
+    "bookmark",
+    "original"
+  ],
+  "links": [
+    {
+      "label": "Manual overview",
+      "target": "file:README.md",
+      "section": "manual"
+    },
+    {
+      "label": "Document index",
+      "target": "file:DOCUMENTS.md",
+      "section": "manual"
+    },
+    {
+      "label": "Robot overview",
+      "target": "file:robot_control/README.md",
+      "section": "controller"
+    },
+    {
+      "label": "Dated project status",
+      "target": "file:robot_control/PROJECT-STATUS.md",
+      "section": "status"
+    },
+    {
+      "label": "Original dashboard design",
+      "target": "file:dashboard/README.md",
+      "section": "editions"
+    },
+    {
+      "label": "Earlier deployment template",
+      "target": "file:dashboard/REPOSITORY-README.md",
+      "section": "editions"
+    },
+    {
+      "label": "Handbook contents",
+      "target": "file:handbook/README.md",
+      "section": "manual"
+    },
+    {
+      "label": "The original dashboard in the handbook",
+      "target": "file:handbook/code/dashboard/README.md",
+      "section": "editions"
+    },
+    {
+      "label": "The original template in the handbook",
+      "target": "file:handbook/code/dashboard/REPOSITORY-README.md",
+      "section": "editions"
+    }
+  ],
+  "related": [
+    "code-reference",
+    "handbook",
+    "archive-guide",
+    "updating",
+    "evidence"
+  ],
+  "sections": [
+    {
+      "id": "manual",
+      "title": "Choose by question",
+      "facts": {
+        "guide": "10 November",
+        "timeline": "TIMELINE.md",
+        "list": "DOCUMENTS.md"
+      },
+      "severity": "note",
+      "student": "To follow a change, open {timeline}. For an original report or an earlier revision, use {list}. The handbook explains the {guide} setup, with dated files you can read together. To learn by changing a simulated input, try the missing-scan lesson. The Library keeps the original documents beside their guides.",
+      "engineering": "Use {timeline} for chronology and {list} for the report index and revision links. The handbook captures the {guide} reconstruction with its own inventory. The missing-scan exercise pairs a controlled input with a reproducible result. Library entries preserve source text alongside the aligned interpretation."
+    },
+    {
+      "id": "status",
+      "title": "Read the date before the word “current”",
+      "facts": {
+        "older": "28 December",
+        "newer": "30 December"
+      },
+      "severity": "note",
+      "student": "The original project status opens with a {older} observation. The camera sent pictures in the dark, but it could not track movement between them. The later {newer} pages also describe separate computer experiments with generated images and Stop messages. Check the date and the kind of evidence before joining two results.",
+      "engineering": "The project-status file opens with the {older} passive observation, including image delivery without usable dark-scene tracking. The {newer} collection adds separate synthetic imagery and simulated Stop evidence. Preserve the acquisition date, experiment identity and evidence class when comparing conclusions."
+    },
+    {
+      "id": "controller",
+      "title": "Which software was on the robot?",
+      "facts": {
+        "version": "V3.3",
+        "later": "V3.7"
+      },
+      "severity": "hold",
+      "student": "The home record describes the {version} manual controller on the Pi with a USB link to the Mega. The later {later} results describe navigation in simulation and separate processing checks. A file in the code repository can change without changing the copy on the Pi. The dated record cannot tell us the robot’s state today. Keep Argus on HOLD.",
+      "engineering": "The home evidence identifies the {version} manual path from Pi to Mega over USB. The {later} report records simulated navigation and distinct processing measurements. Repository state does not establish deployed identity or current equipment state. HOLD remains in force."
+    },
+    {
+      "id": "editions",
+      "title": "Why there are older dashboards",
+      "facts": {
+        "directory": "dashboard/",
+        "snapshot": "handbook/code/dashboard/"
+      },
+      "severity": "note",
+      "student": "The notebook opens at the same address as the previous manual. The earlier reader is still in {directory} and its handbook copy is in {snapshot}. Those folders preserve an earlier design. The deployment template expected to sit at the top of a repository, so its relative links can point to the wrong place from a snapshot. Use the document index here for those files.",
+      "engineering": "The site root provides the current reader. The historical reader at {directory} and its identical handbook copy at {snapshot} retain the earlier design. The deployment template resolves links relative to a repository root. Within the snapshot, use the manual index or the handbook inventory for source navigation."
+    }
+  ]
+}

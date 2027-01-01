@@ -1,0 +1,106 @@
+{
+  "id": "checks",
+  "title": "How to read a test result",
+  "area": "history",
+  "date": "2026-12-30",
+  "kind": "Testing guide",
+  "tags": [
+    "tests",
+    "firmware",
+    "node",
+    "host",
+    "C++",
+    "Windows",
+    "Linux",
+    "receipt",
+    "skipped",
+    "reproduce",
+    "expected",
+    "unverified"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Offline suite",
+      "target": "root:robot_control/check_offline.py"
+    },
+    {
+      "label": "Study source",
+      "target": "code:results/2026-12-30-phase-1/README.md"
+    },
+    {
+      "label": "Missing scan test",
+      "target": "tests:test_scan_lesson.py"
+    },
+    {
+      "label": "Test index",
+      "target": "file:notebook/data/tests.json",
+      "section": "counts"
+    },
+    {
+      "label": "Recorded case status",
+      "target": "file:notebook/data/test-evidence.json",
+      "section": "platform"
+    }
+  ],
+  "related": [
+    "straight-stop",
+    "evidence",
+    "code-reference",
+    "field-history",
+    "early-checks"
+  ],
+  "sections": [
+    {
+      "id": "counts",
+      "title": "Count the right thing",
+      "facts": {
+        "files": "113",
+        "first": "1,115",
+        "last": "115",
+        "same": "101",
+        "unique": "1,129"
+      },
+      "severity": "note",
+      "student": "The pinned code includes {files} Python test modules. Each module is a file that can hold many checks. The earlier study ran {first} named checks. The later study ran {last}. They share {same} names, leaving {unique} distinct Python checks.",
+      "engineering": "The nominal source contains {files} Python test modules. The earlier receipt covers {first} names and the later receipt {last}, with {same} in the intersection. The union contains {unique} distinct Python cases."
+    },
+    {
+      "id": "platform",
+      "title": "Why a skip and a pass can both appear",
+      "facts": {
+        "passed": "1,100",
+        "skips": "15"
+      },
+      "severity": "note",
+      "student": "The earlier Windows run passed {passed} checks and skipped {skips}. A matching Linux run passed those {skips}. A skipped run still counts as skipped on its own platform. The status of a named check comes from the recorded run of its exact source.",
+      "engineering": "The earlier Windows record contains {passed} passes and {skips} skips. Linux provides matching passes for those {skips} cases. The platform-specific outcomes remain distinct. A matching source identity is required for a recorded pass."
+    },
+    {
+      "id": "fixtures",
+      "title": "What the other checks cover",
+      "facts": {},
+      "severity": "note",
+      "student": "Node runs page scripts with a pretend browser or transport. The C++ host checks compile firmware logic against stand-ins for the boards. A browser test can catch a broken button. Only a recorded observation can describe what a physical robot did.",
+      "engineering": "Node fixtures use simulated document or transport interfaces. Host C++ builds substitute stubs for board peripherals. Browser checks exercise interface behavior. Hardware evidence belongs to its dated observation record."
+    },
+    {
+      "id": "read",
+      "title": "Try the missing scan check",
+      "facts": {},
+      "severity": "note",
+      "student": "Find the missing scan check and open its source line. Look for what goes in, the outcome the test expects and the value that would make it fail. The PC command below runs that file in the reviewed avoidance package. It uses a virtual room.",
+      "engineering": "Use the linked module and source line to identify fixtures, preconditions, assertions and failure branches. The offline command below runs the simulated scan lesson from the reviewed avoidance package.",
+      "code": "python -B -m unittest discover -s tests -p test_scan_lesson.py -v"
+    },
+    {
+      "id": "status",
+      "title": "When the result is unknown",
+      "facts": {},
+      "severity": "hold",
+      "student": "Failed means a check missed its expected result. Skipped means it did not run under those conditions. Unavailable means the evidence cannot be read. Unverified means no matching run is recorded. Inconclusive means a result cannot settle the question. A passed test still cannot release HOLD.",
+      "engineering": "A failure contradicts the assertion. A skip records non-execution under the stated conditions. Unavailable evidence cannot be retrieved. Unverified cases lack matching receipts. Inconclusive observations do not resolve the claim. Passing tests do not authorize movement."
+    }
+  ],
+  "order": 132
+}

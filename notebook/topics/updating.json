@@ -1,0 +1,79 @@
+{
+  "id": "updating",
+  "title": "Add tomorrow’s experiment",
+  "area": "history",
+  "date": "2027-01-01",
+  "kind": "Author guide",
+  "tags": [
+    "build",
+    "maintain",
+    "experiment",
+    "future",
+    "workflow",
+    "how to add",
+    "sample",
+    "update",
+    "rebuild",
+    "rollback",
+    "release"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Update and rollback guide",
+      "target": "file:notebook/README.md",
+      "section": "write"
+    },
+    {
+      "label": "Index builder",
+      "target": "file:notebook/build.py",
+      "section": "build"
+    },
+    {
+      "label": "Sample experiment",
+      "target": "file:notebook/examples/experiment.json",
+      "section": "write"
+    }
+  ],
+  "related": [
+    "archive-guide",
+    "code-reference",
+    "checks"
+  ],
+  "sections": [
+    {
+      "id": "record",
+      "title": "Save the evidence first",
+      "facts": {},
+      "severity": "note",
+      "student": "Keep the original in a dated project folder. Write down the question, version, starting conditions, expected answer and actual result. Save mistakes and unknowns too. Choose a public copy only after checking the file and its hidden details.",
+      "engineering": "Retain immutable originals with date, source revision, setup, expectation, observation, failures and uncertainty. Review proposed derivatives for content, embedded metadata, identifiers and publication rights before intake."
+    },
+    {
+      "id": "write",
+      "title": "Give the two readings the same facts",
+      "facts": {},
+      "severity": "note",
+      "student": "Start from the sample topic. Give it a unique name and date. Put each value and unit in the facts field once. Explain what happened in both readings. Keep the same evidence, warning and section order. Add a link to the test or original report.",
+      "engineering": "Create a stable topic ID from the sample. Reference shared fact tokens in each edition, preserve section identity, evidence links and warning severity, and bind an exact test or report to the result."
+    },
+    {
+      "id": "build",
+      "title": "Check the result on the PC",
+      "facts": {},
+      "severity": "note",
+      "student": "After review, run the builder from the manual folder. It finds approved topics, rebuilds the lists and checks the two readings. Open the preview and try both levels. The repository guide explains how to review the changed files before publishing.",
+      "engineering": "After approval, run the deterministic build at the manual root. It discovers reviewed entries, regenerates navigation and search, and verifies paired coverage. Check both editions in a static preview before the staged export and publication review.",
+      "code": "python -B notebook/build.py"
+    },
+    {
+      "id": "private",
+      "title": "Keep private work private",
+      "facts": {},
+      "severity": "note",
+      "student": "A new public repository file can appear in Library while its reading guide is still pending. For private work, refresh the local index instead. Never put raw captures, private notes or AI records in the manual just to make them searchable.",
+      "engineering": "File discovery and reviewed interpretation have separate lifecycles. Private additions require local reindexing only. Keep raw captures, private notes and complete AI records outside the published tree."
+    }
+  ],
+  "order": 135
+}

@@ -1,0 +1,79 @@
+{
+  "id": "morning-scan-alignment",
+  "title": "Where did the camera track break?",
+  "area": "simulations",
+  "date": "2026-12-30",
+  "kind": "Stationary observation",
+  "tags": [
+    "overnight",
+    "scan timing",
+    "LiDAR",
+    "camera",
+    "tracking",
+    "alignment"
+  ],
+  "view": "morning-scan-alignment",
+  "links": [
+    {
+      "label": "Pair review",
+      "target": "code:PAIR-REVIEW.md"
+    },
+    {
+      "label": "Onboard pairs",
+      "target": "code:ONBOARD-PAIRS.md"
+    },
+    {
+      "label": "Timing tests",
+      "target": "code:tests/test_stationary_timing.py"
+    }
+  ],
+  "related": [
+    "camera-recovery",
+    "scan-timing",
+    "sensor-agreement"
+  ],
+  "sections": [
+    {
+      "id": "coverage",
+      "title": "One scan at a time",
+      "facts": {
+        "total": "48",
+        "yes": "33",
+        "max": "34/48"
+      },
+      "severity": "note",
+      "student": "For a scan to count as covered, both pictures in an accepted pair must fit entirely inside its time window, even after allowing for uncertainty. Of {total} scheduled scans in the later four windows, {yes} counted. Better timestamps alone could raise that to at most {max} with these same fits.",
+      "engineering": "Coverage requires an accepted camera pair with both capture intervals fully contained in the scan interval. Across the later four windows, {yes} of {total} scheduled scans qualified. Holding frames and fit decisions fixed caps timing-only coverage at {max}."
+    },
+    {
+      "id": "join",
+      "title": "Two covered scans can still have a gap",
+      "facts": {
+        "n": "25",
+        "ok": "8",
+        "no": "17"
+      },
+      "severity": "note",
+      "student": "Of {n} places where neighboring scans both counted, only {ok} shared one unbroken track. The other {no} had a rejected fit and a restart. Look at Recovery. The new starting picture lets the camera measure a later shift, but the movement in the gap stays unknown.",
+      "engineering": "Only {ok} of {n} adjacent covered boundaries shared a continuous chain of accepted fits. Cluster rejection and reference reset interrupted {no}. Recovery inside a scan restores later pair coverage without reconstructing the missing displacement."
+    },
+    {
+      "id": "limits",
+      "title": "Keep the observations separate",
+      "facts": {
+        "a": "28",
+        "b": "48",
+        "c": "36"
+      },
+      "severity": "hold",
+      "student": "The earlier windows had {a} covered scans out of {b} scheduled, with {c} complete. They recorded different moments. These stopped observations cannot tell us whether one method works better on a moving robot.",
+      "engineering": "The earlier sample covered {a} of {b} scheduled scans with {c} completed. Different inputs preclude a paired improvement claim. Stationary timing evidence cannot validate moving localization."
+    }
+  ],
+  "help": {
+    "student": "Pick a scan. Look for two pictures the camera could match inside it, then see whether tracking continued into the next scan.",
+    "engineering": "Inspect scan membership, pair classifications and cross-boundary continuity in the four recorded stationary windows."
+  },
+  "dataset": "notebook/data/morning-scan-alignment.json",
+  "order": 14
+}

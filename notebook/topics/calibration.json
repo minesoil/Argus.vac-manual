@@ -1,0 +1,88 @@
+{
+  "id": "calibration",
+  "title": "Can a camera pixel tell us a distance?",
+  "area": "build",
+  "date": "2026-12-30",
+  "kind": "Calibration",
+  "tags": [
+    "calibration",
+    "perspective",
+    "C1",
+    "camera",
+    "LiDAR",
+    "heading",
+    "floor",
+    "checkerboard",
+    "motion",
+    "registration"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Camera to floor notes",
+      "target": "code:FLOOR-CALIBRATION.md"
+    },
+    {
+      "label": "Reference sheet",
+      "target": "code:Argus-Floor-A4.pdf"
+    },
+    {
+      "label": "Calibration checks",
+      "target": "tests:test_floor_calibration.py"
+    },
+    {
+      "label": "Floor check guide",
+      "target": "file:robot_control/navigation-v31/FLOOR-CHECK.md",
+      "section": "travel"
+    },
+    {
+      "label": "Travel record",
+      "target": "file:robot_control/progress/2026-12-20-v32.md",
+      "section": "comparison"
+    }
+  ],
+  "related": [
+    "dimensions",
+    "sensor-agreement",
+    "morning-scan-alignment",
+    "evidence",
+    "motion-estimate"
+  ],
+  "sections": [
+    {
+      "id": "scale",
+      "title": "The floor changes the scale",
+      "facts": {
+        "grid": "8 × 6",
+        "size": "216 × 162 mm",
+        "bar": "100 mm",
+        "frame": "640 × 480 px"
+      },
+      "severity": "note",
+      "student": "The same length takes up more pixels close to the camera. The calibration guide uses an {grid} checkerboard with a nominal size of {size} and a {bar} print check. Its image size is {frame}. Those numbers describe the reference design.",
+      "engineering": "Perspective makes the pixel-to-floor scale position dependent. The reference target specifies {grid} squares, nominal dimensions {size}, a {bar} verification bar and a {frame} native image. These are target specifications."
+    },
+    {
+      "id": "comparison",
+      "title": "Check a length the model has never seen",
+      "facts": {},
+      "severity": "note",
+      "student": "A good check saves a prediction before someone reveals the measured length. Subtract the measurement from the prediction to keep the sign of the error. A different camera angle, image size or point outside the checked area leaves the result unknown.",
+      "engineering": "Use a held-out floor segment within the validated inner-corner region. Record the estimate before unblinding and report signed error as estimate minus measurement. A changed mount, resolution or out-of-region endpoint invalidates the comparison."
+    },
+    {
+      "id": "travel",
+      "title": "An earlier disagreement",
+      "facts": {
+        "run": "move03",
+        "value": "113 mm",
+        "report": "150 mm",
+        "delta": "37 mm"
+      },
+      "severity": "hold",
+      "student": "In the separate {run} LiDAR study the estimate was {value} forward. Reported travel was about {report}. That leaves a {delta} shortfall. The report gives no independent stopping distance and no camera calibration.",
+      "engineering": "In the independent {run} LiDAR reanalysis, estimated forward displacement was {value} against approximately {report} reported travel, a shortfall of {delta}. The difference provides neither stopping distance nor camera calibration."
+    }
+  ],
+  "order": 22
+}

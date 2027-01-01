@@ -1,0 +1,98 @@
+{
+  "id": "missing-scan",
+  "title": "How many missing scans change the outcome?",
+  "area": "simulations",
+  "date": "2026-12-26",
+  "kind": "Recorded replay",
+  "tags": [
+    "LiDAR",
+    "missing scan",
+    "lesson",
+    "fault_stop",
+    "V3.6",
+    "dropout",
+    "learn",
+    "queue"
+  ],
+  "view": "missing-scan",
+  "links": [
+    {
+      "label": "Original lesson",
+      "target": "file:robot_control/LEARN.md",
+      "section": "setup"
+    },
+    {
+      "label": "Run generator",
+      "target": "code:argus_avoidance/scan_lesson.py"
+    },
+    {
+      "label": "Exact tests",
+      "target": "tests:test_scan_lesson.py"
+    },
+    {
+      "label": "Full model",
+      "target": "code:CLOSED_LOOP_V2.md"
+    }
+  ],
+  "related": [
+    "virtual-route",
+    "policy-replay",
+    "navigation-v36"
+  ],
+  "sections": [
+    {
+      "id": "setup",
+      "title": "Try one missing scan",
+      "facts": {
+        "policy": "V3.6",
+        "seed": "17",
+        "start": "2.0 s",
+        "tick": "0.2 s"
+      },
+      "severity": "note",
+      "student": "The virtual lounge uses {policy}, seed {seed}, wheel slip and a delay. The first missing scan comes at {start}. Each decision takes another {tick}. Choose a single miss and step forward. The planner stops asking for movement while the old requests work their way out.",
+      "engineering": "This {policy} lounge trace uses seed {seed}, combined stress and delay compensation. Suppress the scan at {start}. The planner withdraws the new request, while pending commands drain on subsequent {tick} decisions."
+    },
+    {
+      "id": "order",
+      "title": "Watch the queue empty",
+      "facts": {
+        "one": "2.2 s",
+        "two": "2.4 s",
+        "assess": "3.0 s",
+        "go": "3.2 s",
+        "fresh": "2.8 s"
+      },
+      "severity": "note",
+      "student": "With one miss, the old queue begins with both slots saying forward. One slot goes empty at {one}, then both at {two}. The model checks again at {assess} and asks for forward at {go}. A four-scan gap ends at {fresh} and still allows that recovery.",
+      "engineering": "After one dropout, the pre-decision queue changes from two forward slots to one at {one} and none at {two}. Reassessment at {assess} precedes forward selection at {go}. With four misses, data returns at {fresh} before the same recovery."
+    },
+    {
+      "id": "deadline",
+      "title": "A scan can arrive too late",
+      "facts": {
+        "end": "3.0 s"
+      },
+      "severity": "hold",
+      "student": "With five misses, a fresh scan arrives exactly at {end}. The deadline wins and the model records FAULT_STOP. Six misses end the same way. A run marked TIMEOUT finished its time allowance, including the simulated stop. Neither result shows physical rest.",
+      "engineering": "At five misses, the first fresh sample coincides with the {end} recovery deadline. The fault transition takes precedence. Six misses also yield FAULT_STOP. TIMEOUT denotes budget completion after simulated braking. Neither terminal state verifies physical rest."
+    },
+    {
+      "id": "repeat",
+      "title": "Repeat on a PC",
+      "facts": {
+        "range": "0 to 6"
+      },
+      "severity": "note",
+      "student": "From the avoidance package in the pinned code snapshot, the offline command prints the decisions around the gap. Change the final number from {range}. This example reads an imaginary room.",
+      "engineering": "Run the simulation module in the pinned avoidance package with its numerical dependencies installed. The accepted dropout range is {range}. Inspect the pre-decision queue and final outcome.",
+      "code": "python -B -m argus_avoidance.scan_lesson --miss 5"
+    }
+  ],
+  "help": {
+    "student": "Try four missing scans, then five. Jump to the return or deadline and see which one wins.",
+    "engineering": "Compare the four- and five-sweep dropouts. Inspect deadline precedence when a fresh scan coincides with expiry."
+  },
+  "dataset": "notebook/data/missing-scan.json",
+  "order": 2
+}

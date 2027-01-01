@@ -1,0 +1,72 @@
+{
+  "id": "movies",
+  "title": "Navigation and Stop movies",
+  "area": "simulations",
+  "date": "2027-01-01",
+  "kind": "Video library",
+  "tags": [
+    "film",
+    "movies",
+    "navigation",
+    "Stop",
+    "mp4",
+    "video",
+    "gallery",
+    "chapter"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Original gallery",
+      "target": "file:robot_control/navigation-v2/RESULTS.md",
+      "section": "versions"
+    },
+    {
+      "label": "Stop movie generator",
+      "target": "file:robot_control/navigation-v31/stop-study/render.py",
+      "section": "limit"
+    },
+    {
+      "label": "Route comparison",
+      "target": "file:robot_control/navigation-v36/RESULTS.md",
+      "section": "versions"
+    }
+  ],
+  "related": [
+    "policy-replay",
+    "virtual-route",
+    "toy-stop",
+    "stop-distance"
+  ],
+  "sections": [
+    {
+      "id": "play",
+      "title": "How to read the movies",
+      "facts": {},
+      "severity": "note",
+      "student": "Choose a version, open a recording and pause at a turn. The player clock measures time in the movie. The clock drawn inside the picture measures time in the model. Copy link saves the player position.",
+      "engineering": "Select a cohort and seek to a decision. Playback time and simulated elapsed time differ by the recording speed. A copied link preserves the media timestamp."
+    },
+    {
+      "id": "versions",
+      "title": "Where the films came from",
+      "facts": {
+        "n": "14",
+        "s": "2",
+        "m": "9"
+      },
+      "severity": "note",
+      "student": "The manual had {n} navigation movies and {s} separate Stop movies. The project collection added {m} recordings. Files that already matched the manual share one player. Raw file opens the original movie if this browser cannot play it.",
+      "engineering": "The original manual contained {n} navigation files and {s} Stop demonstrations. A digest comparison identified {m} additional recordings. Byte-identical aliases use the existing asset. Use Raw file for unsupported codecs."
+    },
+    {
+      "id": "limit",
+      "title": "Read the old labels carefully",
+      "facts": {},
+      "severity": "hold",
+      "student": "An older movie says “Stop verified” when the model passes its own checks. The actor on screen is a drawing. The movies show saved simulations and cannot confirm physical braking.",
+      "engineering": "Legacy on-screen text such as “Stop verified” refers to simulated criteria only. These pre-rendered recordings provide no measured braking evidence."
+    }
+  ],
+  "order": 4
+}

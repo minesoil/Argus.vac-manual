@@ -1,0 +1,121 @@
+{
+  "id": "navigation-v3",
+  "title": "A better map can still miss more floor",
+  "area": "simulations",
+  "date": "2026-12-19",
+  "kind": "Navigation study",
+  "tags": [
+    "V3 alpha",
+    "V3.1",
+    "localization",
+    "wall",
+    "registration",
+    "error",
+    "stop-study"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "V3 alpha results",
+      "target": "file:robot_control/navigation-v3/RESULTS.md",
+      "section": "map"
+    },
+    {
+      "label": "V3.1 results",
+      "target": "file:robot_control/navigation-v31/RESULTS.md",
+      "section": "scores"
+    },
+    {
+      "label": "Wall matching",
+      "target": "code:argus_avoidance/v3/registration.py"
+    },
+    {
+      "label": "Route tests",
+      "target": "tests:test_v31.py"
+    },
+    {
+      "label": "Map checks",
+      "target": "tests:test_v3.py"
+    }
+  ],
+  "related": [
+    "navigation-v2",
+    "navigation-v34",
+    "calibration",
+    "brush-width",
+    "motion-estimate",
+    "sweep-fit"
+  ],
+  "sections": [
+    {
+      "id": "map",
+      "title": "Seeing a square and crossing it",
+      "facts": {
+        "width": "16 cm"
+      },
+      "severity": "note",
+      "student": "The scanner can see floor across a room before the robot reaches it. Marking that floor as cleaned would inflate the score. The simulation scores squares touched by a rotating {width} strip and keeps the planner’s position estimate separate.",
+      "engineering": "Observed cells and traversed cells have distinct states. An independent scorer uses simulated poses and a rotating {width} reference strip. The planner receives its own pose estimate."
+    },
+    {
+      "id": "align",
+      "title": "Why the estimate improved",
+      "facts": {
+        "old": "38.95 cm",
+        "new": "3.56 cm"
+      },
+      "severity": "note",
+      "student": "The later version checks how the walls in one scan line up with the next. This is called registration. The biggest position error in the standard runs fell from {old} to {new}. Even a match that passes can be wrong in a room with similar walls.",
+      "engineering": "Successive wall registration reduced peak position error on the standard cohort from {old} to {new}. Repeated geometry can still produce a false correspondence that passes the acceptance checks."
+    },
+    {
+      "id": "scores",
+      "title": "Which version went farther?",
+      "facts": {},
+      "severity": "note",
+      "student": "Read the last two columns together. The later version sometimes drove over the same floor again. A smaller error on the map did not make the robot reach more of the room.",
+      "engineering": "Compare the final two columns. Improved localization did not translate into higher unique traversal. Repeated visits consume the run budget without adding new area.",
+      "table": [
+        [
+          "Metric",
+          "V2.2",
+          "V3 alpha",
+          "V3.1"
+        ],
+        [
+          "Mean traversal · 5 min",
+          "22.44%",
+          "24.08%",
+          "22.03%"
+        ],
+        [
+          "Reached timer",
+          "45/48",
+          "47/48",
+          "45/48"
+        ],
+        [
+          "Peak position error",
+          "—",
+          "38.95 cm",
+          "3.56 cm"
+        ],
+        [
+          "Separate hour",
+          "55.90%",
+          "54.04%",
+          "52.99%"
+        ]
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "The missing edges",
+      "facts": {},
+      "severity": "hold",
+      "student": "The simulated strips still missed the outer wall band. These results cannot settle the physical brush width or how well the vacuum cleans.",
+      "engineering": "The outer wall band remained uncovered by the simulated footprints. Brush fit and debris pickup lack physical validation."
+    }
+  ],
+  "order": 117
+}

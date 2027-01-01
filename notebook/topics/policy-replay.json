@@ -1,0 +1,94 @@
+{
+  "id": "policy-replay",
+  "title": "Compare routes on the same clock",
+  "area": "simulations",
+  "date": "2027-01-01",
+  "kind": "Recorded comparison",
+  "tags": [
+    "navigation",
+    "policy",
+    "rooms",
+    "seed",
+    "lounge",
+    "doorway",
+    "dining",
+    "V2",
+    "V3",
+    "V3.7",
+    "delay"
+  ],
+  "view": "policy-replay",
+  "links": [
+    {
+      "label": "Simulator",
+      "target": "code:argus_avoidance/closed_loop_v2.py"
+    },
+    {
+      "label": "Layouts",
+      "target": "code:argus_avoidance/rooms_v2.py"
+    },
+    {
+      "label": "Simulation tests",
+      "target": "tests:test_closed_loop_v2.py"
+    },
+    {
+      "label": "Planning notes",
+      "target": "file:robot_control/navigation-v2/STATE-MACHINE.md",
+      "section": "controls"
+    }
+  ],
+  "related": [
+    "navigation-v2",
+    "navigation-v3",
+    "navigation-v36",
+    "missing-scan",
+    "movies"
+  ],
+  "sections": [
+    {
+      "id": "question",
+      "title": "Change the route planner",
+      "facts": {
+        "count": "60"
+      },
+      "severity": "note",
+      "student": "Pick two versions of the planner, the part that chooses where to go. Both see the same room and seed. The seed repeats the random part of the trial. The computer saved {count} short runs for this viewer.",
+      "engineering": "The paired viewer selects from {count} offline runs with room and pseudorandom seed fixed across policies. Each panel replays samples from its own trial."
+    },
+    {
+      "id": "controls",
+      "title": "Read the short experiment",
+      "facts": {
+        "time": "12 s"
+      },
+      "severity": "note",
+      "student": "Each run has a {time} planning budget, then time to brake. All use simulated slip and delay. Only Baseline leaves delay compensation off. Changing away from Baseline can therefore change both the planner and how it handles delay.",
+      "engineering": "Every trial uses combined stress with a {time} decision budget and a terminal settling interval. Delay compensation is disabled only for Baseline. Comparisons against Baseline confound policy with compensation."
+    },
+    {
+      "id": "compare",
+      "title": "What a short run misses",
+      "facts": {},
+      "severity": "hold",
+      "student": "A route can look promising before the model gets stuck. Compare the longer movies and score tables before judging a change. A line on this map follows the axle. It does not measure cleaned floor or safe clearance.",
+      "engineering": "The short horizon can conceal later stalls. Use the full-length cohorts for comparisons. Axle trajectories do not establish cleaning coverage or physical clearance."
+    },
+    {
+      "id": "rerun",
+      "title": "Reproduce one panel",
+      "facts": {
+        "seed": "17"
+      },
+      "severity": "note",
+      "student": "The example below replays the lounge with the latest listed policy and seed {seed}. Use the pinned PC simulator from the avoidance package. Check the printed outcome against the last recorded sample.",
+      "engineering": "From the pinned avoidance package, call the offline simulator with the same lounge, seed {seed}, stress and delay flags. Compare the returned result with the final trace row.",
+      "code": "from argus_avoidance.closed_loop_v2 import ROOMS, run\ntrial = run(ROOMS[\"lounge\"], seconds=12, seed=17,\n            policy=\"v37\", stress=\"combined\", delay_aware=True)\nprint(trial[\"result\"][\"outcome\"], trial[\"trace\"][-1][\"t\"])"
+    }
+  ],
+  "help": {
+    "student": "Choose a room and two route planners. Step the clock to compare where they go.",
+    "engineering": "Compare a pair of saved policies at matched decision times, room and noise seed."
+  },
+  "dataset": "notebook/data/policy-replay.json",
+  "order": 5
+}

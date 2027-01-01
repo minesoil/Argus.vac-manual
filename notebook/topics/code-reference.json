@@ -1,0 +1,78 @@
+{
+  "id": "code-reference",
+  "title": "Which code belongs to this result?",
+  "area": "history",
+  "date": "2026-12-30",
+  "kind": "Source guide",
+  "tags": [
+    "GitHub",
+    "main",
+    "current code",
+    "revision",
+    "firmware",
+    "history",
+    "nominal",
+    "source",
+    "sha",
+    "Argus_Vac_Main_Code"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Code path index",
+      "target": "file:notebook/data/code.json",
+      "section": "pin"
+    },
+    {
+      "label": "Integration history",
+      "target": "file:robot_control/INTEGRATION-HISTORY.md",
+      "section": "roles"
+    },
+    {
+      "label": "Project timeline",
+      "target": "file:robot_control/TIMELINE.md",
+      "section": "roles"
+    },
+    {
+      "label": "Snapshot introduction",
+      "target": "file:handbook/README.md",
+      "section": "scope"
+    }
+  ],
+  "related": [
+    "checks",
+    "archive-guide",
+    "updating",
+    "evidence",
+    "manual-map"
+  ],
+  "sections": [
+    {
+      "id": "pin",
+      "title": "Read the short number beside each link",
+      "facts": {
+        "repo": "Argus_Vac_Main_Code"
+      },
+      "severity": "note",
+      "student": "Code links point to a saved revision in {repo}. A revision is a fixed copy identified by a commit number. The main branch can move tomorrow. This notebook keeps the original number beside the evidence.",
+      "engineering": "The notebook pins nominal source paths in {repo} to a reviewed commit. A branch head is mutable. Updating the branch does not advance the recorded source revision."
+    },
+    {
+      "id": "roles",
+      "title": "Three copies serve different jobs",
+      "facts": {},
+      "severity": "note",
+      "student": "The manual preserves what people read and tested at the time. The code repository holds the reference programs. The computer on the robot has a separately installed copy. The version in Git cannot tell us which program is running there.",
+      "engineering": "Historical manual snapshots, nominal repository source and deployed files have independent revision histories. Repository identity provides no evidence of the installed build."
+    },
+    {
+      "id": "scope",
+      "title": "Why there are experiments in Code",
+      "facts": {},
+      "severity": "note",
+      "student": "The code repository still holds studies, tests, reports and recordings alongside the controller. Moving those out would require a separate review of imports, test data and links. The dashboard leaves that repository unchanged.",
+      "engineering": "The pinned tree includes study modules, fixtures, reports and media as well as runtime source. Separating them requires an independent dependency and reference audit. This publication does not modify that repository."
+    }
+  ],
+  "order": 133
+}

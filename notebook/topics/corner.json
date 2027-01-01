@@ -1,0 +1,83 @@
+{
+  "id": "corner",
+  "title": "Why the right turn never finished",
+  "area": "history",
+  "date": "2026-12-16",
+  "kind": "Powered trials",
+  "tags": [
+    "corner demo",
+    "powered",
+    "boxes",
+    "wall",
+    "turn",
+    "stop",
+    "clearance",
+    "pivot",
+    "Dec 16"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Corner plan",
+      "target": "file:robot_control/argus_avoidance/CORNER-DEMO.md",
+      "section": "turn"
+    },
+    {
+      "label": "Indoor record",
+      "target": "file:robot_control/progress/2026-12-14-indoor.md",
+      "section": "turn",
+      "primary": true
+    },
+    {
+      "label": "Powered trial report",
+      "target": "file:robot_control/progress/2026-12-16-navigation.md",
+      "section": "counter",
+      "primary": true
+    },
+    {
+      "label": "Corner tests",
+      "target": "tests:test_corner.py"
+    },
+    {
+      "label": "Exit tests",
+      "target": "tests:test_corner_escape.py"
+    }
+  ],
+  "related": [
+    "field-history",
+    "dimensions",
+    "navigation-v2"
+  ],
+  "sections": [
+    {
+      "id": "turn",
+      "title": "A front wall and a side wall",
+      "facts": {
+        "gap": "45 mm"
+      },
+      "severity": "note",
+      "student": "The controller tried to keep a {gap} gap beside the tires during a supervised wall pass. The larger target helped it follow the front wall long enough to check the exit. The map still showed too little space to start the turn.",
+      "engineering": "The supervised left-wall profile used a {gap} tire-gap target. A larger target sustained front-wall tracking until exit evaluation, where the initial pivot-clearance check failed."
+    },
+    {
+      "id": "counter",
+      "title": "Why the PC run looked different",
+      "facts": {
+        "delay": "300 ms",
+        "yaw": "350 ms"
+      },
+      "severity": "note",
+      "student": "In a separate model, a {delay} command delay and {yaw} turning response still let the model finish. The real runs never completed the turn. A computer can reproduce a proposed cause without proving it happened on the floor.",
+      "engineering": "The offline example completed the maneuver with {delay} transport delay and {yaw} yaw response. Neither powered trial completed it. Modeled timing is a hypothesis and does not identify the physical cause."
+    },
+    {
+      "id": "limit",
+      "title": "Where to find the evidence",
+      "facts": {},
+      "severity": "hold",
+      "student": "The report keeps the measured sequence and the failed check. The original scene recording stays on the PC. The dashboard has no control buttons for the robot.",
+      "engineering": "The dated report preserves the observed sequence and failed guard. Original scene media remains local. No remote actuation path is exposed."
+    }
+  ],
+  "order": 129
+}

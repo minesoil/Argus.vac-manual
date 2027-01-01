@@ -1,0 +1,94 @@
+{
+  "id": "earlier-workspaces",
+  "title": "Finding the early designs and ROS experiments",
+  "area": "history",
+  "date": "2026-10-13",
+  "kind": "Archive guide",
+  "tags": [
+    "ROS",
+    "RobotLab",
+    "Gazebo",
+    "AIVac",
+    "Gazebo",
+    "Workshop",
+    "KCL",
+    "zoo",
+    "Obsidian",
+    "shaft",
+    "prototype",
+    "CAD",
+    "A4988",
+    "WSL"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Original ROS workspace",
+      "target": "file:archive/indexes/ros-original.md",
+      "section": "names"
+    },
+    {
+      "label": "Resumed ROS workspace",
+      "target": "file:archive/indexes/ros-resumed.md",
+      "section": "names"
+    },
+    {
+      "label": "AIVac CAD",
+      "target": "file:archive/indexes/cad-aivac.md",
+      "section": "tools"
+    },
+    {
+      "label": "Zoo design index",
+      "target": "file:archive/indexes/zoo-aivac.md",
+      "section": "tools"
+    },
+    {
+      "label": "Wheel shaft",
+      "target": "file:archive/indexes/wheel-shaft.md",
+      "section": "tools",
+      "primary": true
+    },
+    {
+      "label": "RobotLab source",
+      "target": "file:archive/sources/ros-resumed/outputs/RobotLab/designer/web/index.html",
+      "section": "open"
+    },
+    {
+      "label": "Early dashboard source",
+      "target": "file:archive/sources/obsidian-argus/4-Software/dashboard/index.html",
+      "section": "open"
+    }
+  ],
+  "related": [
+    "archive-guide",
+    "layout",
+    "handbook"
+  ],
+  "sections": [
+    {
+      "id": "names",
+      "title": "Why an old folder has a different name",
+      "facts": {},
+      "severity": "note",
+      "student": "Early drawings and programs used the name AIVac. The original and resumed ROS workspaces preserve separate stages. Use the source index to match a wheel, map or drawing to its project before assuming two files with the same name are identical.",
+      "engineering": "AIVac identifiers occur across early mechanical and software records. Original and resumed ROS workspaces are separate source families. Compare content identity, source and revision before collapsing filename aliases."
+    },
+    {
+      "id": "tools",
+      "title": "What the design tools did",
+      "facts": {},
+      "severity": "note",
+      "student": "RobotLab and Workshop show how parts were arranged. A URDF file describes parts and their joints. An STL stores a surface. A Gazebo world describes a simulated setting. Keep the original project files together because a drawing may refer to another part by name.",
+      "engineering": "RobotLab and Workshop model arrangements. URDF encodes links and joints, STL encodes surface meshes and Gazebo world files describe simulation environments. Relative part and mesh references require the corresponding source tree."
+    },
+    {
+      "id": "open",
+      "title": "Why the old screens open as text",
+      "facts": {},
+      "severity": "hold",
+      "student": "An old page can contain buttons that talk to a device. The library shows its source without running it. Use the layout viewer or the recorded routes to explore the same ideas. Editable projects, installers and unreviewed drawings stay on the PC.",
+      "engineering": "Archived web assets may contain active device requests. The reader treats them as inert source and exposes separately reviewed projections and route data. Editable projects, executable distributions and unreviewed assets remain local."
+    }
+  ],
+  "order": 131
+}

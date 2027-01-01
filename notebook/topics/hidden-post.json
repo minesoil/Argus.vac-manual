@@ -1,0 +1,88 @@
+{
+  "id": "hidden-post",
+  "title": "What if the next scan misses a post?",
+  "area": "simulations",
+  "date": "2026-12-30",
+  "kind": "Recorded comparison",
+  "tags": [
+    "OBSTACLE.html",
+    "post",
+    "LiDAR",
+    "relabel",
+    "geometry",
+    "slip",
+    "lag",
+    "V3.7"
+  ],
+  "view": "hidden-post",
+  "links": [
+    {
+      "label": "Room and body model",
+      "target": "code:argus_avoidance/rooms_v2.py"
+    },
+    {
+      "label": "Geometry tests",
+      "target": "tests:test_clearance_v2.py"
+    },
+    {
+      "label": "Delayed input checks",
+      "target": "tests:test_navigation_faults_v36.py"
+    },
+    {
+      "label": "Compare old scans",
+      "target": "topic:straight-stop"
+    }
+  ],
+  "related": [
+    "virtual-route",
+    "sensor-agreement",
+    "school-lab"
+  ],
+  "sections": [
+    {
+      "id": "reveal",
+      "title": "Only the reading changes",
+      "facts": {
+        "seed": "17",
+        "gap": "120 mm",
+        "time": "2,000 ms"
+      },
+      "severity": "note",
+      "student": "The post stays in the scoring map. The fake range sensor hides it until a chosen time. In the lounge with seed {seed}, slip and lag, the model follows the same approach through {time}. The reference gap is {gap}.",
+      "engineering": "The scoring geometry remains fixed while the simulated feed masks the obstacle until release. The lounge runs with seed {seed}, combined stress and {gap} reference separation share axle histories through {time}."
+    },
+    {
+      "id": "counterexample",
+      "title": "A delay of one decision",
+      "facts": {
+        "a": "2,000 ms",
+        "b": "2,200 ms",
+        "c": "2,400 ms",
+        "x": "30.41 mm",
+        "y": "1.07 mm",
+        "z": "2,840 ms",
+        "step": "40 ms"
+      },
+      "severity": "note",
+      "student": "Reveal the post at {a} and the smallest sampled gap is {x}. At {b}, that shrinks to {y}. Reveal it at {c} and the model touches the post at {z}. The model records a point every {step}.",
+      "engineering": "At release times {a} and {b}, minimum sampled separations are {x} and {y}. Release at {c} yields a contact sample at {z}. A {step} sampling interval cannot rule out smaller gaps between samples."
+    },
+    {
+      "id": "labels",
+      "title": "A fresh label can hide an old view",
+      "facts": {
+        "count": "16/16",
+        "stop": "6/16"
+      },
+      "severity": "hold",
+      "student": "Old ranges with new times led to contact in {count} runs. Adding a little noise gave the same count. With a missing scan and an immediate Stop, {stop} runs still reached the post. These chosen cases cannot tell us how often a real robot would hit it.",
+      "engineering": "Relabeled geometry and its slightly perturbed variant each produced {count} sampled contacts. Immediate cancellation with no new scan still produced {stop}. These designed stress cases do not provide real-world frequencies or a physical stopping limit."
+    }
+  ],
+  "help": {
+    "student": "Show the post a little later. Compare the smallest gap left on the same approach.",
+    "engineering": "Select the reveal time and compare minimum sampled separation under matched approach conditions."
+  },
+  "dataset": "notebook/data/hidden-post.json",
+  "order": 9
+}

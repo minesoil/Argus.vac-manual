@@ -1,0 +1,92 @@
+{
+  "id": "camera-repeated-patterns",
+  "title": "How 80 matching points fooled the tracker",
+  "area": "simulations",
+  "date": "2026-12-30",
+  "kind": "Recorded replay",
+  "tags": [
+    "camera",
+    "aliasing",
+    "repeat",
+    "grid",
+    "ALIAS.html",
+    "texture"
+  ],
+  "view": "camera-repeated-patterns",
+  "links": [
+    {
+      "label": "Test images",
+      "target": "code:results/2026-12-30-tracking/challenge_cases.py"
+    },
+    {
+      "label": "Scoring rules",
+      "target": "code:results/2026-12-30-tracking/score.py"
+    },
+    {
+      "label": "Challenge checks",
+      "target": "tests:test_tracking_challenges.py"
+    }
+  ],
+  "related": [
+    "camera-recovery",
+    "sensor-agreement",
+    "school-lab"
+  ],
+  "sections": [
+    {
+      "id": "repeat",
+      "title": "Two moves, one picture",
+      "facts": {
+        "period": "16 px",
+        "far": "+17 px",
+        "near": "+1 px"
+      },
+      "severity": "note",
+      "student": "The pattern repeats every {period}. A move of {far} goes a full repeat plus {near}. The two image pairs have exactly the same bytes. Both methods report {near}. The error is zero for the short move and {period} for the long one.",
+      "engineering": "For a texture with period {period}, translations of {near} and {far} are indistinguishable. Both input pairs are byte-identical. Both estimators return {near}, yielding zero error on the smaller displacement and {period} on the larger."
+    },
+    {
+      "id": "clue",
+      "title": "What the bright patch reveals",
+      "facts": {
+        "shift": "+17 px",
+        "n": "120",
+        "match": "80",
+        "hull": "81.1%",
+        "value": "(+0.992, +0.010) px",
+        "error": "16.008 px"
+      },
+      "severity": "note",
+      "student": "The patch shows the true move of {shift}. All {n} points chosen by the original method lie on the patch and fail to match. The grid finds {match} matching background points across {hull} of the strip. The estimate is {value}. Its distance from the right answer is {error}.",
+      "engineering": "The distinctive patch translates by {shift}. The current selector loses all {n} patch features. The grid fit accepts {match} background inliers spanning {hull} of the strip. Its displacement vector of {value} has Euclidean error {error}."
+    },
+    {
+      "id": "direction",
+      "title": "The track can even point the wrong way",
+      "facts": {
+        "steps": "15",
+        "first": "+15 px",
+        "second": "+255 px",
+        "third": "−225 px",
+        "repeats": "32"
+      },
+      "severity": "note",
+      "student": "Across {steps} steps the same images could mean {first}, {second} or {third} of travel. Both trackers estimated roughly {first}. In the last case every direction was wrong. A later freeze check refused {repeats} repeated frames, too late to catch the earlier mistakes.",
+      "engineering": "Over {steps} accepted transitions the identical timed sequences have possible cumulative displacements of {first}, {second} or {third}. Both methods integrated about {first}. Every direction was incorrect in the negative case. The freeze check rejected the next {repeats} duplicate frames without detecting the earlier alias."
+    },
+    {
+      "id": "lesson",
+      "title": "What the fit can prove",
+      "facts": {},
+      "severity": "hold",
+      "student": "The points can agree with each other and still follow the wrong repeat. These pictures tell us nothing about how far real wheels rolled.",
+      "engineering": "Inlier consistency and a broad spatial distribution do not remove ambiguity in a periodic scene. No physical path measurement is available."
+    }
+  ],
+  "help": {
+    "student": "Compare the solid edge with the dashed prediction. Then change the known shift below the patch and check whether the picture changes.",
+    "engineering": "Inspect the patch-edge discrepancy, then vary the ground truth for the byte-identical periodic pairs."
+  },
+  "dataset": "notebook/data/camera-repeated-patterns.json",
+  "order": 11
+}

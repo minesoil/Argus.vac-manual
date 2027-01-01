@@ -1,0 +1,138 @@
+{
+  "id": "camera-recovery",
+  "title": "Why the camera loses its place",
+  "area": "simulations",
+  "date": "2026-12-30",
+  "kind": "Recorded replay",
+  "tags": [
+    "camera",
+    "cluster",
+    "grid",
+    "recovery",
+    "tracking",
+    "REPLAY.html",
+    "3012"
+  ],
+  "view": "camera-recovery",
+  "links": [
+    {
+      "label": "Corner selection",
+      "target": "code:argus_avoidance/v33/camera_motion.py"
+    },
+    {
+      "label": "Reference handling",
+      "target": "code:argus_avoidance/v33/onboard_camera.py"
+    },
+    {
+      "label": "Generated scenes",
+      "target": "code:results/2026-12-30-tracking/scenes.py"
+    },
+    {
+      "label": "Study checks",
+      "target": "tests:test_tracking_study.py"
+    },
+    {
+      "label": "Batch checks",
+      "target": "tests:test_tracking_batch.py"
+    }
+  ],
+  "related": [
+    "camera-repeated-patterns",
+    "scan-timing",
+    "morning-scan-alignment",
+    "school-lab"
+  ],
+  "sections": [
+    {
+      "id": "break",
+      "title": "Why good points can give no answer",
+      "facts": {
+        "strip": "160 px",
+        "frame": "640 × 480 px",
+        "points": "117",
+        "area": "10,438 square pixels",
+        "minimum": "22,528 square pixels"
+      },
+      "severity": "note",
+      "student": "The tracker looks for corners in the bottom {strip} of a {frame} image. In Tight cluster, {points} matches surround just {area} of the image. The required area is {minimum}. The tracker calls this clustered and drops its saved picture.",
+      "engineering": "The tracker uses the lower {strip} of each {frame} frame. The Tight cluster fit has {points} inliers whose convex hull covers {area}, below the {minimum} acceptance threshold. The clustered outcome clears the reference."
+    },
+    {
+      "id": "restart",
+      "title": "The missing step",
+      "facts": {
+        "a": "+50 ms",
+        "b": "+75 ms",
+        "delta": "2 px"
+      },
+      "severity": "note",
+      "student": "At {a}, the next good picture becomes the reference. It takes the picture at {b} to measure the next {delta} shift. No one can fill in the missing step by writing zero. The movement during the gap is unknown.",
+      "engineering": "At {a}, the tracker stores a new baseline and reports initial. The next fit at {b} resolves {delta} relative to that baseline. Do not integrate across the discontinuity or substitute zero for the rejected estimate."
+    },
+    {
+      "id": "choices",
+      "title": "Spread the points out",
+      "facts": {
+        "cap": "120",
+        "per": "15",
+        "regions": "8",
+        "old": "17.5%",
+        "new": "67.3%",
+        "step": "+3 px"
+      },
+      "severity": "note",
+      "student": "Both methods start from the same ranked corners and keep at most {cap}. The grid takes up to {per} from each of {regions} regions. Strong patch spreads the matches from {old} to {new} and finds the {step} shift. Scene cut shows an early fit that the grid loses.",
+      "engineering": "Both selectors share a spaced candidate pool and a {cap} point cap. Regional quotas allow {per} per cell over {regions} cells. Strong patch increases hull coverage from {old} to {new} and resolves {step}. The Scene cut regression loses a valid early fit."
+    },
+    {
+      "id": "score",
+      "title": "Practice and final scores",
+      "facts": {
+        "clips": "11",
+        "scheduled": "52",
+        "old": "34",
+        "new": "38"
+      },
+      "severity": "note",
+      "student": "The {clips} practice clips contain {scheduled} chances to match neighboring pictures. The original found {old} and the grid found {new}. Each also matched across a repeated poll once. The table uses the separate pictures saved for final scoring. The grid found more pairs and made more large mistakes on the challenge set.",
+      "engineering": "Across {clips} development clips and {scheduled} scheduled transitions, the adjacent-fit counts were {old} and {new}. Each selector also bridged one duplicate poll. The table separates held-out recipes from challenge sequences. Increased challenge acceptance coincided with additional large errors.",
+      "table": [
+        [
+          "Held-out set",
+          "Scheduled",
+          "Adjacent fits · original → grid",
+          "Errors over 0.5 px",
+          "No single true shift"
+        ],
+        [
+          "Recipes · 48 seeds × 11 clips",
+          "2,496",
+          "1,632 → 1,824",
+          "0 → 0",
+          "0 → 0"
+        ],
+        [
+          "Challenges · 24 seeds × 16 clips",
+          "2,688",
+          "1,836 → 2,230",
+          "162 → 214",
+          "336 → 336"
+        ]
+      ]
+    },
+    {
+      "id": "decision",
+      "title": "Keep the original choice",
+      "facts": {},
+      "severity": "hold",
+      "student": "Matching more pictures helps only if the answers are right. The camera still cannot tell us the robot’s stopping distance. The grid stayed an experiment.",
+      "engineering": "Higher acceptance alone does not justify promotion. The grid remains experimental and the image estimates do not establish physical stopping distance."
+    }
+  ],
+  "help": {
+    "student": "Step past the first break. Watch which picture becomes the new starting point and which pair gives the next answer.",
+    "engineering": "Compare reference invalidation, reinitialization and recovery for both selectors on the same generated clip."
+  },
+  "dataset": "notebook/data/camera-recovery.json",
+  "order": 10
+}

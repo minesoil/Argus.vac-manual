@@ -1,0 +1,122 @@
+{
+  "id": "navigation-v34",
+  "title": "More floor or fewer spins?",
+  "area": "simulations",
+  "date": "2026-12-23",
+  "kind": "Navigation study",
+  "tags": [
+    "V3.4",
+    "V3.5",
+    "corner",
+    "escape",
+    "spinning",
+    "Alcove",
+    "Galley",
+    "office",
+    "Results.html"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "V3.4 report",
+      "target": "code:results/2026-12-21-v34/README.md"
+    },
+    {
+      "label": "Standard trial rows",
+      "target": "code:results/2026-12-21-v34/standard/trials.csv"
+    },
+    {
+      "label": "Extra rooms",
+      "target": "code:results/2026-12-21-v34/extra/trials.csv"
+    },
+    {
+      "label": "Hour by minute",
+      "target": "code:results/2026-12-21-v34/hour/minutes.csv"
+    },
+    {
+      "label": "V3.5 report",
+      "target": "code:results/2026-12-23-v35/README.md"
+    },
+    {
+      "label": "Planner comparison tests",
+      "target": "tests:test_v34.py"
+    },
+    {
+      "label": "Next comparison",
+      "target": "file:robot_control/navigation-v36/RESULTS.md",
+      "section": "escape"
+    }
+  ],
+  "related": [
+    "navigation-v3",
+    "navigation-v36",
+    "movies"
+  ],
+  "sections": [
+    {
+      "id": "change",
+      "title": "A new plan at every pause",
+      "facts": {
+        "first": "V3.4",
+        "wins": "36/48",
+        "loss": "1.56"
+      },
+      "severity": "note",
+      "student": "{first} kept the wall checks but chose a new route each time the model stopped to look around. It covered more in {wins} short comparisons. The hour in Alcove A ended {loss} percentage points behind the older version.",
+      "engineering": "{first} retained wall registration and replanned at each stationary assessment. It improved traversal on {wins} matched short runs but lost {loss} percentage points in the separate Alcove A hour."
+    },
+    {
+      "id": "escape",
+      "title": "The cost of an escape",
+      "facts": {
+        "second": "V3.5",
+        "a": "20",
+        "b": "2"
+      },
+      "severity": "note",
+      "student": "{second} tries to leave a spot after too many turns with little progress. It avoids going straight back there. Long spins fell from {a} to {b}. The table shows the floor it gave up.",
+      "engineering": "{second} triggers a bounded escape after repeated turns without displacement and temporarily penalizes the failed site. Prolonged spin count fell from {a} to {b} at a traversal cost.",
+      "table": [
+        [
+          "Simulation",
+          "V3.4",
+          "V3.5"
+        ],
+        [
+          "Mean traversal",
+          "25.40%",
+          "23.20%"
+        ],
+        [
+          "Reached timer",
+          "46/48",
+          "47/48"
+        ],
+        [
+          "Prolonged spins",
+          "20",
+          "2"
+        ],
+        [
+          "Peak position error",
+          "2.79 cm",
+          "3.33 cm"
+        ],
+        [
+          "Separate hour",
+          "51.42%",
+          "49.75%"
+        ]
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "A different goal",
+      "facts": {},
+      "severity": "hold",
+      "student": "One version wins on floor reached. The other spends less time turning in place. Neither experiment changed the live controller or proved that the robot can brake safely.",
+      "engineering": "Traversal and spin suppression favor different candidates. Neither experimental policy changed the deployed controller or validated loaded braking."
+    }
+  ],
+  "order": 118
+}

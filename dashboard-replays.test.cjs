@@ -5,6 +5,11 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
+// The migrated reader shares these audited local modules across each original fixture.
+const release = JSON.parse(fs.readFileSync('notebook/registry.json','utf8'));
+const evidence = new Map(release.evidence.map(file => [file.path,file]));
+const readerAssets = ['notebook/app.js', 'notebook/labs.js', 'notebook/book.css',
+  'notebook/registry.json', 'notebook/data/tests.json', 'notebook/data/code.json'];
 
 async function openBrowser(t, options) {
   const executablePath = process.env.ARGUS_TEST_CHROMIUM;
@@ -13,6 +18,16 @@ async function openBrowser(t, options) {
   const page = await browser.newPage(options);
   page.setDefaultTimeout(10000);
   return page;
+}
+
+async function checkReviewedDownload(page, path) {
+  const link = page.locator('#download');
+  assert.match(await link.getAttribute('href'), /^blob:/);
+  const [file] = await Promise.all([page.waitForEvent('download'), link.click()]);
+  assert.equal(await file.failure(), null);
+  assert.equal(file.suggestedFilename(), path.split('/').at(-1));
+  assert.ok(fs.readFileSync(await file.path()).equals(fs.readFileSync(path)));
+  await file.delete();
 }
 
 async function decodeFrame(video) {
@@ -37,7 +52,7 @@ async function checkGallery(t, version, expected, published) {
   const report = dir + 'RESULTS.md';
   const files = [report, ...fs.readdirSync(dir + 'replays')
     .filter(name => name.endsWith('.mp4')).map(name => dir + 'replays/' + name)];
-  const tree = files.map(path => ({ path, type: 'blob', size: fs.statSync(path).size }));
+  const tree = files.map(path => ({ path, type: 'blob', size: fs.statSync(path).size, sha: evidence.get(path)?.sha }));
   const large = { path: 'large.txt', type: 'blob', size: 1500000 };
   tree.push(large);
   const sha = 'a'.repeat(40);
@@ -117,12 +132,20 @@ test('Mobile guide links and source work in a branch preview', { timeout: 40000 
     if (url.includes('/git/trees/')) return route.fulfill({ json: { tree: [{ path: archive, type: 'blob' }] } });
     if (!url.startsWith(site)) return route.abort();
     const path = url.slice(site.length) || 'index.html';
+    // This fixture exercises live edits to uncited files. It has no reviewed
+    // lesson for the four synthetic documents. Reviewed files have separate drift checks.
+    if (path === 'notebook/registry.json') {
+      const fixture = structuredClone(release);
+      for (const name of strings.keys()) delete fixture.guides[name];
+      fixture.evidence = fixture.evidence.filter(file => !strings.has(file.path));
+      return route.fulfill({ json: fixture });
+    }
     if (path === learn && waitForGuide) {
       guideRequested();
       return waitForGuide.then(() => route.fulfill({ body: '# Stale guide', contentType: 'text/plain' }));
     }
     if (strings.has(path)) return route.fulfill({ body: strings.get(path), contentType: 'text/plain' });
-    if (['index.html', 'dashboard.css', 'dashboard.js', diagram].includes(path)) return route.fulfill({ path });
+    if (['index.html', 'dashboard.css', 'dashboard.js', diagram, ...readerAssets].includes(path)) return route.fulfill({ path });
     return route.abort();
   });
 
@@ -190,14 +213,14 @@ test('An unavailable published replay decodes from its bundled copy', { timeout:
   await page.route('**/*', route => {
     const url = route.request().url();
     if (url.includes('/branches/')) return route.fulfill({ json: { commit: { sha } } });
-    if (url.includes('/git/trees/')) return route.fulfill({ json: { tree: [{ path: replay, type: 'blob' }] } });
+    if (url.includes('/git/trees/')) return route.fulfill({ json: { tree: [{ ...evidence.get(replay), type: 'blob' }] } });
     if (url === raw) {
       rawRequests++;
       return route.abort();
     }
     if (!url.startsWith(site)) return route.abort();
     const path = url.slice(site.length) || 'index.html';
-    if (['index.html', 'dashboard.css', 'dashboard.js', replay].includes(path)) return route.fulfill({ path });
+    if (['index.html', 'dashboard.css', 'dashboard.js', replay, ...readerAssets].includes(path)) return route.fulfill({ path });
     return route.abort();
   });
 
@@ -223,7 +246,7 @@ test('The bundled learning guide and timeline open without GitHub', { timeout: 4
   const timeline = 'robot_control/TIMELINE.md';
   const bench = 'robot_control/progress/2026-11-14-c1-laptop-bench-test.md';
   const demo = 'robot_control/progress/2026-11-22-wall-follow-demo.md';
-  const files = ['index.html', 'dashboard.css', 'dashboard.js', learn, timeline, bench, demo];
+  const files = ['index.html', 'dashboard.css', 'dashboard.js', learn, timeline, bench, demo, ...readerAssets];
   await page.route('**/*', route => {
     const url = route.request().url();
     if (!url.startsWith(site)) return route.abort();
@@ -240,7 +263,7 @@ test('The bundled learning guide and timeline open without GitHub', { timeout: 4
     }
     await page.getByRole('heading', { name: path.split('/').at(-1), exact: true }).waitFor();
     await page.locator('#file-content[aria-busy="false"] h1').waitFor();
-    assert.equal(await page.locator('#download').getAttribute('href'), site + path);
+    await checkReviewedDownload(page, path);
     assert.match(await page.locator('#file-meta').innerText(), /Site copy/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   }
@@ -260,7 +283,7 @@ test('The bundled home handoff, stop replays, motion record and reliability guid
     const projectGoal = 'robot_control/V1-BUILD-PLAN.md';
     const passive = 'robot_control/progress/2026-12-28-passive-sensor-check.md';
     const files = ['index.html', 'dashboard.css', 'dashboard.js', homeHandoff, ...stopReplays,
-      motion, reliability, history, projectGoal, passive];
+      motion, reliability, history, projectGoal, passive, ...readerAssets];
     await page.route('**/*', route => {
       const url = route.request().url();
       if (!url.startsWith(site)) return route.abort();
@@ -283,7 +306,7 @@ test('The bundled home handoff, stop replays, motion record and reliability guid
     assert.equal(await passiveLink.getAttribute('href'), '#file=' + encodeURIComponent(passive));
     await passiveLink.click();
     await page.getByRole('heading', { name: '28 December 2026 · Passive sensor check' }).waitFor();
-    assert.equal(await page.locator('#download').getAttribute('href'), site + passive);
+    await checkReviewedDownload(page, passive);
     assert.match(await page.locator('#file-content pre code').first().innerText(),
       /\.venv\/bin\/python -IB check-5f64daa0\.pyz --cert \.\.\/manual33\/private\/server\.crt/);
     assert.match(await page.getByRole('link', { name: 'pinned passive check code guide' }).getAttribute('href'),
@@ -293,12 +316,12 @@ test('The bundled home handoff, stop replays, motion record and reliability guid
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
     await page.getByRole('link', { name: 'earlier Pi field record' }).click();
     await page.getByRole('heading', { name: 'What changed overnight' }).waitFor();
-    assert.equal(await page.locator('#download').getAttribute('href'), site + reliability);
+    await checkReviewedDownload(page, reliability);
 
     await page.getByRole('link', { name: 'V3.7 reliability checks' }).click();
     await page.getByRole('heading', { name: 'RESULTS.md', exact: true }).waitFor();
     await page.locator('#file-content[aria-busy="false"] h1').waitFor();
-    assert.equal(await page.locator('#download').getAttribute('href'), site + reliability);
+    await checkReviewedDownload(page, reliability);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
 
     await page.getByRole('link', { name: 'Original pull requests', exact: true }).click();
@@ -318,7 +341,7 @@ test('The bundled home handoff, stop replays, motion record and reliability guid
     await handoffHeading.waitFor();
     const commands = page.locator('#file-content pre code').first();
     assert.match(await commands.innerText(), /git status -sb\ngit fetch/);
-    assert.equal(await page.locator('#download').getAttribute('href'), site + homeHandoff);
+    await checkReviewedDownload(page, homeHandoff);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
 
     const video = page.locator('video');
@@ -336,12 +359,12 @@ test('The bundled home handoff, stop replays, motion record and reliability guid
     await page.getByRole('link', { name: 'project goal' }).click();
     await page.getByRole('heading', { name: 'V1-BUILD-PLAN.md', exact: true }).waitFor();
     await page.locator('#file-content[aria-busy="false"] h1').waitFor();
-    assert.equal(await page.locator('#download').getAttribute('href'), site + projectGoal);
+    await checkReviewedDownload(page, projectGoal);
     await page.goBack();
     await handoffHeading.waitFor();
     await page.getByRole('link', { name: 'motion and braking evidence' }).click();
     await page.getByRole('heading', { name: /Motion and stopping evidence, 24 December 2026/ }).waitFor();
-    assert.equal(await page.locator('#download').getAttribute('href'), site + motion);
+    await checkReviewedDownload(page, motion);
   });
 
 test('A late GitHub main listing preserves the active bundled replay', { timeout: 40000 }, async t => {
@@ -359,7 +382,7 @@ test('A late GitHub main listing preserves the active bundled replay', { timeout
     }
     if (!url.startsWith(site)) return route.abort();
     const path = url.slice(site.length) || 'index.html';
-    if (['index.html', 'dashboard.css', 'dashboard.js', replay].includes(path)) return route.fulfill({ path });
+    if (['index.html', 'dashboard.css', 'dashboard.js', replay, ...readerAssets].includes(path)) return route.fulfill({ path });
     return route.abort();
   });
   await page.goto(site + '#file=' + encodeURIComponent(replay));

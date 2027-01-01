@@ -1,0 +1,232 @@
+[
+  {
+    "path": "robot_control/navigation-v2/replays/Argus-V2-Simulation.mp4",
+    "title": "Three original rooms",
+    "student": "Follow the axle line and look for a path the model drives twice.",
+    "engineering": "Track repeated axle trajectories in the initial three-room simulation.",
+    "version": "V2",
+    "topic": "navigation-v2"
+  },
+  {
+    "path": "robot_control/navigation-v2/replays/Argus-Route-Comparison.mp4",
+    "title": "Route memory and turns",
+    "student": "See where remembering the last route changes the next turn.",
+    "engineering": "Compare route history and adaptive heading selection with the earlier policy.",
+    "version": "V2",
+    "topic": "navigation-v2"
+  },
+  {
+    "path": "robot_control/navigation-v2/replays/Argus-Pivot-Comparison.mp4",
+    "title": "Space to pivot",
+    "student": "Pause near a wall. Check how much space the back corner needs to swing around.",
+    "engineering": "Compare the reserved pivot envelope as the simulated body approaches a boundary.",
+    "version": "V2",
+    "topic": "navigation-v2"
+  },
+  {
+    "path": "robot_control/navigation-v2/replays/Argus-Recovery.mp4",
+    "title": "Breaking a turn cycle",
+    "student": "Watch the model try another direction after repeating a turn.",
+    "engineering": "Inspect recovery when the heading score penalizes repeated choices.",
+    "version": "V2",
+    "topic": "navigation-v2"
+  },
+  {
+    "path": "robot_control/navigation-v2/replays/Argus-Robustness.mp4",
+    "title": "An unfamiliar office",
+    "student": "Follow the same starting position with slip and delay.",
+    "engineering": "Compare the matched office start across slip and command-lag conditions.",
+    "version": "V2",
+    "topic": "navigation-v2"
+  },
+  {
+    "path": "robot_control/navigation-v2/replays/Argus-Delay.mp4",
+    "title": "Waiting for a wheel request",
+    "student": "Watch the model plan around the time a request spends waiting.",
+    "engineering": "Inspect delay compensation against the earlier recovery policy.",
+    "version": "V2",
+    "topic": "navigation-v2"
+  },
+  {
+    "path": "notebook/media/01-half-turn.mp4",
+    "title": "A half turn",
+    "student": "Watch the body turn around. Its corners need space beyond the axle line.",
+    "engineering": "Inspect the changing body orientation throughout the simulated pivot.",
+    "version": "V2",
+    "topic": "navigation-v2"
+  },
+  {
+    "path": "notebook/media/02-navigation.mp4",
+    "title": "From one decision to the next",
+    "student": "Follow the forward moves and pauses in this early navigation run.",
+    "engineering": "Trace the early controller’s motion and assessment sequence.",
+    "version": "V2",
+    "topic": "navigation-v2"
+  },
+  {
+    "path": "notebook/media/03-stalls.mp4",
+    "title": "Where progress stops",
+    "student": "Find the moment a change of heading stops helping the route.",
+    "engineering": "Inspect repeated decisions with little net progress through the layout.",
+    "version": "V2",
+    "topic": "navigation-v2"
+  },
+  {
+    "path": "notebook/media/04-coverage-v21.mp4",
+    "title": "V2.1 · Reaching new floor",
+    "student": "See which squares the robot visits again as the map fills in.",
+    "engineering": "Compare newly traversed cells with repeat entries in the coverage study.",
+    "version": "V2",
+    "topic": "navigation-v2"
+  },
+  {
+    "path": "notebook/media/paired-v22.mp4",
+    "title": "V2.2 · Loop recovery",
+    "student": "Follow the same starting conditions with two ways to escape a loop.",
+    "engineering": "Compare matched five-minute trajectories with the loop-recovery policy.",
+    "version": "V2",
+    "topic": "navigation-v2"
+  },
+  {
+    "path": "notebook/media/duration-v22.mp4",
+    "title": "V2.2 · The longer run",
+    "student": "Watch the early gains slow down as the route repeats.",
+    "engineering": "Inspect traversal growth over the continuous-duration trial.",
+    "version": "V2",
+    "topic": "navigation-v2"
+  },
+  {
+    "path": "notebook/media/brush-widths.mp4",
+    "title": "One path, three brush widths",
+    "student": "The route stays still while the scored strip gets wider.",
+    "engineering": "Compare footprint scores on a fixed trajectory with different virtual strip widths.",
+    "version": "V2",
+    "topic": "brush-width"
+  },
+  {
+    "path": "robot_control/navigation-v3/replays/comparison.mp4",
+    "title": "Alcove and Galley decisions",
+    "student": "At 20× speed, watch for the early stop in Galley A and lost ground in Galley B.",
+    "engineering": "Compare the standard trials at 20×, including the Galley B regression.",
+    "version": "V3",
+    "topic": "navigation-v3"
+  },
+  {
+    "path": "robot_control/navigation-v3/replays/new-rooms.mp4",
+    "title": "Elbow, pocket and divider",
+    "student": "Compare the three new room shapes with and without slip and lag.",
+    "engineering": "Inspect the extra layouts under nominal and combined conditions.",
+    "version": "V3",
+    "topic": "navigation-v3"
+  },
+  {
+    "path": "robot_control/navigation-v3/replays/hour.mp4",
+    "title": "V3 · One hour in Alcove A",
+    "student": "Watch the hour at 90×. The early lead disappears by minute 30.",
+    "engineering": "The continuous trial compresses an hour at 90×. Compare the minute 30 crossover.",
+    "version": "V3",
+    "topic": "navigation-v3"
+  },
+  {
+    "path": "robot_control/navigation-v31/replays/comparison.mp4",
+    "title": "What changed with wall matching?",
+    "student": "Find the early stop in Galley A and the timer finish in Galley B.",
+    "engineering": "Compare registered trajectories, including termination in Galley A and recovery under lag in Galley B.",
+    "version": "V3.1",
+    "topic": "navigation-v3"
+  },
+  {
+    "path": "robot_control/navigation-v31/replays/new-rooms.mp4",
+    "title": "Where the map drifts",
+    "student": "Look at the difference between the guessed position and the actual model in the pocket.",
+    "engineering": "Inspect localization error in the nominal pocket and the other held-out layouts.",
+    "version": "V3.1",
+    "topic": "navigation-v3"
+  },
+  {
+    "path": "robot_control/navigation-v31/replays/hour.mp4",
+    "title": "V3.1 · The second half hour",
+    "student": "After minute 30 the model adds only 1.37 percentage points of floor.",
+    "engineering": "Compare the minute 30 lead with the later 1.37 percentage point gain.",
+    "version": "V3.1",
+    "topic": "navigation-v3"
+  },
+  {
+    "path": "robot_control/navigation-v31/stop-study/Argus-Stop-1.mp4",
+    "title": "Same timer, different stopping distances",
+    "student": "The second model waits an extra 200 ms. Look at the distance after Stop.",
+    "engineering": "Compare simulated residual travel with no added delay and 200 ms of unexpected lag.",
+    "version": "Stop",
+    "topic": "stop-distance"
+  },
+  {
+    "path": "robot_control/navigation-v31/stop-study/Argus-Stop-2.mp4",
+    "title": "React or refuse the run",
+    "student": "An obstacle appears in one example. In the other, the model already knows the delay is too long.",
+    "engineering": "Compare response to an obstacle with rejection before motion when declared lag exceeds the budget.",
+    "version": "Stop",
+    "topic": "stop-distance"
+  },
+  {
+    "path": "notebook/media/Argus-V3.4.mp4",
+    "title": "Short runs and the hour in Alcove A",
+    "student": "Use the chapter buttons to find the early stop and the longer comparison.",
+    "engineering": "Seek to matched cases, an early office termination, the continuous hour or the score summary.",
+    "version": "V3.4",
+    "topic": "navigation-v34",
+    "chapters": [
+      [
+        0,
+        "Alcove A"
+      ],
+      [
+        17.05,
+        "Galley A · 73"
+      ],
+      [
+        34.1,
+        "Galley A · 41"
+      ],
+      [
+        42.1,
+        "Galley B · 73"
+      ],
+      [
+        59.15,
+        "Office A"
+      ],
+      [
+        76.2,
+        "Alcove hour"
+      ],
+      [
+        118.25,
+        "Results"
+      ]
+    ]
+  },
+  {
+    "path": "notebook/media/Argus-V3.5.mp4",
+    "title": "Fewer repeated turns",
+    "student": "Look for the spot the model keeps trying to leave. See how the next route changes.",
+    "engineering": "Inspect pivot repetition and the bounded escape behavior in the corner study.",
+    "version": "V3.5",
+    "topic": "navigation-v34"
+  },
+  {
+    "path": "robot_control/navigation-v36/replays/galley-b.mp4",
+    "title": "Galley B · a different exit",
+    "student": "At 274.2 s on the room clock the routes turn in opposite directions. One stops early.",
+    "engineering": "The matched paths diverge at 274.2 s of simulated time. The earlier policy terminates before the timer.",
+    "version": "V3.6",
+    "topic": "navigation-v36"
+  },
+  {
+    "path": "robot_control/navigation-v36/replays/office-a.mp4",
+    "title": "Office A · less floor reached",
+    "student": "Both runs reach the timer, but eight more turns cost the new route some floor.",
+    "engineering": "Both runs reach TIMEOUT. The candidate makes eight extra turns and loses traversal.",
+    "version": "V3.6",
+    "topic": "navigation-v36"
+  }
+]

@@ -1,0 +1,91 @@
+{
+  "id": "sensor-agreement",
+  "title": "Can both sensors be wrong together?",
+  "area": "simulations",
+  "date": "2026-12-30",
+  "kind": "Recorded comparison",
+  "tags": [
+    "camera",
+    "LiDAR",
+    "range",
+    "sensor fusion",
+    "SIGNALS.html",
+    "jitter",
+    "quiet",
+    "stale"
+  ],
+  "view": "sensor-agreement",
+  "links": [
+    {
+      "label": "Range matching",
+      "target": "code:argus_avoidance/v3/registration.py"
+    },
+    {
+      "label": "Image tracking",
+      "target": "code:argus_avoidance/v33/camera_motion.py"
+    },
+    {
+      "label": "Pair checks",
+      "target": "tests:test_pair_diagnostics.py"
+    },
+    {
+      "label": "Registration edge cases",
+      "target": "code:results/2026-12-28-registration/EDGE-STUDY.md"
+    }
+  ],
+  "related": [
+    "camera-repeated-patterns",
+    "scan-timing",
+    "hidden-post",
+    "school-lab",
+    "sweep-fit"
+  ],
+  "sections": [
+    {
+      "id": "setup",
+      "title": "Read the two measuring systems",
+      "facts": {
+        "cases": "34",
+        "rooms": "3",
+        "seed": "3012",
+        "clock": "0.5 μs"
+      },
+      "severity": "note",
+      "student": "The study tries {cases} situations in {rooms} rooms with seed {seed}. An image fit counts pixels. A range fit estimates distance and rotation. Its axes point forward and left. The clocks agree to {clock} at the endpoints. The two systems have no shared distance scale.",
+      "engineering": "The {cases} scenarios run across {rooms} virtual rooms on seed {seed}. Image displacement and forward, left and yaw registration share simulated endpoint timing within {clock}. No extrinsic or metric calibration relates those quantities."
+    },
+    {
+      "id": "false",
+      "title": "Try Fresh labels, then Out and back",
+      "facts": {},
+      "severity": "note",
+      "student": "Small changes and a new time can make old readings look current. A quiet result says only that the samples changed very little. In Out and back the middle image can show movement that two matching endpoint scans miss.",
+      "engineering": "Fresh metadata and jitter can mask replayed geometry. A quiet classification describes the observations only. An intermediate excursion remains visible in the camera chain even when the range endpoints coincide."
+    },
+    {
+      "id": "motion",
+      "title": "A quiet answer during a move",
+      "facts": {
+        "distance": "20 mm",
+        "examples": "12"
+      },
+      "severity": "note",
+      "student": "In {examples} examples the made-up scene moved {distance}. The picture stayed still and the copied ranges got new labels and tiny changes. Both sensors looked quiet with either way of choosing points.",
+      "engineering": "Across {examples} fixtures the simulated pose changed by {distance}. Static imagery combined with relabeled and perturbed ranges produced a joint quiet classification under both selectors."
+    },
+    {
+      "id": "chain",
+      "title": "Which comparison is missing?",
+      "facts": {},
+      "severity": "hold",
+      "student": "Try Broken chain. A fresh reference gives the next picture a starting point. It cannot give back a lost stretch of movement. The model takes each scan at one instant and leaves out exposure time. Actual rest is still unknown.",
+      "engineering": "Inspect reject and reinitialization separately from a valid endpoint chain. The study samples a single pose per sweep and omits rolling acquisition and exposure. Missing intervals prevent an inference of physical rest."
+    }
+  ],
+  "help": {
+    "student": "Pick a room and try Out and back. Compare the largest movement in the middle with the readings at either end.",
+    "engineering": "Choose a room and the return-to-start scenario. Compare the camera excursion with endpoint registration."
+  },
+  "dataset": "notebook/data/sensor-agreement.json",
+  "order": 13
+}

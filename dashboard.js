@@ -2,6 +2,22 @@
 // Dependency-free static viewer. GitHub is the source; this page cannot drive Argus.
 const REPO = 'minesoil/Argus.vac-manual';
 const BRANCH = 'main';
+const OWNER = document.documentElement.hasAttribute('data-private-library');
+const DEFAULT_REF = '08eda37a1e70f3d0b579f4c3f9f590029a504247';
+const PIN = 'f540342e9166f810101a5b223c3ace24ba8f6955';
+const CODE_REPO = 'minesoil/Argus_Vac_Main_Code';
+const publicHome = 'https://minesoil.github.io/Argus.vac-manual/';
+const normalPath = path => typeof path === 'string' && path.length > 0 && path.length < 1600 &&
+  !/[\\\u0000-\u001f:]/.test(path) && path.split('/').every(part => part && part !== '.' && part !== '..' && part !== '.git');
+const isRef = value => /^[a-f0-9]{40}$/.test(value);
+const privateItems = new Map();
+const localMovies = {site:new Map(), private:new Map()};
+function localMovie(family,key) {
+  const handle=OWNER && localMovies[family].get(key);
+  if(handle && /^_media\/[A-Za-z0-9_-]{43}\.mp4$/.test(handle))return new URL(handle,document.baseURI).href;
+  return '';
+}
+let listingGeneration = 0;
 const API = `https://api.github.com/repos/${REPO}`;
 const DEFAULT_FILE = 'robot_control/PROJECT-STATUS.md';
 const CACHE_KEY = `argus-tree-v1:${REPO}:${BRANCH}`;
@@ -9,6 +25,7 @@ const MAX_TEXT = 1024 * 1024;
 const $ = id => document.getElementById(id);
 const SITE_NOTES = new Set([
   DEFAULT_FILE,
+  'archive/README.md',
   'robot_control/INTEGRATION-HISTORY.md',
   'robot_control/LEARN.md',
   'robot_control/TIMELINE.md',
@@ -64,14 +81,17 @@ const SITE_FILES = new Set([
   'robot_control/progress/2026-12-24-argus-direct.md'
 ]);
 const state = {
-  files: new Map(), repositoryPaths: new Set(), repositoryLoaded: false, ref: BRANCH,
-  selected: '', text: '', local: false, filter: 'all', source: false,
-  request: 0, ready: false, archive: {}
+  files: new Map(), repositoryPaths: new Set(), repositoryLoaded: false, ref: DEFAULT_REF,
+  selected: '', selectedBound: null, text: '', local: false, filter: 'all', source: false,
+  request: 0, ready: false, archive: Object.create(null), bundled: new Map(), reviewed: new Map(), aliases: new Map(), owner: null
 };
 const codeExtensions = new Set(['py','js','ts','cpp','c','h','ino','json','yaml','yml','cfg','conf','xml','html','css','ps1','sh','toml','example']);
-const imageExtensions = new Set(['png','jpg','jpeg','gif','webp','svg','avif']);
+const imageExtensions = new Set(['png','jpg','jpeg','gif','webp','avif']);
 function ext(path) { return path.split('/').pop().split('.').pop().toLowerCase(); }
 function fileKind(path) {
+  if (['mp4','mp3','wav','m4a','ogg','webm','jpg','jpeg','png','gif','webp','avif'].includes(ext(path))) return 'media';
+  if (['svg','shapr','stl','step','stp','obj','urdf','fzz','fz','fzzp','3mf','iam','ipt','dxf','kcl'].includes(ext(path))) return 'designs';
+  if (['json','csv','jsonl','tsv','xlsx'].includes(ext(path))) return 'data';
   if (/(^|\/)(tests?|stubs)(\/|$)/i.test(path) || /(?:^|\/)(test_|.*_check\.)/.test(path)) return 'tests';
   if (['md','txt','rst','pdf','docx','pptx','xlsx'].includes(ext(path))) return 'docs';
   return codeExtensions.has(ext(path)) || path.endsWith('/argus') ? 'code' : 'other';
@@ -84,50 +104,102 @@ function siteURL(path) { return new URL(encodedPath(path), document.baseURI).hre
 function fileHash(path, section = '') {
   return '#file=' + encodeURIComponent(path) + (section ? '&section=' + encodeURIComponent(section) : '');
 }
+function validFolder(prefix) {
+  return typeof prefix==='string' && prefix.endsWith('/') && normalPath(prefix.slice(0,-1)) &&
+    [...state.files.keys()].some(p=>p.startsWith(prefix));
+}
+function reviewedFile(path) {
+  // A lesson carries its own file identities. A missing or older catalog cannot replace them.
+  const guide=state.reviewed.get(path);
+  if (guide) return guide;
+  const item=state.bundled.get(path);
+  if(!isRef(item?.sha))return null;
+  return path.startsWith('notebook/') || SITE_MEDIA.has(path) ? item : null;
+}
+function differsFromReview(path,bound=reviewedFile(path)) {
+  return !!bound && state.repositoryPaths.has(path) && state.files.get(path)?.sha!==bound.sha;
+}
+async function verifyTextBlob(bytes,expected) {
+  const data=new Uint8Array(bytes);
+  const header=new TextEncoder().encode('blob '+data.length+'\0');
+  const input=new Uint8Array(header.length+data.length);
+  input.set(header);input.set(data,header.length);
+  const hashed=new Uint8Array(await crypto.subtle.digest('SHA-1',input));
+  return [...hashed].map(n=>n.toString(16).padStart(2,'0')).join('')===expected;
+}
 function prefersSiteCopy(path) {
-  return SITE_NOTES.has(path) || SITE_MEDIA.has(path) ||
-    (SITE_FILES.has(path) && !state.repositoryPaths.has(path));
+  const reviewed=reviewedFile(path);
+  if (!OWNER && ext(path)==='mp4' && reviewed && !state.bundled.has(path) && !SITE_MEDIA.has(path) &&
+      state.repositoryPaths.has(path) && !differsFromReview(path,reviewed)) return false;
+  return OWNER || !!reviewed || !state.repositoryPaths.has(path) ||
+    (state.bundled.get(path)?.sha && state.bundled.get(path).sha === state.files.get(path)?.sha) ||
+    (SITE_NOTES.has(path) || SITE_MEDIA.has(path)) && !state.files.get(path)?.sha;
 }
 function el(tag, text, className) { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
-function setNotice(message) { $('notice').textContent = message; $('notice').hidden = !message; }
-function safeURL(value, path) {
-  try {
-    if (/^[a-z][a-z\d+.-]*:/i.test(value) && !/^https?:/i.test(value)) return null;
-    const url = new URL(value, rawURL(path));
-    return ['https:', 'http:'].includes(url.protocol) ? url : null;
-  } catch { return null; }
+function setNotice(student,engineering=student) {
+  const box=$('notice');
+  box.hidden=!student;
+  if(student)twin(box,student,engineering);
+  else {book.labels.delete(box);box.replaceChildren();}
+}
+const textDownloadOnly=path=>['html','htm','svg','xml','xhtml','mhtml','js','cjs','mjs','ps1','bat','cmd','py','sh'].includes(ext(path));
+function fileError(student,engineering) {
+  return Object.assign(new Error(student),{engineering});
 }
 function markdownLink(parent, label, target, isImage, path) {
-  const url = safeURL(target, path);
-  if (!url) return false;
-
-  let repositoryPath, section;
+  // Resolve relative paths against a fictitious origin. Only catalog entries can load bytes.
+  if (!target || /[\u0000-\u001f\\]/.test(target) || target.startsWith('//')) return false;
+  let url, key, section, internal;
   try {
-    if (url.href.startsWith(rawPrefix())) {
-      const rawPath = new URL(rawPrefix()).pathname;
-      repositoryPath = decodeURIComponent(url.pathname.slice(rawPath.length));
+    // The preserved deployment templates were written for the repository root.
+    const fromRoot=['dashboard/REPOSITORY-README.md','handbook/code/dashboard/REPOSITORY-README.md'].includes(path);
+    url = new URL(target, 'https://manual.invalid/' + (fromRoot?'':encodedPath(path)));
+    if (url.username || url.password || url.port || url.protocol !== 'https:') return false;
+    if (url.hostname === 'manual.invalid') {
+      key = decodeURIComponent(url.pathname.slice(1));
       section = decodeURIComponent(url.hash.slice(1));
-    }
+      if (!isImage && (key==='index.html'||!key) && url.hash.startsWith('#topic=')) {
+        const target=new URLSearchParams(url.hash.slice(1)),topic=topicById(target.get('topic'));
+        if (!topic) return false;
+        const anchor=target.get('section');
+        internal='#topic='+topic.id+(topic.sections.some(s=>s.id===anchor)?'&section='+anchor:'');
+      } else if (!key && !isImage) internal='#home';
+      else if (key.endsWith('/')&&!isImage&&validFolder(key)) {
+        if (state.files.has(key+'README.md')) key+='README.md';
+        else internal='#files&folder='+encodeURIComponent(key);
+      } else if (!normalPath(key) || !state.files.has(key)) return false;
+    } else if (!isImage && url.href===publicHome) internal='#home';
+    else if (url.hostname !== 'github.com' ||
+      !/^\/(?:minesoil|astra-openclaw)\/(?:Argus\.vac-manual|Argus_Vac_Main_Code)(?:\/|$)/i.test(url.pathname)) return false;
   } catch { return false; }
-
   if (isImage) {
+    if (!key) return false;
+    // Keep archived drawings reachable without loading them as image documents.
+    if (['bmp','svg'].includes(ext(key)) && key !== 'robot_control/navigation-v36/galley-comparison.svg') {
+      const a=el('a',label || key.split('/').pop(),'asset-source');
+      a.href=fileHash(key);
+      a.append(ext(key)==='svg' ? phrase(' · Read drawing code',' · Inspect SVG source','span') :
+        phrase(' · Open image file',' · View bitmap details','span'));
+      parent.append(a);
+      return true;
+    }
+    if (!imageExtensions.has(ext(key)) && key !== 'robot_control/navigation-v36/galley-comparison.svg') return false;
     const img = el('img');
-    img.alt = label;
-    img.loading = 'lazy';
-    if (state.local && repositoryPath && !url.hash) {
-      img.onerror = () => { img.onerror = null; img.src = url.href; };
-      img.src = siteURL(repositoryPath);
-    } else img.src = url.href;
-    parent.append(img);
+    img.alt = label; img.loading = 'lazy'; img.referrerPolicy = OWNER ? 'same-origin' : 'no-referrer';
+    // Resolve the image under the same rule as its own file route.
+    img.src = prefersSiteCopy(key) || ext(key)==='svg' ? siteURL(key) : rawURL(key);
+    if (path==='archive/README.md') {
+      // Reserve space for late images so the next link stays under the pointer.
+      const full=el('a',undefined,'archive-image');
+      full.href=fileHash(key);
+      full.append(img,phrase('Open the full image','Inspect original image','span'));
+      parent.append(full);
+    } else parent.append(img);
   } else {
     const a = el('a', label);
-    if (repositoryPath && state.files.has(repositoryPath)) {
-      a.href = fileHash(repositoryPath, section);
-    } else {
-      a.href = url.href;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-    }
+    if (internal) a.href=internal;
+    else if (key) a.href = fileHash(key, section);
+    else { a.href = url.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
     parent.append(a);
   }
   return true;
@@ -169,7 +241,9 @@ function markdown(text, path) {
     if (heading) {
       const h = el('h' + heading[1].length);
       inline(h, heading[2], path);
-      const slug = h.textContent.toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, '').replace(/ /g, '-');
+      // A translated image action must not become part of a saved heading.
+      const title=[...h.childNodes].filter(n=>!n.matches?.('.asset-source,.archive-image')).map(n=>n.textContent).join('');
+      const slug = title.toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, '').replace(/ /g, '-');
       let id = 'section-' + slug;
       for (let suffix = 1; headingIds.has(id); suffix++) id = `section-${slug}-${suffix}`;
       headingIds.add(id);
@@ -203,6 +277,7 @@ function markdown(text, path) {
 }
 function codeView(text, highlight) {
   const pre=el('pre',undefined,'source-code'), code=el('code');
+  if (!highlight) { code.textContent = text; pre.append(code); return pre; }
   const tokens=/(\/\/.*$|#.*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:def|class|import|from|return|if|else|elif|for|while|try|except|const|let|function|async|await|true|false|True|False|None|void|bool|int|include|struct|public)\b)/g;
   text.replace(/\r/g,'').split('\n').forEach(line=>{
     const node=el('span',undefined,'source-line');let start=0;
@@ -210,76 +285,66 @@ function codeView(text, highlight) {
     node.append(document.createTextNode(line.slice(start)||'\u200b'));code.append(node);
   });pre.append(code);return pre;
 }
-const explanations = {
-  '00_CURRENT_STATE.md': 'Dated installation and physical-test checkpoint. This separates code being installed from a real obstacle-stop result.',
-  '01_HOW_IT_WORKS.md': 'Follow a phone command or camera warning through Pi, ESP32, Mega and motor drivers, with the actual UART wiring.',
-  '02_LINUX_AND_VSCODE.md': 'SSH, Linux accounts, folders, services and localhost explained using this Pi setup.',
-  '03_PI_SETUP.md': 'Ordered reconstruction of the Pi installation. Historical commands are kept in a separate ledger; missing original setup history is labeled.',
-  '04_FIRMWARE.md': 'Build instructions and provenance for the current ESP32 source and recovered Mega references.',
-  '05_CODE_TOUR.md': 'A reading order for the code, with each file connected to its job in the robot.',
-  '06_CHECKS_AND_FIRST_TESTS.md': 'Offline software checks and separate future hardware commissioning steps, with recorded results.',
-  '07_ROS_2_WITH_ARGUS.md': 'ROS concepts connected to the actual optional Humble adapter. Current camera drive uses Python/UART outside ROS.',
-  '08_KEEPING_RECORDS.md': 'How to update maintained source, regenerate the teaching snapshot and keep test evidence beside changes.',
-  'RECORDED_PI_COMMANDS.md': 'Selected commands recovered from saved setup sessions, with evidence references and private values omitted. This is not a script to run all at once.',
-  'FIRMWARE_PROVENANCE.md': 'Source hashes, tool versions, pin assignments and the unresolved identity of the running Mega firmware.',
-  'ManualGuard.h': 'The ESP32 assisted-mode stop latch, forward bounds and independent camera-guard expiry. Clear reports never resume driving.',
-  'obstacles.py': 'Calibrated floor-appearance comparison and a local annotated preview. It does not measure distance or directly command motors.',
-  'manual_guard.py': 'Checks frame freshness and reports clear, blocked or fault over the single serial owner using a scoped token and increasing sequence.',
-  'LEARN.md': 'A starting route through the Argus code, with a small offline exercise.',
-  'TIMELINE.md': 'The dated build record, including hardware checks and simulator experiments.',
-  'PROJECT-STATUS.md': 'Recorded hardware results, deployment status and open questions.',
-  '2026-12-16-navigation.md': 'Two powered corner trials, the difference between simulated and measured clearance, and a proposed approach to room coverage.',
-  'PHONE-START-DESIGN.md': 'How a phone request reaches the Pi follower, how Stop invalidates it, and which installation and hardware checks still need to happen.',
-  'PI-ESP32-WIRING.md': 'The GPIO serial connection between the Pi and ESP32. This keeps control on the robot while USB supplies power. Follow the documented pin numbers and power-off steps.',
-  'START-HERE.md': 'The beginner entry point for using the Orange Pi project. It explains the terminal commands and separates simulated checks from physical robot use.',
-  'follow.py': 'The camera tape-following controller. It uses fresh camera frames to choose wheel speeds, requests an explicit drive session, and stops its own session when the tape or camera becomes unreliable.',
-  'usb_bridge.py': 'The Pi service that owns the ESP32 serial connection. It exposes a local control interface and claims phone Start requests before launching a bounded follower process.',
-  'serial_control.py': 'The serial protocol client. It frames requests and matches replies so the Pi can send state, arm, drive and stop operations through one shared link.',
-  'line_preview.py': 'Camera freshness checks and tape interpretation. A healthy video frame and a usable tape path are separate requirements; a missing or ambiguous path must not become a forward command.',
-  'core.py': 'The range-based obstacle controller, separate from the tape demo. Its decisions depend on fresh, adequate scan coverage. Passing its software tests does not prove that the broken LiDAR is working.',
-  'simulate.py': 'A lightweight simulated world for exercising controller behavior without installing a full robot simulator. These results describe the model, not physical clearance on Argus.',
-  'esp32_wifi_controlcam_auto.ino': 'ESP32 firmware: phone control page, manual and automatic drive ownership, UART communication and watchdogs. Real Wi-Fi settings belong in a private config.h. Flashing requires the hardware commissioning steps.',
-  'PhoneStart.h': 'One-use phone Start requests. Epochs and random request tokens prevent an old, duplicated or delayed Start from bypassing Stop or taking over a newer session.',
-  'DriveControl.h': 'Drive ownership and command expiry. This is where manual/automatic sessions, bounds and the command lease are enforced.',
-  'ControlPacketParser.h': 'Packet validation for the control link. Malformed or incomplete input must not turn into a wheel command.',
-  'config.h.example': 'A public template for local Wi-Fi settings. Copy it to config.h privately; never commit real passwords or compiled images containing them.'
-};
-function explain(path) {
-  if(path.startsWith('archive/')) {
-    const record=state.archive[path];
-    if(record) return [`Historical record from ${record.source}. ${record.date?'Source date: '+record.date.slice(0,10)+'. ':''}${record.status}. ${record.redactions&&Object.keys(record.redactions).length?'This public copy has privacy redactions. ':''}Older wiring, AI answers and simulator reports must be checked against the current build notes.`, `Archive record ${record.id}. Original title: ${record.title}`];
-    return ['The project archive contains older conversations, notes, images, designs and reports. Its index records sources, dates, aliases and omissions. Older plans and AI answers do not establish what is installed or tested on Argus today.', 'See archive/README.md for collection limits and source groups.'];
-  }
-  const name=path.split('/').pop();
-  if(explanations[name]) return [explanations[name], 'Project-maintained explanation.'];
-  if(fileKind(path)==='tests') return ['A software test or test fixture. It checks behavior without proving physical robot performance. Read the cases and assertions to see exactly what is covered.', 'Explanation inferred from the file’s test directory or name.'];
-  if(path.includes('/reports/')) return ['A dated verification report or recorded test output. Check its date and environment before treating the result as current physical evidence.', 'Explanation inferred from the reports directory.'];
-  if(/\.(yaml|yml|cfg|conf|json|toml)$/.test(path)) return ['Configuration or structured data consumed by the project. Inspect the values and their matching code before changing hardware behavior.', 'Explanation inferred from the file type.'];
-  if(fileKind(path)==='docs') return ['Project documentation. The rendered view makes the text easier to read; the source view shows the exact committed file. Its date and stated scope determine whether it describes plans or verified results.', 'General explanation for a new documentation file; add a specific entry in dashboard.js when needed.'];
-  return ['A repository file available in its original form. Its folder and source provide context. This dashboard has no reviewed, file-specific explanation for it yet.', 'New files appear automatically; this fallback avoids inventing their purpose.'];
-}
 function updateExplanation() {
-  const [explanation, origin] = explain(state.selected);
-  $('file-explanation').textContent = explanation;
-  $('explanation-origin').textContent = origin;
+  const path = state.selected;
+  if (!path) return;
+  const item = state.owner;
+  const entry = state.archive[path];
+  const family = item ? 'owner' : entry || path.startsWith('archive/') ? 'archive' : fileKind(path);
+  const explanations = {
+    owner: ['This copy stays on your computer. Review the source and date before using it to describe the robot.', 'This owner-only artifact is indexed locally. Its date and source determine whether it supports a build claim.'],
+    archive: ['This is an older record. Check its date and compare it with later build notes before trusting wiring, software or test claims.', 'Historical evidence. Reconcile the dated source with subsequent hardware revisions and test scope before inferring installation or validation.'],
+    tests: ['Find the inputs and the check that decides whether the result passes. A software check can pass by catching a failure.', 'Inspect the fixture, expected condition and assertion. A passing regression can reproduce an unsafe outcome.'],
+    code: ['This source belongs to the manual or an older snapshot. Follow Code for the separate current project. The preview only shows text.', 'The manual contains historical snapshots and dashboard source. Use the pinned code reference for the current baseline. No source runs here.'],
+    docs: ['Read the date and setup before comparing the result with another run. Source shows the exact original words.', 'Check the revision, apparatus and scope before comparing results. Source preserves the document text.'],
+    designs: ['A drawing shows the intended shape or connections. Check the revision before comparing it with the assembled robot.', 'Design geometry and proposed connections require separate assembly, fit and continuity evidence.'],
+    data: ['Compare rows only when they use the same units, setup and clock. An empty value can mean there was no reading.', 'Verify units, clock origin, sampling and missing-value semantics before comparing records.'],
+    media: ['Use the caption and date to work out whether this shows a model or a real observation.', 'Use the source and capture date to distinguish a render from a physical observation.'],
+    other: ['The library found this file by name. Its purpose still needs review.', 'Catalog metadata only. File-specific interpretation and review remain pending.']
+  };
+  $('file-explanation').textContent = say(...(explanations[family] || explanations.other));
+  const origin = $('explanation-origin'); origin.replaceChildren();
+  if (item) origin.textContent = [pcSource(item.sourceFamily),item.date,item.version,pcAccess(item)].filter(Boolean).join(' · ');
+  else if (entry) {
+    const aliases=state.aliases.get(path) || [entry];
+    for (const rec of aliases) {
+      origin.append(el('span', [rec.title,rec.source,rec.date?.slice(0,10),rec.status,rec.id,
+        Object.keys(rec.redactions||{}).length ? 'Public copy with redactions' : ''].filter(Boolean).join(' · ')),el('br'));
+    }
+    if (entry.readable && entry.readable!==path && state.files.has(entry.readable)) {
+      const link=el('a','Read the extracted text'); link.href=fileHash(entry.readable);origin.append(link);
+    }
+  } else origin.textContent = say('This note describes the file type. Read the original above for details.',
+    'General context inferred from the file class. Use the original for evidence.');
+  renderFileContext(path);
 }
 
 function setFiles(repositoryFiles) {
-  const combined = new Map(repositoryFiles.map(file => [file.path, file]));
-  state.repositoryPaths = new Set(combined.keys());
-  for (const path of SITE_FILES) {
-    if (!combined.has(path)) combined.set(path, { path });
+  const combined = new Map([...state.bundled,...state.reviewed]);
+  for (const path of SITE_FILES) if (!combined.has(path)) combined.set(path,{path});
+  state.repositoryPaths = new Set();
+  for (const file of repositoryFiles) {
+    if (!normalPath(file?.path)) continue;
+    state.repositoryPaths.add(file.path);
+    combined.set(file.path, file);
   }
   state.files = new Map([...combined].sort(([a], [b]) => a.localeCompare(b)));
 }
 
 function renderFiles() {
   const query = $('search').value.toLowerCase().trim();
+  $('pc-tools').hidden=state.filter!=='owner';
+  if (state.filter === 'owner') { renderOwnerRows(query); return; }
   const files = [...state.files.values()].filter(file => {
     const matchesFilter = state.filter === 'all' || (state.filter === 'archive'
       ? file.path.startsWith('archive/') : fileKind(file.path) === state.filter);
-    const label = file.path + ' ' + (state.archive[file.path]?.title || '');
-    return matchesFilter && label.toLowerCase().includes(query);
+    if (!matchesFilter || !query) return matchesFilter;
+    if (state.folder) return file.path.startsWith(state.folder);
+    const aliases=state.aliases.get(file.path)||[];
+    const guides=readingGuides(file.path);
+    return matches([file.path,book.search[file.path],
+      ...aliases.flatMap(r=>[r.title,r.source,r.date,r.original_name]),
+      ...guides.flatMap(g=>[g.label,topicById(g.topic)?.title,topicById(g.topic)?.date,...(topicById(g.topic)?.tags||[])])],query);
   });
   $('file-count').textContent = `${files.length} / ${state.files.size}`;
 
@@ -300,7 +365,7 @@ function renderFiles() {
         groups.set(prefix, details);
       }
     }
-    const selected = file.path === state.selected;
+    const selected = !state.owner && file.path === state.selected;
     const link = el('a', undefined, selected ? 'file-link selected' : 'file-link');
     link.href = fileHash(file.path);
     link.title = file.path;
@@ -314,32 +379,163 @@ function renderFiles() {
 }
 
 function currentFileURL() {
+  if (state.owner) return ownerURL(state.owner, 'download');
   return state.local ? siteURL(state.selected) : rawURL(state.selected);
 }
-
 function updateFileLinks() {
-  const github = $('github-file');
-  const hasRemoteFile = state.repositoryPaths.has(state.selected);
-  github.href = hasRemoteFile ? githubURL(state.selected) : `https://github.com/${REPO}`;
-  github.textContent = hasRemoteFile ? 'Open in GitHub ↗' : 'Manual on GitHub ↗';
-  $('download').href = currentFileURL();
+  const github=$('github-file'), raw=$('download');
+  const valid=state.owner ? state.owner.canDownload : state.files.has(state.selected) && normalPath(state.selected);
+  const bound=valid && !state.owner && state.selectedBound;
+  const changed=!!bound && differsFromReview(state.selected,bound);
+  const version=$('file-version');
+  version.hidden=!bound;
+  if (bound) {
+    const date=state.reviewed.has(state.selected)?book.date:state.date;
+    version.textContent='Reviewed file · '+date+' · '+bound.sha.slice(0,12)+(changed?' · Different GitHub version '+state.ref.slice(0,7):'');
+    version.title='Git blob '+bound.sha;
+  } else {version.replaceChildren();version.removeAttribute('title');}
+  github.hidden = !!state.owner || !valid;
+  raw.hidden = !valid;
+  raw.removeAttribute('href'); github.removeAttribute('href');
+  if (!valid) return;
+  if (!state.owner) {
+    const bundledUpdate=state.selected.startsWith('notebook/') ||
+      ['catalog.json','dashboard.js','index.html','dashboard-replays.test.cjs'].includes(state.selected);
+    const ref=state.repositoryPaths.has(state.selected) ? state.ref : bundledUpdate ? BRANCH : DEFAULT_REF;
+    github.href = 'https://github.com/'+REPO+'/blob/'+ref+'/'+encodedPath(state.selected);
+    github.textContent = changed ? 'Compare GitHub ↗' : ref===BRANCH ? 'Latest on GitHub ↗' : 'GitHub ↗';
+  }
+  if (bound && !state.ready && bound.size<=MAX_TEXT) {raw.hidden=true;return;}
+  const active = textDownloadOnly(state.selected);
+  if ((active || state.objectURL) && !state.owner) {
+    if (!state.ready || !state.objectURL) { raw.hidden=true; return; }
+    // Save the bytes we actually read and verified. The URL could change on the next request.
+    raw.href=state.objectURL;
+    raw.download=state.selected.split('/').pop()+(active?'.txt':'');
+    raw.textContent=active?'Download text':'Raw file ↓';
+  } else {
+    raw.href = currentFileURL(); raw.download = ''; raw.textContent='Raw file ↓';
+  }
 }
-
-function renderContent() {
+// Search only the displayed text. No query or passage is stored or sent.
+const fileFind={hits:[],current:0,marked:null,limit:5000};
+function clearMatch(){
+  globalThis.CSS?.highlights?.delete('argus-match');
+  const selection=getSelection();
+  if (fileFind.marked && selection?.rangeCount && selection.getRangeAt(0)===fileFind.marked)selection.removeAllRanges();
+  fileFind.marked=null;
+}
+function endFileFind(hide=true){
+  clearMatch();
+  fileFind.hits=[];fileFind.current=0;
+  $('file-query').value='';$('file-matches').textContent='';
+  $('file-find-bar').hidden=true;$('find-in-file').setAttribute('aria-expanded','false');
+  if(hide)$('find-in-file').hidden=true;
+}
+function revealMatch(direction=0){
+  clearMatch();
+  const total=fileFind.hits.length;
+  for(const name of ['prev-match','next-match'])$(name).disabled=!total;
+  if(!total){
+    $('file-matches').textContent=$('file-query').value?'No matches':'';
+    return;
+  }
+  fileFind.current=(fileFind.current+direction+total)%total;
+  $('file-matches').textContent=(fileFind.current+1)+' / '+total+(fileFind.truncated?'+':'');
+  const [n,start,length]=fileFind.hits[fileFind.current];
+  if(!n.isConnected)return;
+  const range=new Range();
+  range.setStart(n,start);range.setEnd(n,start+length);
+  if(globalThis.CSS?.highlights && typeof Highlight==='function'){
+    CSS.highlights.set('argus-match',new Highlight(range));
+  }else{
+    const selection=getSelection();
+    if(selection){selection.removeAllRanges();selection.addRange(range);fileFind.marked=range;}
+  }
+  for(let el=n.parentElement;el&&el!==$('viewer');el=el.parentElement){
+    if(el.scrollHeight<=el.clientHeight && el.scrollWidth<=el.clientWidth)continue;
+    const rect=range.getBoundingClientRect(),area=el.getBoundingClientRect();
+    if(rect.top<area.top||rect.bottom>area.bottom)el.scrollTop+=rect.top-area.top-el.clientHeight*.32;
+    if(rect.left<area.left||rect.right>area.right)el.scrollLeft+=rect.left-area.left-16;
+  }
+  const rect=range.getBoundingClientRect();
+  const offset=document.querySelector('.topbar').getBoundingClientRect().height+$('file-find-bar').offsetHeight+15;
+  if(rect.top<offset||rect.bottom>innerHeight-18)scrollBy(0,rect.top-offset-(innerHeight-offset)*.24);
+}
+function findWithinFile(index=0){
+  const input=$('file-query').value;
+  fileFind.truncated=false;
+  fileFind.hits=[];fileFind.current=0;
+  if(input) {
+    const literal=new RegExp(input.replace(/[.*+?^$()|[\]\\]/g,'\\$&'),'giu');
+    const walker=document.createTreeWalker($('file-content'),NodeFilter.SHOW_TEXT);
+    let n;
+    fragments: while((n=walker.nextNode())) {
+      for(const match of n.data.matchAll(literal)){
+        if(fileFind.hits.length===fileFind.limit){fileFind.truncated=true;break fragments;}
+        fileFind.hits.push([n,match.index,match[0].length]);
+      }
+    }
+  }
+  fileFind.current=Math.min(index,Math.max(0,fileFind.hits.length-1));
+  revealMatch();
+}
+function setupFileFind(){
+  const toggle=$('find-in-file'),input=$('file-query'),bar=$('file-find-bar');
+  const close=()=>{endFileFind(false);toggle.focus({preventScroll:true});};
+  toggle.onclick=()=>{
+    if(!bar.hidden){close();return;}
+    toggle.setAttribute('aria-expanded','true');bar.hidden=false;
+    findWithinFile();input.focus();
+  };
+  input.oninput=()=>findWithinFile();
+  bar.onkeydown=e=>{
+    if(e.key==='Escape'){e.preventDefault();close();}
+    if(e.key==='Enter'&&e.target===input){e.preventDefault();revealMatch(e.shiftKey?-1:1);}
+  };
+  $('prev-match').onclick=()=>revealMatch(-1);
+  $('next-match').onclick=()=>revealMatch(1);
+  $('end-find').onclick=close;
+}
+function renderContent(match=0) {
+  drawContents();
+  $('find-in-file').hidden=!state.text;
+  if (!$('file-find-bar').hidden) findWithinFile(match);
+}
+function refreshReaderLinks() {
+  updateFileLinks();
+  if (ext(state.selected)!=='md' || state.source) return;
+  // Discovery can add relative links. Keep the same occurrence of a repeated link,
+  // heading or scrolling region while replacing the formatted document.
+  const area=$('file-content'), active=document.activeElement;
+  const peers=()=>[...area.querySelectorAll('a[href],[tabindex]')].filter(n=>
+    n.tagName===active.tagName && n.id===active.id && n.getAttribute('href')===active.getAttribute('href'));
+  const index=area.contains(active)?peers().indexOf(active):-1;
+  const regions=()=>[area,...area.querySelectorAll('pre,.table-scroll')];
+  const positions=regions().map(n=>[n.scrollLeft,n.scrollTop]);
+  renderContent(fileFind.current);
+  if ($('file-find-bar').hidden) regions().forEach((n,i)=>{
+    if (positions[i]) [n.scrollLeft,n.scrollTop]=positions[i];
+  });
+  if (index>=0) peers()[index]?.focus({preventScroll:true});
+}
+function drawContents() {
   const area = $('file-content');
   const type = ext(state.selected);
   area.replaceChildren();
 
+  if (state.owner) { renderPrivateContents(area); return; }
   if (imageExtensions.has(type) && !state.source) {
     const img = el('img');
     img.src = currentFileURL();
     img.alt = state.selected;
     img.onerror = () => {
-      if (area.contains(img)) setNotice('Image could not be loaded. Try the Raw file link.');
+      if (area.contains(img)) setNotice('Image could not be loaded. Try the Raw file link.',
+        'Image decoding or retrieval failed. Use Raw file to inspect the original.');
     };
     area.append(img);
   } else if (imageExtensions.has(type)) {
-    area.append(el('p', 'Image source is available through Raw file.', 'empty'));
+    area.append(phrase('Use Raw file to save the original image.','Raw file returns the original image bytes.','p','empty'));
   } else if (type === 'mp4') {
     const video = el('video');
     video.controls = true;
@@ -348,31 +544,34 @@ function renderContent() {
     video.setAttribute('aria-label', $('file-name').textContent);
     video.onerror = () => {
       if (!area.contains(video)) return;
-      if (!state.local && SITE_FILES.has(state.selected)) {
+      if (!state.local && (SITE_FILES.has(state.selected) || state.bundled.has(state.selected) || reviewedFile(state.selected))) {
         state.local = true;
         $('file-meta').textContent = 'MP4 · Site copy';
         updateFileLinks();
         video.src = currentFileURL();
         return;
       }
-      setNotice('Video playback unavailable. Use Raw file to download this replay.');
+      setNotice('Video playback unavailable. Use Raw file to download this replay.',
+        'The browser could not play this replay. Use Raw file to check the original MP4.');
     };
-    video.src = currentFileURL();
+    video.src = localMovie('site',state.selected)||currentFileURL();
     area.append(video);
+    mediaChapters(video, state.selected);
   } else if (['mp3', 'm4a', 'wav', 'ogg'].includes(type)) {
     const audio = el('audio');
     audio.controls = true;
     audio.preload = 'none';
     audio.src = currentFileURL();
     area.append(audio);
-  } else if (type === 'pdf') {
+  } else if (type === 'pdf' && !OWNER) {
     const frame = el('iframe');
     frame.title = 'PDF preview';
     frame.src = currentFileURL();
     frame.setAttribute('sandbox', '');
-    area.append(frame, el('p', 'If your browser cannot display the PDF, use Raw file.'));
+    area.append(frame, phrase('If this PDF stays blank, use Raw file to save it.',
+      'If the sandboxed PDF preview fails, download the document with Raw file.'));
   } else if (!state.text && !['md', 'txt'].includes(type)) {
-    area.append(el('p', 'Use Raw file to download this format.', 'empty'));
+    area.append(phrase('Use Raw file to save this type of file.','No inline preview is available for this format. Use Raw file.','p','empty'));
     const record = state.archive[state.selected];
     if (record?.readable) {
       const link = el('a', 'Read the extracted text →');
@@ -384,30 +583,52 @@ function renderContent() {
   } else {
     area.append(codeView(state.text, !state.source && fileKind(state.selected) === 'code'));
   }
+  area.querySelectorAll('pre,.table-scroll').forEach(node => {
+    node.tabIndex = 0; node.setAttribute('role','region');
+    node.setAttribute('aria-label',node.matches('pre')?'Source text':'Data table');
+  });
 }
 
-async function readText(path, preferLocal) {
-  for (const local of [preferLocal, !preferLocal]) {
+async function readText(path, preferLocal, bound=reviewedFile(path)) {
+  for (const local of OWNER ? [true] : [preferLocal, !preferLocal]) {
+    if (!local && (!state.repositoryPaths.has(path) || differsFromReview(path,bound))) continue;
+    if (local && !bound && !state.bundled.has(path) && !SITE_FILES.has(path)) continue;
     try {
       const response = await fetch(local ? siteURL(path) : rawURL(path), {
-        cache: local ? 'no-cache' : 'default'
+        cache:'no-store', credentials:'omit',redirect:'error',signal:timeoutSignal(12000)
       });
       if (!response.ok) continue;
       if (local && ext(path) !== 'html' && response.headers.get('content-type')?.includes('text/html')) continue;
-      return { text: await response.text(), local };
+      const bytes=await response.arrayBuffer();
+      if (bytes.byteLength>MAX_TEXT) throw Error('Over 1 MB');
+      if (bound && !await verifyTextBlob(bytes,bound.sha)) continue;
+      return { text: new TextDecoder('utf-8', {ignoreBOM:true, fatal:true}).decode(bytes), local, bytes };
     } catch {
       // Try the other copy if the server or connection is unavailable.
     }
   }
-  throw Error('The preview could not be downloaded. Try Refresh or open the manual in GitHub.');
+  if (bound) throw fileError('The reviewed file is unavailable or has changed. Refresh the notebook before using it as evidence.',
+    'No text copy matched the reviewed Git blob. Reload the notebook to check the snapshot and source revision.');
+  throw fileError('The preview could not be downloaded. Try Refresh or open the manual in GitHub.',
+    'No readable copy at the selected revision or in the site snapshot. Refresh the listing or open the GitHub source.');
 }
 
 async function openFile(path) {
   const request = ++state.request;
-  const file = state.files.get(path);
+  state.movieLocation=null;
+  endFileFind();
+  // A newer catalog may arrive while this request is still in flight. A change of
+  // identity must start a fresh read, never relabel bytes from the earlier request.
+  const bound = state.selectedBound = reviewedFile(path);
+  const file = bound || state.files.get(path);
   const type = ext(path);
   const area = $('file-content');
+  state.owner = null;
+  $('preview-tab').disabled=false;
   state.selected = path;
+  $('chapters').replaceChildren();
+  $('file-evidence').replaceChildren();
+  if (state.objectURL) { URL.revokeObjectURL(state.objectURL); state.objectURL=''; }
   state.text = '';
   state.ready = false;
   state.local = prefersSiteCopy(path);
@@ -424,16 +645,35 @@ async function openFile(path) {
   setNotice('');
 
   try {
-    if (!file) throw Error('This path is unavailable. Choose a file from the browser.');
-    if (imageExtensions.has(type) || ['pdf','mp4','mp3','m4a','wav','ogg','pptx','docx','xlsx','stl','step','stp','shapr','fzz','fz','fzpz','iam','ipt','tflite','pgm','dae','ico'].includes(type)) {
+    if (!file && !state.repositoryLoaded) {
+      $('file-meta').textContent='Checking the file list…';
+      area.replaceChildren(phrase('This file is missing from the saved list. Checking for new files…',
+        'Path absent from the local snapshot. Waiting for the repository listing…','p','empty'));
+      return;
+    }
+    if (!file) throw fileError('This path is unavailable. Choose a file from the browser.',
+      'This path is unavailable in the loaded tree and site snapshot. Check the spelling and revision.');
+    if (imageExtensions.has(type) || ['pdf','mp4','mp3','m4a','wav','ogg','pptx','docx','xlsx','stl','step','stp','shapr','fzz','fz','fzpz','iam','ipt','tflite','pgm','dae','ico','bmp'].includes(type)) {
       const size = file.size ? ` · ${Math.ceil(file.size / 1024)} KB` : '';
       $('file-meta').textContent = type.toUpperCase() + size + (state.local ? ' · Site copy' : '');
     } else {
-      if (file.size > MAX_TEXT) throw Error('This file is larger than the 1 MB preview limit. Open it in GitHub or use Raw file.');
-      const { text, local } = await readText(path, state.local);
+      if (file.size > MAX_TEXT) {
+        if (textDownloadOnly(path)) throw fileError(
+          'This file is larger than the 1 MB preview limit. Use GitHub to read its source.',
+          'The file exceeds the 1 MB text limit. The reader skips active downloads and links to the GitHub source.');
+        throw fileError('This file is larger than the 1 MB preview limit. Open it in GitHub or use Raw file.',
+          'The file exceeds the 1 MB text limit. Inspect the GitHub source or download the original with Raw file.');
+      }
+      const { text, local, bytes } = await readText(path, state.local, bound);
       if (request !== state.request) return;
       if (text.length > MAX_TEXT || text.includes('\u0000')) {
-        throw Error('This format is available as a raw download. Text preview is unavailable.');
+        if(textDownloadOnly(path)) throw fileError('This file cannot open as plain text. Check its source on GitHub.',
+          'Text decoding failed. The active file has no direct download. Inspect its source on GitHub.');
+        throw fileError('Text preview is unavailable. You can save the original with Raw file.',
+          'The source could not be displayed as text. Use Raw file for the original bytes.');
+      }
+      if (bound || textDownloadOnly(path)) {
+        state.objectURL=URL.createObjectURL(new Blob([bytes],{type:'text/plain;charset=utf-8'}));
       }
       state.text = text;
       state.local = local;
@@ -444,10 +684,15 @@ async function openFile(path) {
       $('file-meta').textContent = `${type.toUpperCase()} · ${text.split('\n').length} lines · ${size} KB · ${label}`;
     }
     state.ready = true;
+    updateFileLinks();
     renderContent();
   } catch (error) {
     if (request !== state.request) return;
-    setNotice(error.message);
+    setNotice(error.message,error.engineering);
+    if (bound && file.size<=MAX_TEXT) {
+      $('download').hidden=true;$('download').removeAttribute('href');
+    }
+    $('copy').disabled=true;
     area.replaceChildren(el('p', 'Preview unavailable.', 'empty'));
     $('file-meta').textContent = 'Preview unavailable';
   } finally {
@@ -462,40 +707,50 @@ function setFileList(open) {
   toggle.textContent = open ? 'Hide file list' : 'Show file list';
 }
 
-async function route({ initial = false, reveal = false, reload = false } = {}) {
-  const hash = location.hash;
-  const params = new URLSearchParams(hash.slice(1));
-  const file = params.get('file');
-  if (hash && !file && !initial) return;
-  const path = file || DEFAULT_FILE;
-  const section = params.get('section');
-  if (section && state.source) setSource(false);
-
-  let loading;
-  if (state.repositoryLoaded || SITE_NOTES.has(path) || SITE_MEDIA.has(path)) {
-    if (reload || !state.ready || state.selected !== path) loading = openFile(path);
+async function route({ reveal = false, reload = false } = {}) {
+  const hash=location.hash;
+  const params=new URLSearchParams(hash.slice(1));
+  const bookmark=hash.split('&')[0];
+  if (!params.has('file') && !['#files','#library','#viewer'].includes(bookmark)) return;
+  const file=params.get('file') || (bookmark==='#viewer'?DEFAULT_FILE:null);
+  const path=file||DEFAULT_FILE, section=params.get('section');
+  const folder=!file && params.get('folder');
+  if(validFolder(folder)) {
+    state.folder=folder;
+    $('search').value=folder;
+    document.querySelector('[data-filter="all"]').click();
+  } else if(!file && state.folder) {
+    state.folder='';$('search').value='';renderFiles();
   }
-  if (file && reveal) {
+  const requestedSource=!section && params.get('view')==='source';
+  if (state.source!==requestedSource) setSource(requestedSource,!state.owner && state.selected===path);
+  if (reveal && file) {
     setFileList(false);
-    $('viewer').focus({ preventScroll: true });
+    $('viewer').focus({preventScroll:true});
     $('viewer').scrollIntoView();
   }
-
-  await loading;
-  if (section && location.hash === hash && state.selected === path && state.ready) {
-    const heading = $('section-' + section);
-    if (heading) {
-      heading.focus({ preventScroll: true });
-      heading.scrollIntoView();
-    }
+  const identityChanged=state.selectedBound?.sha!==reviewedFile(path)?.sha;
+  if (reload || state.owner || !state.ready || state.selected!==path || identityChanged) await openFile(path);
+  else if(reveal && file && state.movieLocation)state.movieLocation(params.get('t'));
+  const [area,key]=currentRoute();
+  if (section && area==='files' && (key||DEFAULT_FILE)===path &&
+      new URLSearchParams(location.hash.slice(1)).get('section')===section && state.selected===path && state.ready) {
+    const heading=$('section-'+section);
+    if (heading) {heading.focus({preventScroll:true});heading.scrollIntoView();}
+    else setNotice('This heading has moved. The full file is open.','No exact section ID in this revision. Showing the document.');
   }
+}
+function timeoutSignal(ms) {
+  const controller = new AbortController();
+  setTimeout(()=>controller.abort(),ms);
+  return controller.signal;
 }
 
 async function jsonFetch(url) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const response = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
+    const response = await fetch(url, { signal: controller.signal, cache: 'no-store', credentials:'omit', redirect:'error' });
     if (!response.ok) throw Error(`Could not load the listing (HTTP ${response.status}).`);
     return await response.json();
   } finally {
@@ -503,136 +758,165 @@ async function jsonFetch(url) {
   }
 }
 
-async function loadArchive() {
-  if (!state.repositoryPaths.has('archive/manifest.json')) return;
-  const ref = state.ref;
-  try {
-    const manifest = await jsonFetch(rawURL('archive/manifest.json'));
-    if (state.ref !== ref) return;
-    const archive = {};
-    for (const record of manifest.records) {
-      if (record.path && !archive[record.path]) archive[record.path] = record;
-      if (record.readable && !archive[record.readable]) archive[record.readable] = record;
-    }
-    state.archive = archive;
-    if (state.selected.startsWith('archive/')) {
-      updateExplanation();
-      if (state.ready) renderContent();
-    }
-    if ($('search').value.trim()) renderFiles();
-  } catch {
-    // Site links and archive files remain browseable without archive metadata.
-  }
-}
-
-async function loadRepository({ reload = false } = {}) {
-  $('refresh').disabled = true;
-  $('sync-label').textContent = 'Checking latest commit…';
-  let source = 'GitHub';
-  let data;
-  try {
-    const branch = await jsonFetch(`${API}/branches/${BRANCH}`);
-    const tree = await jsonFetch(`${API}/git/trees/${branch.commit.sha}?recursive=1`);
-    if (tree.truncated) throw Error('Repository exceeds the recursive listing limit');
-    data = {
-      ref: branch.commit.sha,
-      files: tree.tree.filter(file => file.type === 'blob').map(({ path, size }) => ({ path, size })),
-      savedAt: Date.now()
-    };
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch { /* Storage can be disabled. */ }
-  } catch {
-    try { data = JSON.parse(localStorage.getItem(CACHE_KEY)); } catch { /* No cache. */ }
-    if (data && Array.isArray(data.files) && typeof data.ref === 'string') {
-      source = 'Cached listing';
-    } else {
-      try {
-        data = await jsonFetch('catalog.json');
-        source = 'Bundled snapshot';
-      } catch {
-        data = { files: [], ref: BRANCH };
-        source = 'Site files';
+async function loadArchive(generation) {
+  for (const url of OWNER || !state.repositoryPaths.has('archive/manifest.json')
+    ? ['archive/manifest.json'] : [rawURL('archive/manifest.json'),'archive/manifest.json']) {
+    try {
+      const manifest = await jsonFetch(url);
+      if (generation!==listingGeneration) return;
+      const records=Object.create(null), aliases=new Map();
+      for (const r of manifest.records) {
+        for (const key of new Set([r.path,r.readable])) {
+          if (!key || !state.files.has(key)) continue;
+          if (!records[key]) records[key]=r;
+          if (!aliases.has(key)) aliases.set(key,[]);
+          aliases.get(key).push(r);
+        }
       }
+      state.archive=records;state.aliases=aliases;
+      if (state.selected.startsWith('archive/') && !state.owner) updateExplanation();
+      if ($('search').value.trim()) renderFiles();
+      if ($('finder').open) searchAll();
+      return;
+    } catch { /* Use the dated site manifest if the matching one is unavailable. */ }
+  }
+}
+async function loadSnapshot() {
+  try {
+    const bundle = await jsonFetch('catalog.json');
+    state.bundled = new Map(bundle.files.filter(r=>normalPath(r.path)).map(r=>[r.path,r]));
+    state.date=bundle.date||'2026-12-28';
+  } catch { state.date=''; }
+}
+function snapshotLabel() {
+  return state.date ? (OWNER?'Local edition':'Site snapshot')+' · '+state.date :
+    book.date ? 'Guided files · '+book.date : 'Partial listing · catalog unavailable';
+}
+async function startLibrary(snapshot) {
+  // Lessons are independent. Give an old file bookmark a short window for the full tree.
+  const brief=()=>new Promise(resolve=>setTimeout(resolve,200));
+  const ready=await Promise.race([snapshot.then(()=>true),brief()]);
+  setFiles([]);
+  renderFiles();
+  if (!ready) void snapshot.then(()=>{
+    if (!state.date) return;
+    setFiles([...state.repositoryPaths].map(path=>state.files.get(path)));
+    renderFiles();
+    if ($('finder').open) searchAll();
+    if (state.repositoryLoaded && !state.repositoryPaths.size) $('sync-label').textContent=snapshotLabel();
+    if (state.libraryStarted && !$('files').hidden && currentRoute()[0]==='files') {
+      const path=currentRoute()[1]||DEFAULT_FILE;
+      if (state.selected!==path || state.selectedBound?.sha!==reviewedFile(path)?.sha ||
+          !state.ready && $('file-content').getAttribute('aria-busy')!=='true') void route();
+      else if (state.ready && !state.owner) refreshReaderLinks();
+    }
+  });
+  await Promise.race([loadRepository(),brief()]);
+  state.libraryStarted=true;
+}
+async function loadRepository({reload=false}={}) {
+  const generation=++listingGeneration;
+  $('refresh').disabled=true;
+  $('sync-label').textContent=OWNER?'Local edition':'Checking the manual revision…';
+  let data,source='GitHub';
+  const valid=d=>isRef(d?.ref)&&Array.isArray(d.files)&&d.files.every(r=>normalPath(r?.path));
+  try {
+    if (OWNER) throw Error('Private edition');
+    const branch=await jsonFetch(API+'/branches/'+BRANCH);
+    if (!isRef(branch.commit?.sha)) throw Error('Bad reference');
+    const tree=await jsonFetch(API+'/git/trees/'+branch.commit.sha+'?recursive=1');
+    if (tree.truncated) throw Error('Partial tree');
+    data={ref:branch.commit.sha,files:tree.tree.filter(f=>f.type==='blob'&&f.mode!=='120000')
+      .map(({path,size,sha})=>({path,size,sha})),savedAt:Date.now()};
+    if (!valid(data)) throw Error('Invalid listing');
+    try { localStorage.setItem(CACHE_KEY,JSON.stringify(data)); } catch {}
+  } catch {
+    data=null;
+    if (!OWNER) try {data=JSON.parse(localStorage.getItem(CACHE_KEY));} catch {}
+    if (valid(data) && Number.isFinite(data.savedAt) && data.savedAt>0 && data.savedAt<=Date.now()) {
+      source='Cached listing · '+new Date(data.savedAt).toISOString().slice(0,10);
+    } else {
+      source=snapshotLabel();
+      data={ref:DEFAULT_REF,files:[]};
     }
   }
-
-  state.ref = data.ref;
-  state.repositoryLoaded = true;
-  state.archive = {};
+  if (generation!==listingGeneration) return;
+  state.ref=data.ref;
+  state.repositoryLoaded=true;
   setFiles(data.files);
-  $('sync-label').textContent = source === 'Site files' ? source : `${source} · ${state.ref.slice(0, 7)}`;
-  $('refresh').disabled = false;
+  $('sync-label').textContent=source+(data.files.length?' · '+data.ref.slice(0,7):'');
+  $('refresh').disabled=false;
   renderFiles();
-
-  if (!reload && state.ready && state.local && (SITE_NOTES.has(state.selected) || SITE_MEDIA.has(state.selected))) {
-    updateFileLinks();
-    // Refresh guide links using the completed listing without restarting open media.
-    if (SITE_NOTES.has(state.selected)) renderContent();
-    void route({ initial: true });
-  } else {
-    void route({ initial: true, reload: true });
+  if ($('finder').open) searchAll();
+  if (state.libraryStarted && !$('files').hidden && !state.owner && currentRoute()[0]==='files') {
+    const path=currentRoute()[1]||DEFAULT_FILE;
+    if (state.ready && !reload && state.selected===path && state.selectedBound?.sha===reviewedFile(path)?.sha)
+      refreshReaderLinks();
+    else void route({reload});
   }
-  void loadArchive();
+  void loadArchive(generation);
 }
 
-function setSource(source) {
+function setSource(source,redraw=true) {
   state.source = source;
   for (const [button, active] of [[$('preview-tab'), !source], [$('source-tab'), source]]) {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   }
-  if (state.ready) renderContent();
+  if (redraw && state.ready) renderContent();
+}
+function chooseSource(source) {
+  if (state.owner) return;
+  if (source) setParams({view:'source',section:null});
+  else setParams({view:null});
+  setSource(source);
 }
 
-function init() {
+function filterFiles(name) {
+  state.filter=name;
+  for (const filter of document.querySelectorAll('[data-filter]')) {
+    const active=filter.dataset.filter===name;
+    filter.classList.toggle('active',active);
+    filter.setAttribute('aria-pressed',String(active));
+  }
+  setFileList(true);
+  renderFiles();
+}
+
+function initLibrary() {
+  setupFileFind();
   $('search').addEventListener('input', () => {
+    if (state.folder) {state.folder='';setParams({folder:null});}
     if ($('search').value.trim()) setFileList(true);
     renderFiles();
   });
   const filters = document.querySelectorAll('[data-filter]');
   filters.forEach(button => button.addEventListener('click', () => {
-    state.filter = button.dataset.filter;
-    filters.forEach(filter => {
-      filter.classList.toggle('active', filter === button);
-      filter.setAttribute('aria-pressed', String(filter === button));
-    });
-    setFileList(true);
-    renderFiles();
+    const name=button.dataset.filter;
+    if (name==='owner') {
+      if (OWNER && !button.hidden) openPC();
+      return;
+    }
+    const fromPC=OWNER && ['owner','pc'].includes(currentRoute()[0]);
+    if (fromPC) $('search').value='';
+    filterFiles(name);
+    if (fromPC) location.hash='files';
   }));
   $('file-list-toggle').addEventListener('click', event => {
     setFileList(event.currentTarget.getAttribute('aria-expanded') === 'false');
   });
-  $('preview-tab').addEventListener('click', () => setSource(false));
-  $('source-tab').addEventListener('click', () => setSource(true));
+  $('preview-tab').addEventListener('click', () => chooseSource(false));
+  $('source-tab').addEventListener('click', () => chooseSource(true));
   $('copy').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(state.text);
       $('copy').textContent = 'Copied';
       setTimeout(() => { $('copy').textContent = 'Copy'; }, 1500);
     } catch {
-      setNotice('Copy is unavailable in this browser. Use Source or Raw file.');
+      setNotice('Copy is unavailable in this browser. Select the text in Source instead.',
+        'Clipboard access failed. Copy the displayed source manually.');
     }
   });
   $('refresh').addEventListener('click', () => loadRepository({ reload: true }));
-  addEventListener('hashchange', () => { void route({ reveal: true }); });
-  addEventListener('click', event => {
-    const link = event.target.closest('a[href^="#file="]');
-    if (link?.hash === location.hash && !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
-      event.preventDefault();
-      void route({ reveal: true });
-    }
-  });
-  addEventListener('keydown', event => {
-    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey &&
-        !document.activeElement.closest('input, textarea, [contenteditable="true"]')) {
-      event.preventDefault();
-      $('search').focus();
-    }
-  });
-
   setFiles([]);
-  renderFiles();
-  void route({ initial: true, reveal: true });
-  void loadRepository();
 }
-
-if (typeof document !== 'undefined') init();

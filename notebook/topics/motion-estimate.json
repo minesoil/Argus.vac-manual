@@ -1,0 +1,250 @@
+{
+  "id": "motion-estimate",
+  "title": "Why three recordings could not settle a 37 mm gap",
+  "area": "history",
+  "date": "2026-12-20",
+  "kind": "Recorded observation",
+  "order": 94,
+  "tags": [
+    "V3.2",
+    "LiDAR",
+    "sector 67",
+    "move03",
+    "move04",
+    "move05",
+    "sideways",
+    "shortfall",
+    "shades",
+    "registration",
+    "replay",
+    "motion"
+  ],
+  "links": [
+    {
+      "label": "Field results and endpoint method",
+      "target": "file:robot_control/progress/2026-12-20-v32.md",
+      "section": "records",
+      "primary": true
+    },
+    {
+      "label": "20 December handoff",
+      "target": "file:robot_control/navigation-v31/HANDOFF-V32.md",
+      "section": "causes"
+    },
+    {
+      "label": "Travel study",
+      "target": "code:V32-LIDAR.md",
+      "section": "estimate"
+    },
+    {
+      "label": "Tracker source",
+      "target": "code:argus_avoidance/v3/travel32.py",
+      "section": "records"
+    },
+    {
+      "label": "Travel checks",
+      "target": "tests:test_travel32.py",
+      "section": "records"
+    }
+  ],
+  "related": [
+    "sweep-fit",
+    "passive-check",
+    "scan-history",
+    "navigation-v3",
+    "evidence"
+  ],
+  "sections": [
+    {
+      "id": "records",
+      "title": "Collecting a scan and tracking motion are different",
+      "facts": {
+        "sweeps": "300",
+        "directions": "72",
+        "positions": "21,600",
+        "first": "move03",
+        "next": "move04",
+        "last": "move05"
+      },
+      "severity": "note",
+      "student": "In each recording, {sweeps} sweeps with {directions} sectors yielded {positions} places for a distance reading. To estimate travel, the computer had to match successive views. Only {first} gave the experimental tracker an endpoint. The strict replay of {next} lost a reading it needed. In {last}, tracking failed even though nearly all the readings were present.",
+      "engineering": "Each record contains {sweeps} sweeps of {directions} sectors, or {positions} range slots. Only the experimental continuous tracker on {first} produced an endpoint. Strict replay failed input completeness on {next} and lost scan registration on {last}. Acquisition success and valid odometry have separate criteria.",
+      "table": [
+        [
+          "Run",
+          "Method",
+          "Accepted sweeps",
+          "Result"
+        ],
+        [
+          "move03",
+          "Strict",
+          "47",
+          "Missing return in sweep 48"
+        ],
+        [
+          "move03",
+          "Gap study only",
+          "48",
+          "Lost alignment afterward"
+        ],
+        [
+          "move03",
+          "Earlier combined",
+          "293",
+          "110.85 mm forward"
+        ],
+        [
+          "move03",
+          "Revised combined",
+          "287",
+          "113.00 mm forward"
+        ],
+        [
+          "move04",
+          "Strict",
+          "1",
+          "Incomplete sweep 2"
+        ],
+        [
+          "move05",
+          "Strict",
+          "66",
+          "Lost registration"
+        ]
+      ]
+    },
+    {
+      "id": "estimate",
+      "title": "How the shortfall was calculated",
+      "facts": {
+        "record": "move03",
+        "reported": "150 mm",
+        "measured": "113 mm",
+        "gap": "37 mm",
+        "side": "23.04 mm",
+        "angle": "−0.87°"
+      },
+      "severity": "note",
+      "student": "For {record}, the observer estimated about {reported} forward. Front range also shortened by {reported}. The revised tracker estimated {measured} forward, {side} left and {angle} of rotation. The forward difference was {gap}. The first recording had already helped tune the tracker. It cannot supply a correction factor for other rooms.",
+      "engineering": "On {record}, the approximate displacement and the front range change were both {reported}. The revised combined estimate was {measured} forward, {side} left and {angle} yaw. The forward residual was {gap}. This was a tuning example without independent pose ground truth, so it cannot calibrate systematic scale error."
+    },
+    {
+      "id": "missing",
+      "title": "Why one matching sector can mislead",
+      "facts": {
+        "record": "move04",
+        "missing": "57",
+        "sector": "67",
+        "fraction": "19%",
+        "medians": "14.98, 11.80 and 20.86 cm",
+        "reported": "15 cm"
+      },
+      "severity": "note",
+      "student": "Every missing reading in {record} came from sector {sector}. It missed {missing} times, or {fraction} of its sweeps. The reported move was about {reported}. The decreases in three neighboring median ranges were {medians}. Choosing only the closest answer after seeing the results would hide the disagreement.",
+      "engineering": "All {missing} nulls in {record} were in sector {sector}, which lost {fraction} of its readings. The approximate displacement was {reported}. Adjacent front sectors gave reductions of {medians} using start and end medians. Post hoc sector selection would bias the comparison.",
+      "table": [
+        [
+          "Planned interval",
+          "Sweeps",
+          "Sector 67 missing"
+        ],
+        [
+          "Before",
+          "1–50",
+          "27/50"
+        ],
+        [
+          "Movement",
+          "51–65",
+          "10/15"
+        ],
+        [
+          "After",
+          "66–300",
+          "20/235"
+        ]
+      ]
+    },
+    {
+      "id": "causes",
+      "title": "Were the window shades responsible?",
+      "facts": {
+        "last": "move05",
+        "lost": "2",
+        "before": "57",
+        "angle": "30°",
+        "comparison": "65",
+        "restart": "44",
+        "checks": "50"
+      },
+      "severity": "note",
+      "student": "With the shades closed on {last}, missing values fell from {before} to {lost}. But the chassis was lifted, and its position and surroundings changed. The suspect direction was {angle} from the recorded front. Even with {comparison} matched comparisons, the strict tracker lost its place. A separate phone disconnect involved a serial timeout. The restart counter reached {restart} before {checks} stopped readings later succeeded. Both causes remain open.",
+      "engineering": "The shade-closed {last} capture reduced nulls from {before} to {lost}, with uncontrolled pose, scene and lift changes. The suspect sector was {angle} from the saved front orientation. Strict replay reported {comparison} matched comparisons but lost registration. Separately, a state-read timeout coincided with phone disconnection and a restart count of {restart}. The next {checks} stopped checks established short-term recovery only. Neither cause is isolated."
+    },
+    {
+      "id": "windows",
+      "title": "How the two endpoint fits used the scans",
+      "facts": {
+        "a": "[0,40) and [260,300)",
+        "b": "[30,55) and [120,145)",
+        "g": "2, 4 and 8 cm",
+        "term": "d² / (d² + g²)"
+      },
+      "severity": "note",
+      "student": "The endpoint check numbered the sweeps from zero. Window pair A used {a}. Pair B used {b}. Each interval includes its first number and stops just before its last. The fit measured the gap d between a point and a nearby line and added {term} in each direction. The scale g controls how much faraway points count. It took the values {g}.",
+      "engineering": "The endpoint diagnostic used zero-based half-open sweep windows {a} for A and {b} for B. Each sector took the upper middle finite range. Bidirectional point-to-segment alignment minimized a sum of {term} for distances d with robust scales g of {g}. The paired windows share early sweeps."
+    },
+    {
+      "id": "endpoints",
+      "title": "A second calculation on the same scans",
+      "facts": {
+        "name": "move05",
+        "step": "0.125",
+        "range": "18.500 to 18.750 cm",
+        "angle": "2.375° to 3.250°",
+        "offset": "8 cm"
+      },
+      "severity": "hold",
+      "student": "A separate {name} calculation lined up two sets of starting and ending views. It estimated {range} forward and a turn of {angle}. The smallest search step was {step} in centimeters and degrees. Those decimal places describe the search. The views shared some scans, the starting guess favored that distance, and the calculation left out the {offset} sensor offset. Physical motion remains unverified. Keep Argus on HOLD.",
+      "engineering": "An exploratory {name} endpoint fit used two overlapping window pairs. Forward estimates ranged from {range}, with rotation from {angle}. The final coordinate step of {step} in centimeters and degrees sets grid resolution. The initial guess could bias the search and the {offset} sensor displacement was omitted. These fits lack independent chassis-pose validation. HOLD remains in force.",
+      "table": [
+        [
+          "Window",
+          "Scale g · cm",
+          "Forward · cm",
+          "Transverse · cm",
+          "Rotation · °"
+        ],
+        [
+          "A and B",
+          "2",
+          "18.750",
+          "−2.000",
+          "3.250"
+        ],
+        [
+          "A and B",
+          "4",
+          "18.625",
+          "−2.125",
+          "2.750"
+        ],
+        [
+          "A",
+          "8",
+          "18.500",
+          "−2.250",
+          "2.375"
+        ],
+        [
+          "B",
+          "8",
+          "18.500",
+          "−2.125",
+          "2.500"
+        ]
+      ]
+    }
+  ]
+}

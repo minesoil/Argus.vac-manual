@@ -1,0 +1,80 @@
+{
+  "id": "scan-timing",
+  "title": "Move a scan boundary by a microsecond",
+  "area": "simulations",
+  "date": "2026-12-30",
+  "kind": "Timing model",
+  "tags": [
+    "clock",
+    "20 fps",
+    "TIMING.html",
+    "microsecond",
+    "LiDAR",
+    "ambiguity"
+  ],
+  "view": "scan-timing",
+  "links": [
+    {
+      "label": "Timing checks",
+      "target": "tests:test_stationary_timing.py"
+    },
+    {
+      "label": "Clock comparison",
+      "target": "code:ONBOARD-CHECK.md"
+    },
+    {
+      "label": "Fit scoring",
+      "target": "code:results/2026-12-30-tracking/score.py"
+    }
+  ],
+  "related": [
+    "morning-scan-alignment",
+    "camera-recovery",
+    "sensor-agreement",
+    "school-lab"
+  ],
+  "sections": [
+    {
+      "id": "clock",
+      "title": "Which clock moved?",
+      "facts": {
+        "count": "23",
+        "pace": "50 ms",
+        "first": "+5 ms",
+        "second": "+55 ms",
+        "span": "100 ms"
+      },
+      "severity": "note",
+      "student": "Keep the {count} camera matches fixed. The pictures come every {pace}, with the first two at {first} and {second}. Each scan lasts {span}. Only its starting time moves. The little bars show every time each picture could have been taken.",
+      "engineering": "Fix all {count} accepted fits at a {pace} image cadence. The first grabs occur at {first} and {second} relative to the nominal start. Vary the phase of the {span} scan against unchanged capture uncertainty intervals."
+    },
+    {
+      "id": "rounding",
+      "title": "Read the printed times",
+      "facts": {
+        "low": "1.9999999999999998 s",
+        "start": "2 s",
+        "early": "−1 μs",
+        "aligned": "0 μs",
+        "late": "+1 μs",
+        "total": "12"
+      },
+      "severity": "note",
+      "student": "The first possible grab time is {low}, just before {start} on the computer clock. At {early}, all {total} scans count for sure. At {aligned} and {late}, zero do. The exact generated times still put a pair inside all {total} scans.",
+      "engineering": "The represented lower bound {low} precedes {start}. Definite coverage is {total} at {early} and zero at {aligned} or {late}. With the exact generated instants all {total} scans remain covered. The classification depends on interval containment."
+    },
+    {
+      "id": "lesson",
+      "title": "Timing has a limit",
+      "facts": {},
+      "severity": "hold",
+      "student": "Moving a boundary cannot fix a bad match. This calculation replays one generated timing example. It cannot tell us how long the real computer will take.",
+      "engineering": "This calculation holds fit quality fixed and evaluates the recorded synthetic phase offsets only. It provides no onboard execution deadline."
+    }
+  ],
+  "help": {
+    "student": "Move the scan start a tiny amount and check how many pairs still fit for sure. The pictures stay fixed.",
+    "engineering": "Vary the synthetic sweep phase while holding every accepted fit and capture interval fixed."
+  },
+  "order": 12
+}

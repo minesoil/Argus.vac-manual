@@ -1,0 +1,72 @@
+{
+  "id": "braking-feedback",
+  "title": "Can the model say “settled” too soon?",
+  "area": "simulations",
+  "date": "2026-12-30",
+  "kind": "Braking model",
+  "tags": [
+    "braking",
+    "odometry",
+    "feedback",
+    "model",
+    "Stop"
+  ],
+  "view": "braking-feedback",
+  "links": [
+    {
+      "label": "Model regression",
+      "target": "code:tests/test_simulated_stop_tail.py"
+    },
+    {
+      "label": "Motion evidence",
+      "target": "file:robot_control/progress/2026-12-24-motion.md",
+      "section": "limit"
+    }
+  ],
+  "related": [
+    "manual-stop",
+    "virtual-route",
+    "straight-stop",
+    "stop-distance"
+  ],
+  "sections": [
+    {
+      "id": "signals",
+      "title": "What each line measures",
+      "facts": {},
+      "severity": "note",
+      "student": "Compare the speed and distance the model actually travels with the values it sends back. A frozen distance reading or a false zero speed alone can disagree with the other reading. If both lie together, the check can miss the movement.",
+      "engineering": "The solid trace records simulated ground truth. The dashed trace records feedback supplied to the supervisor. Either a held path or a forced zero speed can trigger disagreement alone. A correlated fault can make both inputs agree incorrectly."
+    },
+    {
+      "id": "verdict",
+      "title": "Look past the verdict",
+      "facts": {
+        "t": "1,180 ms",
+        "speed": "97 mm/s",
+        "distance": "12.48 mm",
+        "v": "2 mm/s",
+        "d": "0.30 mm"
+      },
+      "severity": "note",
+      "student": "Jump to First settled, then to Last motion. In one example at {t} the supervisor said settled while the model still moved at {speed}. Another {distance} of travel followed. The checks flag speed over {v} or remaining travel over {d}.",
+      "engineering": "Compare the first settled sample against the final nonzero sample. One verdict at {t} coincided with {speed} and {distance} of subsequent model travel. Inconsistency means simulated speed above {v} or remaining travel above {d}."
+    },
+    {
+      "id": "limit",
+      "title": "What remains unknown",
+      "facts": {
+        "fail": "6/8"
+      },
+      "severity": "hold",
+      "student": "The wider study found early settled results in {fail} models with both readings wrong. The chart shows selected examples. Real delay, slowing under load and stopping distance still need measurements.",
+      "engineering": "The wider paired-fault study produced premature settlement in {fail} models. The viewer presents selected trajectories. Actuator lag, loaded deceleration and physical braking distance remain unmeasured."
+    }
+  ],
+  "help": {
+    "student": "Jump to the first settled verdict. Compare what the software saw with the model’s speed at that instant.",
+    "engineering": "Inspect the first settled classification against the independent velocity and path channels, then locate the last nonzero sample."
+  },
+  "dataset": "notebook/data/braking-feedback.json",
+  "order": 7
+}

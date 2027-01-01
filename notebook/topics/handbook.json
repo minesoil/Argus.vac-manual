@@ -1,0 +1,162 @@
+{
+  "id": "handbook",
+  "title": "Read the November handbook in context",
+  "area": "history",
+  "date": "2026-11-10",
+  "kind": "Manual guide",
+  "tags": [
+    "November",
+    "how it works",
+    "Linux",
+    "VS Code",
+    "Pi setup",
+    "firmware",
+    "ROS",
+    "handbook",
+    "learning",
+    "manual",
+    "documentation"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Handbook contents",
+      "target": "file:handbook/README.md",
+      "section": "state",
+      "primary": true
+    },
+    {
+      "label": "System snapshot",
+      "target": "file:handbook/00_CURRENT_STATE.md",
+      "section": "state"
+    },
+    {
+      "label": "How it works",
+      "target": "file:handbook/01_HOW_IT_WORKS.md",
+      "section": "signal"
+    },
+    {
+      "label": "Linux and VS Code",
+      "target": "file:handbook/02_LINUX_AND_VSCODE.md",
+      "section": "editor"
+    },
+    {
+      "label": "Pi reconstruction",
+      "target": "file:handbook/03_PI_SETUP.md",
+      "section": "pi"
+    },
+    {
+      "label": "Firmware versions",
+      "target": "file:handbook/04_FIRMWARE.md",
+      "section": "firmware"
+    },
+    {
+      "label": "Code tour",
+      "target": "file:handbook/05_CODE_TOUR.md",
+      "section": "tour"
+    },
+    {
+      "label": "First checks",
+      "target": "file:handbook/06_CHECKS_AND_FIRST_TESTS.md",
+      "section": "tests"
+    },
+    {
+      "label": "ROS concepts",
+      "target": "file:handbook/07_ROS_2_WITH_ARGUS.md",
+      "section": "ros"
+    },
+    {
+      "label": "Record keeping",
+      "target": "file:handbook/08_KEEPING_RECORDS.md",
+      "section": "record"
+    }
+  ],
+  "related": [
+    "electronics",
+    "earlier-workspaces",
+    "field-history",
+    "updating",
+    "early-checks",
+    "manual-map"
+  ],
+  "sections": [
+    {
+      "id": "state",
+      "title": "What worked in November",
+      "facts": {
+        "esp": "ESP32",
+        "n": "103"
+      },
+      "severity": "note",
+      "student": "The November handbook describes a phone talking to the {esp}, which passed wheel requests to the Mega. The camera-assisted prototype could refuse a blocked scene. Its {n} passing Python checks did not answer whether the robot would stop for a real object.",
+      "engineering": "The handbook records the phone to {esp} to Mega command chain and camera-assisted inhibition on a blocked scene. The {n} Python passes provide no powered object-entry stopping result."
+    },
+    {
+      "id": "signal",
+      "title": "Follow a manual command",
+      "facts": {},
+      "severity": "note",
+      "student": "Trace the joystick message toward the board, then trace a camera warning separately. The Pi checked the picture. The earlier phone controller decided whether a request could go through. The Mega produced motor pulses. Later software changed this route.",
+      "engineering": "In the historical split architecture, the Pi evaluated image input, the phone controller gated the command and the Mega produced driver signals. The camera advisory and user command paths met at arbitration. Later revisions changed ownership."
+    },
+    {
+      "id": "editor",
+      "title": "Which machine holds the file?",
+      "facts": {},
+      "severity": "note",
+      "student": "An editor on the laptop can show a file on another computer. In a remote session the terminal and file path belong to that other machine. In the handbook, localhost means the computer running that particular command. A file saved here does not automatically replace a robot file.",
+      "engineering": "Remote editing changes the execution host and filesystem context. Loopback refers to the initiating host. Distinguish laptop workspace, remote service location and the deployed package before interpreting a recorded command."
+    },
+    {
+      "id": "pi",
+      "title": "How the rebuild chapter was written",
+      "facts": {},
+      "severity": "note",
+      "student": "The setup chapter pieces together old commands, source files and the observed folder layout. Its stages describe a starting image, a package copy, serial settings and services. A reconstructed recipe cannot prove what was installed later.",
+      "engineering": "The setup sequence reconstructs image selection, source transfer, UART configuration and service registration from historical evidence. A reconstruction cannot identify subsequent installed state."
+    },
+    {
+      "id": "firmware",
+      "title": "Why two sketches can have the same name",
+      "facts": {
+        "esp": "ESP32"
+      },
+      "severity": "note",
+      "student": "The earlier {esp} application had an upload record. The recovered Mega program had an editable copy and an original copy with different comments. The evidence could not identify the exact binary on the board. A successful build alone cannot identify it either.",
+      "engineering": "The {esp} application had recorded upload evidence. Recovered Mega sources include an editable baseline and a sketchbook original with comment differences. Binary identity on the board remained unresolved despite buildability."
+    },
+    {
+      "id": "tour",
+      "title": "Read a program from input to output",
+      "facts": {},
+      "severity": "note",
+      "student": "Start with the message a function receives. Find the line that refuses bad input, then the line that passes an allowed request onward. In the tests, look for the same branch with made-up data. Keep the chapter’s code folder separate from today’s reference.",
+      "engineering": "Trace an input across validation, arbitration and output boundaries. Match each branch to a fixture and assertion. Source paths in this chapter resolve within the teaching snapshot, independently of the nominal repository."
+    },
+    {
+      "id": "tests",
+      "title": "What each check can tell you",
+      "facts": {},
+      "severity": "note",
+      "student": "The Python tests use pretend sensors. The board checks run parts of the firmware on a PC. A browser check watches how a button behaves. A floor trial adds evidence about the machine itself. Keep the results in separate rows.",
+      "engineering": "Python fixtures, host-compiled firmware checks, browser interactions and physical observations validate different boundaries. Record environment, expected result, outcome and limitations per evidence class."
+    },
+    {
+      "id": "ros",
+      "title": "When a program is a ROS node",
+      "facts": {},
+      "severity": "note",
+      "student": "A ROS node is a program that joins the robot software’s message network. A topic carries messages from a publisher to subscribers. The optional LiDAR preview used that system. The camera and phone route in the handbook used ordinary programs. Installing ROS did not connect them automatically.",
+      "engineering": "A ROS node uses a client library to participate in the graph. Publishers and subscribers exchange typed messages on topics. The optional LiDAR preview joined that graph. The handbook’s ordinary camera and phone processes ran independently of the ROS installation."
+    },
+    {
+      "id": "record",
+      "title": "What to keep after a change",
+      "facts": {},
+      "severity": "hold",
+      "student": "Record the date, the files that changed, the version that ran and the question still open. A snapshot helps recover the work. It cannot replace a dated result. Older commands in this book describe an earlier machine. Keep the present robot on HOLD.",
+      "engineering": "Preserve dated file changes, execution identity and outstanding questions alongside a recoverable snapshot. Historical commands do not authorize deployment or motion against the later installation. HOLD remains in force."
+    }
+  ],
+  "order": 136
+}

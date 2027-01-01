@@ -1,0 +1,117 @@
+{
+  "id": "camera-guard",
+  "title": "Why a clear camera report could miss an object",
+  "area": "history",
+  "date": "2026-11-10",
+  "kind": "Historical prototype",
+  "order": 142,
+  "tags": [
+    "assisted manual",
+    "camera guard",
+    "floor appearance",
+    "paper",
+    "ESP32",
+    "heartbeat",
+    "firmware",
+    "operator",
+    "stale camera",
+    "November"
+  ],
+  "links": [
+    {
+      "label": "Assistance proposal",
+      "target": "file:robot_control/MANUAL-ASSIST-PLAN.md",
+      "section": "plan"
+    },
+    {
+      "label": "Recovered prototype record",
+      "target": "file:robot_control/ASSISTED-MANUAL.md",
+      "section": "paper",
+      "primary": true
+    },
+    {
+      "label": "November ESP32 software",
+      "target": "file:robot_control/firmware/esp32_wifi_controlcam_auto/README.md",
+      "section": "latch"
+    },
+    {
+      "label": "Draft and bench checks",
+      "target": "file:robot_control/firmware/esp32_wifi_controlcam_auto/VERIFICATION.md",
+      "section": "clocks"
+    },
+    {
+      "label": "Pi software snapshot",
+      "target": "file:robot_control/argus_avoidance/README.md",
+      "section": "profile",
+      "primary": true
+    },
+    {
+      "label": "Home control path",
+      "target": "file:robot_control/progress/2026-12-24-argus-direct.md",
+      "section": "latch"
+    }
+  ],
+  "related": [
+    "tape-turn",
+    "early-checks",
+    "electronics",
+    "manual-stop"
+  ],
+  "sections": [
+    {
+      "id": "plan",
+      "title": "What could the camera see?",
+      "facts": {},
+      "severity": "note",
+      "student": "The plan called for a phone warning and a stop when an object entered the path. The prototype watched part of the floor in front of Argus. It looked for changes in color, brightness and texture. A seam or shadow could trigger a warning, and a real object could look like the floor. The camera left the rear and some space swept during turns outside its view.",
+      "engineering": "The proposal specified operator warning and obstacle-triggered stopping. The prototype compared color, luminance and texture inside an approximate forward region. Surface transitions can produce false positives. Similar-looking objects can escape detection. The region excludes the rear and part of the swept envelope during turns."
+    },
+    {
+      "id": "profile",
+      "title": "Why keep the floor sample fixed?",
+      "facts": {
+        "frames": "10",
+        "time": "15 minutes"
+      },
+      "severity": "note",
+      "student": "The detector used {frames} fresh pictures to learn the appearance of a clean floor patch. It then kept that sample fixed so it could not learn to treat a newly arrived object as floor. Changing the image geometry invalidated the sample. It also expired after {time}. While a new sample was being built, the camera could not issue a clear report.",
+      "engineering": "A frozen floor profile used {frames} fresh frames from a clean reference patch. The detector prohibited online adaptation to incoming objects. A geometry change or an age of {time} invalidated the profile. Calibration in progress reported unavailable and could not authorize a clear result."
+    },
+    {
+      "id": "clocks",
+      "title": "Four times with different meanings",
+      "facts": {
+        "age": "250 ms",
+        "work": "200 ms",
+        "guard": "800 ms",
+        "wheel": "350 ms"
+      },
+      "severity": "note",
+      "student": "The computer could report clear only for an image at most {age} old that took at most {work} to process. The board expired the camera permission after {guard} without an accepted update. A wheel request had its own {wheel} limit. A stream of wheel requests could not keep an old camera report alive. Adding these limits would give a misleading stopping time.",
+      "engineering": "The camera gate required finite observations aged at most {age} with processing latency at most {work}. The firmware guard expired {guard} after the last accepted update. Its timer was independent of the {wheel} command lease. Wheel traffic could not renew camera validity. These deadlines do not compose into a measured braking time."
+    },
+    {
+      "id": "latch",
+      "title": "Why a clear frame did not restart the wheels",
+      "facts": {
+        "cap": "35%",
+        "old": "ESP32",
+        "later": "24 December"
+      },
+      "severity": "note",
+      "student": "In the November prototype the {old} accepted only forward requests up to {cap} in assisted mode. A hazard ended the session and latched the stop. A latch remembers a warning after the cause disappears. Keeping a joystick held or receiving a clear frame could not restart that session. Manual driving without assistance and tape following lacked this guard. The {later} record describes a different path from the Pi to the Mega over USB.",
+      "engineering": "The November {old} gate restricted assisted requests to forward commands capped at {cap}. A hazard invalidated the session. The latched state persisted across joystick traffic and subsequent clear observations. The unassisted and tape modes had no such guard. The {later} home record documents a separate Pi-to-Mega USB path."
+    },
+    {
+      "id": "paper",
+      "title": "The missing observation",
+      "facts": {
+        "clock": "9 November",
+        "checks": "103"
+      },
+      "severity": "hold",
+      "student": "The {clock} checkpoint recorded {checks} passing Python tests. With motor power off, the phone showed a warning and refused an unavailable camera view. In another observation the preview reported clear with paper over the watched area. There was no result for an object entering while the joystick stayed held. Real camera-loss stopping and braking under load remain unverified. Argus stays on HOLD.",
+      "engineering": "The {clock} record includes {checks} passing Python cases and an unpowered refusal on a blocked or unavailable view. A separate paper-covered scene returned clear. There is no recorded held-command object-entry result, verified physical response to camera loss or loaded stopping measurement. The evidence supports continued HOLD."
+    }
+  ]
+}

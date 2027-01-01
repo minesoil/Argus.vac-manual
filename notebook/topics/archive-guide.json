@@ -1,0 +1,94 @@
+{
+  "id": "archive-guide",
+  "title": "Find an original file or an earlier name",
+  "area": "history",
+  "date": "2027-01-01",
+  "kind": "Archive guide",
+  "tags": [
+    "library",
+    "folders",
+    "search",
+    "private",
+    "PC",
+    "owner",
+    "archive",
+    "source",
+    "download",
+    "raw",
+    "aliases",
+    "chat",
+    "workbench",
+    "index",
+    "backup"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Archive overview",
+      "target": "file:archive/README.md",
+      "section": "search"
+    },
+    {
+      "label": "Published sources",
+      "target": "file:archive/manifest.json",
+      "section": "alias"
+    },
+    {
+      "label": "Old dashboard record",
+      "target": "file:archive/indexes/dashboard-repository.md",
+      "section": "search"
+    },
+    {
+      "label": "Saved project notes",
+      "target": "file:archive/indexes/project-notes.md",
+      "section": "search"
+    },
+    {
+      "label": "Early software notes",
+      "target": "file:archive/indexes/obsidian-argus.md",
+      "section": "search"
+    }
+  ],
+  "related": [
+    "earlier-workspaces",
+    "handbook",
+    "updating",
+    "code-reference",
+    "manual-map"
+  ],
+  "sections": [
+    {
+      "id": "search",
+      "title": "Start with a clue",
+      "facts": {},
+      "severity": "note",
+      "student": "Search for a test name, a room, a date or part of a filename. In Library, choose a file type to narrow the list. The formatted view makes a document easier to read. Source keeps the original spelling and line breaks for checking or copying.",
+      "engineering": "Search combines topic text, indexed manual terms, filename aliases, test symbols and pinned code paths. Library filters by artifact type. Formatted and Source views share the same retrieved text. Use Source for an exact text comparison."
+    },
+    {
+      "id": "alias",
+      "title": "Same name, different file",
+      "facts": {},
+      "severity": "note",
+      "student": "Two pages called REPLAY.html can show a camera study and a Stop study. Their contents decide whether they match. Look at the date, source and other names. Some documents also have a separate copy of the text extracted from the original.",
+      "engineering": "A repeated filename such as REPLAY.html is not a content identity. Use the study, origin, date and digest to distinguish versions. Matching byte records retain aliases. Extracted text remains a separate representation."
+    },
+    {
+      "id": "local",
+      "title": "What stays on the PC",
+      "facts": {},
+      "severity": "note",
+      "student": "Use On this PC in the private edition for project files outside the public manual. A record may have a verified download, a preserved copy or only a note about a missing original. Private searches and file names stay out of shared links. The public site cannot open a PC drive.",
+      "engineering": "The owner edition adds a local index and verified byte access. Each entry distinguishes a preserved copy, an accessible artifact or metadata only. Public routes exclude private identifiers and queries. No remote drive is mounted."
+    },
+    {
+      "id": "fallback",
+      "title": "If GitHub is unavailable",
+      "facts": {},
+      "severity": "note",
+      "student": "The date beside the file list tells you which snapshot you are seeing. A saved list can remember a filename even if the file itself cannot load. The lessons and their example data travel with the site. Try Refresh to check for newer files.",
+      "engineering": "The library labels its tree source and snapshot date. Cached metadata does not imply cached content. Core readings and replay datasets ship with the static site. Refresh retries remote discovery."
+    }
+  ],
+  "order": 134
+}

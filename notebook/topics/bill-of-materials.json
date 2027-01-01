@@ -1,0 +1,106 @@
+{
+  "id": "bill-of-materials",
+  "title": "What the parts list actually confirms",
+  "area": "build",
+  "date": "2026-12-17",
+  "kind": "Parts list",
+  "tags": [
+    "BOM",
+    "bill of materials",
+    "NEMA",
+    "power",
+    "fan",
+    "brush",
+    "drive",
+    "camera",
+    "hardware",
+    "standoffs"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Full parts list and build plan",
+      "target": "file:robot_control/V1-BUILD-PLAN.md",
+      "section": "parts",
+      "primary": true
+    },
+    {
+      "label": "Vacuum specification",
+      "target": "file:robot_control/V1-PRINTABLE-VACUUM.md",
+      "section": "conflict"
+    },
+    {
+      "label": "Firmware provenance",
+      "target": "file:handbook/evidence/FIRMWARE_PROVENANCE.md",
+      "section": "power"
+    }
+  ],
+  "related": [
+    "electronics",
+    "dimensions",
+    "vacuum",
+    "layout"
+  ],
+  "sections": [
+    {
+      "id": "parts",
+      "title": "Read the parts list by job",
+      "facts": {},
+      "severity": "note",
+      "student": "The December list separates parts already on hand from ideas for the next version. A part in the box can still have an unknown model number or need a fit check. Match the row identifiers below to the original list.",
+      "engineering": "The December inventory distinguishes reported stock from proposed fabrication. Ownership does not establish exact part identity, installation, compatibility or qualification. Row identifiers map to the original bill of materials.",
+      "table": [
+        [
+          "BOM rows",
+          "Recorded parts",
+          "Still uncertain"
+        ],
+        [
+          "H01–H03",
+          "Orange Pi 5, Mega 2560 and ESP32",
+          "Installed revisions by date"
+        ],
+        [
+          "H04–H05",
+          "C1 scanner, CP2102 and USB camera",
+          "Alignment, native timing and scale"
+        ],
+        [
+          "H06–H08",
+          "Two NEMA 17 motors, two TB6600 boards, wheels and caster",
+          "Motor and driver variants, loaded dimensions"
+        ],
+        [
+          "H09–H10",
+          "Acrylic, spacers, power and protection",
+          "Mounts, ratings and continuity"
+        ],
+        [
+          "H11–H12",
+          "Side brush motors and San Ace 40 fan",
+          "Exact labels, load and pickup"
+        ]
+      ]
+    },
+    {
+      "id": "conflict",
+      "title": "Where the names disagree",
+      "facts": {
+        "n": "N20",
+        "old": "N12"
+      },
+      "severity": "note",
+      "student": "The newer record calls the brush motors {n}. An earlier record used {old}. The gear ratio and exact fan rating also need evidence. Keep both names searchable until a label settles the difference.",
+      "engineering": "The recent brush-motor entry is {n}, while an earlier reference uses {old}. Preserve both identifiers pending label verification. Drive ratio and fan rating remain unresolved."
+    },
+    {
+      "id": "power",
+      "title": "What remains open",
+      "facts": {},
+      "severity": "hold",
+      "student": "The list records a battery, power conversion and protection parts. It cannot verify their ratings, protection or wiring. The robot stays on HOLD.",
+      "engineering": "The recorded supply, conversion and protection components lack verified ratings and continuity. The inventory provides no electrical commissioning approval."
+    }
+  ],
+  "order": 20
+}

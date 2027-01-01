@@ -1,0 +1,213 @@
+{
+  "id": "mission-results",
+  "title": "What did finishing a V2 run mean?",
+  "area": "history",
+  "date": "2026-12-19",
+  "kind": "Design and rerun",
+  "order": 91.2,
+  "tags": [
+    "V2",
+    "navigation",
+    "timer",
+    "deadline",
+    "coverage",
+    "half-turn",
+    "safety",
+    "delay-aware",
+    "Galley",
+    "Office B",
+    "December"
+  ],
+  "links": [
+    {
+      "label": "Original proposal",
+      "target": "file:robot_control/navigation-v2/README.md",
+      "section": "goal"
+    },
+    {
+      "label": "Mission outcomes",
+      "target": "file:robot_control/navigation-v2/MISSION-CONTROL.md",
+      "section": "outcomes"
+    },
+    {
+      "label": "Sensor roles",
+      "target": "file:robot_control/navigation-v2/SENSOR-INTEGRATION.md",
+      "section": "goal"
+    },
+    {
+      "label": "Validation plan",
+      "target": "file:robot_control/navigation-v2/TESTING-AND-VALIDATION.md",
+      "section": "score"
+    },
+    {
+      "label": "Implementation roadmap",
+      "target": "file:robot_control/navigation-v2/IMPLEMENTATION-ROADMAP.md",
+      "section": "score"
+    },
+    {
+      "label": "Matched reruns and discrepancies",
+      "target": "file:robot_control/progress/2026-12-19-navigation-v2.md",
+      "section": "rerun"
+    },
+    {
+      "label": "Original results",
+      "target": "file:robot_control/navigation-v2/RESULTS.md",
+      "section": "rounding"
+    },
+    {
+      "label": "Rerun method",
+      "target": "code:results/2026-12-19/README.md",
+      "section": "rerun"
+    },
+    {
+      "label": "Recovery rows",
+      "target": "code:results/2026-12-19/recovery.csv",
+      "section": "rerun"
+    },
+    {
+      "label": "Delay-aware rows",
+      "target": "code:results/2026-12-19/delay-aware.csv",
+      "section": "rerun"
+    }
+  ],
+  "related": [
+    "navigation-v2",
+    "policy-replay",
+    "brush-width",
+    "navigation-v3",
+    "corner"
+  ],
+  "sections": [
+    {
+      "id": "goal",
+      "title": "The turn that led to a different question",
+      "facts": {},
+      "severity": "note",
+      "student": "One short surface failed the wall test. A larger target still left no verified exit. The V2 proposal asked whether Argus could find another observed route instead of guessing that the space beyond the corner was clear. LiDAR needed fresh measurements over the whole path. The camera could supply observations for comparison, but a clear image could not approve a move.",
+      "engineering": "A short face failed wall qualification and a wider target supplied no verified exit. The V2 proposal retained both as regression cases and sought a different route with current corridor evidence. Unknown LiDAR returns could not establish clearance. Camera observations initially ran in shadow mode with no authority to grant motion."
+    },
+    {
+      "id": "outcomes",
+      "title": "Read the reason a run ended",
+      "facts": {},
+      "severity": "note",
+      "student": "The proposed mission clock kept counting during checks, turns and recovery. When two events happened together, the result higher in this table took priority. A fault had to win even if time ran out at the same instant. The initial model used the timer and left automatic completion disabled.",
+      "engineering": "The proposed monotonic mission clock included assessment, turning and recovery. The table gives descending precedence for simultaneous events. A failed stop confirmation escalated to fault, including at the deadline. The initial policy enabled timer termination and disabled the completion predicate.",
+      "table": [
+        [
+          "Priority",
+          "Result",
+          "Meaning in the proposal"
+        ],
+        [
+          "1",
+          "FAULT STOP",
+          "A fault or failed stop confirmation overrides normal outcomes."
+        ],
+        [
+          "2",
+          "CANCELLED",
+          "The operator ended the run."
+        ],
+        [
+          "3",
+          "TIMEOUT",
+          "The allotted time elapsed."
+        ],
+        [
+          "4",
+          "COMPLETE",
+          "An independently validated task target was met."
+        ],
+        [
+          "5",
+          "INCOMPLETE",
+          "The current search ran out of verified progress."
+        ]
+      ]
+    },
+    {
+      "id": "score",
+      "title": "Count new floor only once",
+      "facts": {
+        "strip": "16 cm",
+        "proposed": "70%"
+      },
+      "severity": "note",
+      "student": "Imagine tracing a {strip} strip behind the model. Count each reachable patch the strip crosses once, even if the path loops. Divide that area by the declared reachable area. The plan floated {proposed} for discussion. It never validated that threshold. A simulated strip measures where the path went. It cannot tell us how much dust a vacuum picked up.",
+      "engineering": "Traversal is the union of reachable area crossed by the declared {strip} reference strip divided by the reachable-area denominator. Repeated entries are tracked separately. The proposal discussed {proposed} per run without validating that threshold. The score has no pickup measurement or independent physical coverage validation."
+    },
+    {
+      "id": "rounding",
+      "title": "A half-turn was a fraction too large",
+      "facts": {
+        "requested": "180°",
+        "computed": "180.00000000000003°",
+        "delay": "400 ms",
+        "tests": "358"
+      },
+      "severity": "note",
+      "student": "While the model waited for a wheel command, the remaining angle for a {requested} turn could round to {computed}. That tiny difference caused a false pause. With {delay} of delay in an open room, both directions failed before the correction and passed afterward. The change kept the clearance checks. All {tests} Python tests passed.",
+      "engineering": "Floating-point remainder arithmetic could produce {computed} on a requested {requested} pivot while the wheel command was pending. Correcting numerical noise removed the false hold without relaxing clearance rules. At {delay} simulated latency both directions changed from failure to pass in the open-room fixture. The rerun passed {tests} Python tests."
+    },
+    {
+      "id": "rerun",
+      "title": "A local fix made two routes worse",
+      "facts": {
+        "a": "212.4 s",
+        "b": "225.4 s",
+        "c": "52.6 s",
+        "d": "67.8 s",
+        "seed": "41",
+        "other": "73"
+      },
+      "severity": "note",
+      "student": "Compare the same starts with slip and lag together, using seed {seed}. Galley A continued a right turn at {a} and stopped for too little progress at {b}. Galley B continued left at {c} and ended early at {d}. Both had reached the timer before. With seed {other}, the earlier Office B finish could not be repeated, and Alcove A had unexplained score differences. Keep these cases separate.",
+      "engineering": "Under combined slip and lag at seed {seed}, the corrected Galley A recovery trace diverged at {a} and terminated at {b}. The Galley B delay-aware trace diverged at {c} and terminated at {d}. Both lost prior timer finishes. For seed {other}, Office B failed to reproduce the earlier recovery finish and Alcove A metrics diverged from the prior CSV even when the local traces matched. Attribution remains open.",
+      "table": [
+        [
+          "Recovery policy",
+          "Timer finishes",
+          "Mean traversal",
+          "Repeat entries"
+        ],
+        [
+          "18 Dec · baseline",
+          "29/48",
+          "17.76%",
+          "36.34%"
+        ],
+        [
+          "19 Dec · baseline",
+          "27/48",
+          "17.48%",
+          "36.52%"
+        ],
+        [
+          "18 Dec · delay-aware",
+          "36/48",
+          "21.24%",
+          "38.53%"
+        ],
+        [
+          "19 Dec · delay-aware",
+          "35/48",
+          "20.65%",
+          "38.45%"
+        ]
+      ]
+    },
+    {
+      "id": "decision",
+      "title": "Keep the comparison offline",
+      "facts": {
+        "pairs": "48",
+        "old": "5.04 cm",
+        "newgap": "5.66 cm"
+      },
+      "severity": "hold",
+      "student": "All {pairs} matched pairs began with identical scans. No sampled pose showed contact. The closest samples left {old} for recovery and {newgap} for the delay-aware model. A gap recorded at a sample can miss what happens between samples. Physical braking remains unknown. Argus stays on HOLD.",
+      "engineering": "The {pairs} pairs had matching initial scans and no sampled contacts. Minimum sampled clearances were {old} for recovery and {newgap} for delay-aware control. Discrete samples establish neither continuous separation nor loaded braking distance. Retain the offline comparison and HOLD."
+    }
+  ]
+}

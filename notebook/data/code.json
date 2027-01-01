@@ -1,0 +1,2085 @@
+{
+  "ref": "f540342e9166f810101a5b223c3ace24ba8f6955",
+  "files": [
+    {
+      "path": ".gitignore",
+      "blob": "054f9a8477a3776707298a16fcc2622c47a4cc63",
+      "size": 301
+    },
+    {
+      "path": ".vscode/launch.json",
+      "blob": "fff1a1881767e27479b74f5e462b29f5fac777d2",
+      "size": 1596
+    },
+    {
+      "path": ".vscode/tasks.json",
+      "blob": "0affc23533ad0923afb18d9bbaa37d7cd0a6a0e2",
+      "size": 4173
+    },
+    {
+      "path": "README.md",
+      "blob": "6aa16c38f6f91f4e0bb4184963298f5ff1c901fe",
+      "size": 11325
+    },
+    {
+      "path": "robot_control/.gitignore",
+      "blob": "696cea300ec8bc3608549c263530ea6e3ed38feb",
+      "size": 75
+    },
+    {
+      "path": "robot_control/INTEGRATION-HISTORY.md",
+      "blob": "99f7e75053412fcb536742b61f1aa151b369dc53",
+      "size": 6050
+    },
+    {
+      "path": "robot_control/argus_avoidance/.vscode/tasks.json",
+      "blob": "118b0d85921437847b395d20d1b0f22f7c966141",
+      "size": 780
+    },
+    {
+      "path": "robot_control/argus_avoidance/Argus-Floor-A4.pdf",
+      "blob": "77fad2014d3bce66f376efad19dff63d00cabca5",
+      "size": 2038
+    },
+    {
+      "path": "robot_control/argus_avoidance/CAMERA-MOTION.md",
+      "blob": "08f711c73413c527fe072046f4cb7b94b120b4da",
+      "size": 1196
+    },
+    {
+      "path": "robot_control/argus_avoidance/CLOSED_LOOP_V2.md",
+      "blob": "806e33e9b51561cb6031278195d9d6c42cac4c81",
+      "size": 8678
+    },
+    {
+      "path": "robot_control/argus_avoidance/CYCLE-CHECK.md",
+      "blob": "737134836c6611c6166dcc20e733ec7dc161c7f2",
+      "size": 11112
+    },
+    {
+      "path": "robot_control/argus_avoidance/FLOOR-CALIBRATION.md",
+      "blob": "580f3b4df78886520b409bfa93e320f19e2efb94",
+      "size": 1586
+    },
+    {
+      "path": "robot_control/argus_avoidance/FRONT33.md",
+      "blob": "0ffda1293a72cc0af2a4922eac3d1534a27bd72b",
+      "size": 1587
+    },
+    {
+      "path": "robot_control/argus_avoidance/HEADING-REPLAY.md",
+      "blob": "09bbc9d56a5d9bb2473cee9715ea9c37c1377b13",
+      "size": 2829
+    },
+    {
+      "path": "robot_control/argus_avoidance/MOTION-AND-STOP.md",
+      "blob": "427614681280ad101b37d47c0e4e295e387223a6",
+      "size": 11870
+    },
+    {
+      "path": "robot_control/argus_avoidance/ONBOARD-CHECK.md",
+      "blob": "90b38074664fc303b003b0fc9454b3a743e08347",
+      "size": 13048
+    },
+    {
+      "path": "robot_control/argus_avoidance/ONBOARD-CONTINUITY.svg",
+      "blob": "2c1233ff03793c79dee1ec0c7844e4ca7ae95799",
+      "size": 18317
+    },
+    {
+      "path": "robot_control/argus_avoidance/ONBOARD-PAIRS.md",
+      "blob": "5390aab251c4f3d072744b52278f15d2362a49f7",
+      "size": 7366
+    },
+    {
+      "path": "robot_control/argus_avoidance/ONBOARD-PAIRS.svg",
+      "blob": "7828580f4712f8513a3c2efa209a195c4a920885",
+      "size": 7678
+    },
+    {
+      "path": "robot_control/argus_avoidance/ONBOARD-TIMING.svg",
+      "blob": "087d9b6c29ef2991bf9b808c5e06270cf8d4af28",
+      "size": 23005
+    },
+    {
+      "path": "robot_control/argus_avoidance/PAIR-REVIEW.md",
+      "blob": "c1de3a640c35930d541fbf6cb90b88d71e2624bc",
+      "size": 20734
+    },
+    {
+      "path": "robot_control/argus_avoidance/PARKED33.md",
+      "blob": "42f20682c69f79a9928b483eadd90e86773a1245",
+      "size": 2051
+    },
+    {
+      "path": "robot_control/argus_avoidance/PASSIVE-CHECKS.md",
+      "blob": "8c3364bdffde37197df1639dbcfcf8e2235f10b0",
+      "size": 9248
+    },
+    {
+      "path": "robot_control/argus_avoidance/Run-Checks.ps1",
+      "blob": "d011872d7e9f0e212a3a824650d42d2832599fb2",
+      "size": 1051
+    },
+    {
+      "path": "robot_control/argus_avoidance/SHARED-C1.md",
+      "blob": "f03a1d6e4a39e5098abf074917e782bcceaa816f",
+      "size": 20282
+    },
+    {
+      "path": "robot_control/argus_avoidance/STOP-STUDY.md",
+      "blob": "d026e63318a13b1d05e4b223f29fc8b36d74a1e1",
+      "size": 1782
+    },
+    {
+      "path": "robot_control/argus_avoidance/STRAIGHT-RUN.md",
+      "blob": "d136676a2d6f34fa7db9e71b7656c63ea43aaa87",
+      "size": 4293
+    },
+    {
+      "path": "robot_control/argus_avoidance/V31-SHADOW.md",
+      "blob": "4fe238ecb3d01c56bedba5adb717cff5a0a82b76",
+      "size": 10644
+    },
+    {
+      "path": "robot_control/argus_avoidance/V32-LIDAR.md",
+      "blob": "081f6fbd0a6ec15c59c58f37ccba01bdf2b38c5f",
+      "size": 23269
+    },
+    {
+      "path": "robot_control/argus_avoidance/V33.md",
+      "blob": "4d1a295642f7ab661e1c0a6dd8dd5f220dea350e",
+      "size": 16044
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus",
+      "blob": "4b7869ebad052bdc64e3ecf32daf71f36e36112c",
+      "size": 2244
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/__init__.py",
+      "blob": "66b4f813ae661d2226fb8a5327f0637d0d4d500e",
+      "size": 83
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/bench.py",
+      "blob": "a0de608edfe63d3544e0f3b5bba0c57403029090",
+      "size": 2823
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/c1.py",
+      "blob": "6c0a606656a0734e91685f0447300fa8905cf5dd",
+      "size": 7434
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/c1_bridge.py",
+      "blob": "f0380cd9c540d8ef6a1b880359fba76c4a54a7e5",
+      "size": 1954
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/c1_preview.py",
+      "blob": "289964740303e5f81b4c1470bd4faadae424f800",
+      "size": 1727
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/clearance_v2.py",
+      "blob": "051e6380e54b577042b1541c23f697b20e8dcf8a",
+      "size": 4610
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/closed_loop_v2.py",
+      "blob": "c117703c55628fb348d8cf02a947fe2f102eb175",
+      "size": 11787
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/core.py",
+      "blob": "8a1da69e51007b9ad8605b04b4f043faa70b6467",
+      "size": 27196
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/corner.py",
+      "blob": "162b899613f157d2e95d315dc14cd50db56cf9d8",
+      "size": 39082
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/corner_run.py",
+      "blob": "8baa43419d7a33afbd092f6e3cb6cb6a49d9b42b",
+      "size": 2814
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/coverage_room.py",
+      "blob": "ab87716f16ab0ff08aeea8585d445f3da53da062",
+      "size": 6714
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/coverage_v21.py",
+      "blob": "3ac7964e748c32b83232358972ee3ad847afa4f8",
+      "size": 4339
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/delay_v2.py",
+      "blob": "7c4821a4d7fa594bd3f642e597ff6608f6f0e96c",
+      "size": 1423
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/follow.py",
+      "blob": "a8a378e3ddeaf4bde5dae445109e65c5a356c49a",
+      "size": 8338
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/heading_replay.py",
+      "blob": "67057fc62165ae3294fb40cf6c1eb7e4736c5b5e",
+      "size": 6395
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/heldout_v2.py",
+      "blob": "00648a06c6a11dc0e00d44b19d5e4e51f250d93a",
+      "size": 1567
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/indoor.py",
+      "blob": "13b2d610a25694fa0a666be8a9fede00087f93ea",
+      "size": 9462
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/indoor_run.py",
+      "blob": "61117f6cb36ce0266b72abb13aad0932dc28c444",
+      "size": 16550
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/lidar_hub.py",
+      "blob": "46558f4e567b89e49c6a07f4bef228381e096b06",
+      "size": 6104
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/lidar_v2.py",
+      "blob": "f8ed53501d22fccf90fb9115d0a5d439f11a2022",
+      "size": 4921
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/line_preview.py",
+      "blob": "9a99c2c6347879cd8688279f9109262b1925807e",
+      "size": 14039
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/loops_v22.py",
+      "blob": "acbe940e2f07a41a222920f977fbe82a6450f213",
+      "size": 2572
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/manual_guard.py",
+      "blob": "e6f9234786e7cb823f2c4481335d66c93cf870be",
+      "size": 1992
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/mission_v2.py",
+      "blob": "758795a61a469e02a2b0ca5ba7ac6a96fe9d850f",
+      "size": 4855
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/navigation_v2.py",
+      "blob": "45092ce6ca946bdb4ed1487502a89a785d40dc5b",
+      "size": 2912
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/node.py",
+      "blob": "a036fea00619732730bad8586e7d161a54dd6f47",
+      "size": 15770
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/obstacles.py",
+      "blob": "412b8f85b3dabd1a31372efd981753d419e215d0",
+      "size": 10678
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/oscillation_v2.py",
+      "blob": "c2b17c33c4254aa54b8bd75eb7a57d2989473021",
+      "size": 830
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/pivot_v2.py",
+      "blob": "fcff8f84f0182bea41a4d4ebe8eb202f6ee99a8b",
+      "size": 2356
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/recent_v2.py",
+      "blob": "f09cfd6ed8e7ccd6e6c8549f2e8261d30f0e2b88",
+      "size": 3397
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/replay.py",
+      "blob": "0a060715522849e9700b840d208b3942545b57f4",
+      "size": 4991
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/roam.py",
+      "blob": "2ff18919426df79db3ca58714675425a3518ed54",
+      "size": 15894
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/robustness_v2.py",
+      "blob": "633dd0875d22ee58572cc82bf206f93b16d08b43",
+      "size": 2399
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/rooms_v2.py",
+      "blob": "e53abf024c26286160e9112e0efec8cad82a804d",
+      "size": 4749
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/scan_lesson.py",
+      "blob": "696a9cca031962c240d7fb52a293dd419c0d83c2",
+      "size": 1205
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/score_v2.py",
+      "blob": "1f88ea5504e6e262339f9ad45e1ba780375afcf2",
+      "size": 6018
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/serial_control.py",
+      "blob": "0f620271b5fe037f930dcc756a16b94f996f10a3",
+      "size": 5837
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/simulate.py",
+      "blob": "94e0d7d7b8de2b68dc35badcf9dbd8a3b9dcd3d8",
+      "size": 17594
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/straight_escape.py",
+      "blob": "94942b38102134748b210a76211c607e54b255cc",
+      "size": 8443
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/usb_bridge.py",
+      "blob": "7136340b411c2873a8aa99aa6c171825611e7a66",
+      "size": 17861
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/__init__.py",
+      "blob": "8b9761ad6ebf0fe8df661e2f21fa79edb88a4542",
+      "size": 52
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/compare.py",
+      "blob": "0c6dc5ba12d934b6ba6d4d2faa1c1632c04fa216",
+      "size": 5912
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/comparison_video.py",
+      "blob": "b6d8129d835e27b2a7d7801f5afa43536458a7ea",
+      "size": 12846
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/corner_loop.py",
+      "blob": "45c8e9bda80f647afb45e1b2569ed8cb25a59f34",
+      "size": 3401
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/corner_metrics.py",
+      "blob": "cce48c00422a7a54c63e92145706fb4e75f6966e",
+      "size": 2485
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/corner_study.py",
+      "blob": "6763dc7df071b33142236b5a7aed3c7575467832",
+      "size": 2132
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/corner_video.py",
+      "blob": "3a4755ae7e4327fe229d3bb4bb3c698f350bdc6d",
+      "size": 5956
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/dense_audit.py",
+      "blob": "15a1f39f1de82a677abc55d0be0a3f51af3a8d0b",
+      "size": 3082
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/escape.py",
+      "blob": "75aa4cfcdf16c6d0eecf7f17f007da7456d6a46e",
+      "size": 6673
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/experiments.py",
+      "blob": "6022d08929f2f12eb4c904c6141284db692c5f9c",
+      "size": 3625
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/fault_study.py",
+      "blob": "d6f246cc2ce79bc58ba5d3cf344dde00d3953e6a",
+      "size": 12157
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/floor_check.py",
+      "blob": "8807f5383e18ffaa549295af0ad715334f359e02",
+      "size": 4707
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/fusion.py",
+      "blob": "b8debd6357b3d4cc4c4dfe615a20b67bac603a38",
+      "size": 2360
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/landing.py",
+      "blob": "70206cff164006bf5683834cbb7b95268fd53168",
+      "size": 1784
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/link_check.py",
+      "blob": "432cd00c240ab151124b97583a5a5e556d267021",
+      "size": 4997
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/live32.py",
+      "blob": "18d80f4dcf76555b153e19d81a231d08829f4187",
+      "size": 4374
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/mapping.py",
+      "blob": "ac67650c806d679b00686d21fb165c5f7cf83a3b",
+      "size": 5625
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/metrics.py",
+      "blob": "0455058af04877482aed2ea6d2b7956b69bf940c",
+      "size": 6757
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/offset_study.py",
+      "blob": "27795498734911456cc27782745ab778f6024901",
+      "size": 3941
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/pilot.py",
+      "blob": "22ba1c8ba920a2ba254fb3693563b469b9ffb975",
+      "size": 5309
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/planner.py",
+      "blob": "a93f9477e797ffc5a9baea82ae82d23c7ea59091",
+      "size": 4734
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/recovery.py",
+      "blob": "944f8e79b8d34bf11173f9ec681cc64042796b3a",
+      "size": 3175
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/registration.py",
+      "blob": "e3625a555073086509c14c306388fa88500613c1",
+      "size": 4895
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/registration_study.py",
+      "blob": "077ba8c9aaff82808664af9e61ee7affea1380a2",
+      "size": 11400
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/relative.py",
+      "blob": "4be59c5935a7779f2529a0174499641d16d1c37d",
+      "size": 13928
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/replay.py",
+      "blob": "8f1d1718b76c6c721907caac68a06232de2a068e",
+      "size": 13621
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/scan_study.py",
+      "blob": "0e50892041dfb15c0f175fc90b0de5276ee95c4d",
+      "size": 8388
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/shadow.py",
+      "blob": "36658abe1e4bc60021d406c1688d911855546fbb",
+      "size": 10702
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/shadow_view.py",
+      "blob": "fce9900de2de17a84d9efb243f312b81760c2a17",
+      "size": 3153
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/stationary_capture.py",
+      "blob": "721ae33bd4feed847776a07db8dc56d25a8d5b0c",
+      "size": 2945
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/sweep_data.py",
+      "blob": "a6b78f166c9813dad6cbc4de321d559c44b8ae7f",
+      "size": 1221
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/timing_study.py",
+      "blob": "97032c5a43e59889fc3ad185669b849a19361096",
+      "size": 5707
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/tracking.py",
+      "blob": "350d70c8ea01fc5ed541c9a9c0b7d086fe1f963a",
+      "size": 8158
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v3/travel32.py",
+      "blob": "e661cea1249360699f66606400d45ccc257ef103",
+      "size": 7964
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/__init__.py",
+      "blob": "d5c77542c40835a978b0937f7f9bab7cc0437534",
+      "size": 64
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/camera_health.py",
+      "blob": "a1a338512ebdd40f18a3d1ada78ba8cf075fe3be",
+      "size": 7930
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/camera_motion.py",
+      "blob": "4c20cc2b51c4d7de5d2bcb594ead9c780a62609f",
+      "size": 5172
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/camera_session.py",
+      "blob": "22ec0bc7aed9db76e45d886796dded415fe70a0e",
+      "size": 8178
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/control.py",
+      "blob": "9b3e7e9e3b2544b4340d2f380d40ed5fe657207a",
+      "size": 5234
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/floor_calibration.py",
+      "blob": "5d020655e108aa53b93eaba9cc3087b406c9cb73",
+      "size": 6216
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/manual.py",
+      "blob": "d683b4d660df16852b63552495d526fbc4a1e933",
+      "size": 17844
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/mega.py",
+      "blob": "d75a7b4aae9c89f6b64e1aeb1043dd2b13d128c9",
+      "size": 6771
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/navigation.py",
+      "blob": "9186f4d207fac9e2719a7dbc316c3ac17c3d93ef",
+      "size": 12570
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/network.py",
+      "blob": "7c2d24266e40d43317b1c35ecb317007918c9bde",
+      "size": 4770
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/onboard_camera.py",
+      "blob": "ecaa3c032103c4e9987d881e348593e41bfa9de1",
+      "size": 9560
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/onboard_check.py",
+      "blob": "4c8c1913cd9d0149d154c292f5ff99015fa3523b",
+      "size": 13491
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/overlap.py",
+      "blob": "0c82c383a6fb75c438b7b9defc164680c177f6d2",
+      "size": 10479
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/parked_run.py",
+      "blob": "7b96f0741ff899e4a8d29c31810f8a108d421581",
+      "size": 2117
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/passive_preflight.py",
+      "blob": "a5c4a732148e0dd2b6cffe0bb9dbd185b6915b53",
+      "size": 6164
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/point_observer.py",
+      "blob": "4dcc44f79c041873aa83ab14a305d48a48e3505d",
+      "size": 16877
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/preview.py",
+      "blob": "8f98f02aff44be4b9ea94e7a644b7e6dbac6cac2",
+      "size": 4740
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/protected_straight.py",
+      "blob": "0ae97910b356ee186565084cbc4187359a3d50f3",
+      "size": 7843
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/qualify_straight.py",
+      "blob": "72e368ac446bd10f620a7b044008c97d59f3e7d5",
+      "size": 8798
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/relative_observer.py",
+      "blob": "4915a1f7e7286deadc83d7559889eeb4ca4ce906",
+      "size": 8673
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/replay.py",
+      "blob": "114fed3fffb3d3625c3039e7eed47b86a8a0247e",
+      "size": 5854
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/sensor_check.py",
+      "blob": "e745d272f76aab8cf4cdf2e2fc8e5e1d55f293f2",
+      "size": 7085
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/sensors.py",
+      "blob": "2dd6673277a89defe41af95ca55526a82d6cbb0d",
+      "size": 5255
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/server.py",
+      "blob": "0316d56cb760800cd1bdef54d98fa131ada61791",
+      "size": 8576
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/stationary_shadow.py",
+      "blob": "932e5572a7eb959f0aef259903344717db06a739",
+      "size": 17853
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/stop_study.py",
+      "blob": "c04d2d75120c7f226db3e900c6d17056a5528450",
+      "size": 2621
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/stopped_state.py",
+      "blob": "eff816c9ce4bf7d29dd529fcb5fd1e398e92594d",
+      "size": 1952
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/straight_run.py",
+      "blob": "dbfef4d0b9c05723fe9e9aef9c1a7b1df7c41665",
+      "size": 7704
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/sweep_export.py",
+      "blob": "53132a7a386bb8cc5ebdd6b5a30955c8505b9068",
+      "size": 6263
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/sweep_shadow.py",
+      "blob": "423143104e91c8468eb8d053f33599879c8934e5",
+      "size": 19833
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/web/control.css",
+      "blob": "3c25c49dec2769b7562241c28476a8df4118efe8",
+      "size": 5136
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/web/control.js",
+      "blob": "802c69f0bafc9e81388e56ce21e3ff89427da83c",
+      "size": 16728
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/v33/web/index.html",
+      "blob": "5b771089aa50655a2d19710e60ca6c8a9d9f449b",
+      "size": 3010
+    },
+    {
+      "path": "robot_control/argus_avoidance/argus_avoidance/wall_trial_sim.py",
+      "blob": "cdbd825f095b12be7804a07ab1f5f90f2c1ec285",
+      "size": 7116
+    },
+    {
+      "path": "robot_control/argus_avoidance/config/avoidance.yaml",
+      "blob": "fd7bb4d3cb164b93138559c9e58b7fdbee38acd8",
+      "size": 904
+    },
+    {
+      "path": "robot_control/argus_avoidance/config/corner-demo.json",
+      "blob": "9dcb090784e47cb5669c60eecc7592eb6d4499ba",
+      "size": 394
+    },
+    {
+      "path": "robot_control/argus_avoidance/config/preview_guard.yaml",
+      "blob": "1edc73bfb2a0555096d2b6640fd7d8df8648d54c",
+      "size": 699
+    },
+    {
+      "path": "robot_control/argus_avoidance/config/preview_guard_humble.yaml",
+      "blob": "a9ba67d3fa1964572b26d69308b40e94ba6666a2",
+      "size": 615
+    },
+    {
+      "path": "robot_control/argus_avoidance/config/roam.example.json",
+      "blob": "a66b584d07adba3cbf009dbb9e8d2663fd0f01b5",
+      "size": 269
+    },
+    {
+      "path": "robot_control/argus_avoidance/config/simulation.yaml",
+      "blob": "fb0f5e332dd1cdabedfeb568ebfb5afb5d3a7ece",
+      "size": 643
+    },
+    {
+      "path": "robot_control/argus_avoidance/delay_v2_results.csv",
+      "blob": "19e3cf4bcabfa1079fc4d91e4648cb0fde370dcd",
+      "size": 4990
+    },
+    {
+      "path": "robot_control/argus_avoidance/launch/avoidance.launch.py",
+      "blob": "8a3c9097839a93d9d75bfc58d97a03689e508022",
+      "size": 1795
+    },
+    {
+      "path": "robot_control/argus_avoidance/launch/guarded_preview.launch.py",
+      "blob": "f45be7448b3a1decf0332726ff794d650a98ac59",
+      "size": 2207
+    },
+    {
+      "path": "robot_control/argus_avoidance/package.xml",
+      "blob": "e4260f9798f6cf0fd6e1a5086ef39ae9b872dc6f",
+      "size": 903
+    },
+    {
+      "path": "robot_control/argus_avoidance/render_trials_v2.py",
+      "blob": "fb49609d5f93204e3a0edf5181f3896a1d3a5a35",
+      "size": 3256
+    },
+    {
+      "path": "robot_control/argus_avoidance/requirements-v3.txt",
+      "blob": "97351a21172c52e8878587af5c3f42ff8332740a",
+      "size": 77
+    },
+    {
+      "path": "robot_control/argus_avoidance/resource/argus_avoidance",
+      "blob": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+      "size": 1
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v21/README.md",
+      "blob": "dd3ea65c56d72233fbac3090455930df5b79ca23",
+      "size": 4648
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v21/comparison.mp4",
+      "blob": "412351f03a2ac19ede833841064767209411a855",
+      "size": 2153065
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v21/coverage.csv",
+      "blob": "a3acc9bc89017d75623aadca2fc7a7fa3d465213",
+      "size": 4941
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v22/README.md",
+      "blob": "ac5e0e82b8feab46adb5183b7d915612a5a9c820",
+      "size": 5376
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v22/duration-v22.mp4",
+      "blob": "654a4e6328e9fcb29a4ae09d3f55d9533493f88e",
+      "size": 2625945
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v22/duration.csv",
+      "blob": "c5bcea54b08487064c784b766892e43b6da2053c",
+      "size": 2425
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v22/duration.svg",
+      "blob": "6039a518767479bdf7b6f32e2abd959c22437bc4",
+      "size": 8587
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v22/loops.csv",
+      "blob": "bfca934129902665b71e954fe5f105579ad3a992",
+      "size": 4948
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v22/paired-v22.mp4",
+      "blob": "dc0c4a20eaf0a58ee86275ee56d40204af2fc15e",
+      "size": 2141558
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v3/README.md",
+      "blob": "a65d352594933495c87a158a020729a63f8238e3",
+      "size": 7608
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v3/drift.csv",
+      "blob": "2ed9decb28ba04ce5129305521d9ba651e4152ea",
+      "size": 6397
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v3/duration.csv",
+      "blob": "7a0064bb4c7af0f024822314ce69d8e3ca340a7f",
+      "size": 2438
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v3/duration.svg",
+      "blob": "92cbfc770638acd788a6dce31389ef93523f5972",
+      "size": 8589
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v3/hour-widths.csv",
+      "blob": "57c92ab7fab3b7a3a4f778afe2d98f3e16deb079",
+      "size": 2519
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v3/new-rooms.csv",
+      "blob": "c1adb6cc134d08a59f8b988ae52d25154fd26d81",
+      "size": 1401
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v3/paired.csv",
+      "blob": "d7f0c08a8fb50010c3750ddc58170b4409103c82",
+      "size": 9643
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v3/widths.csv",
+      "blob": "ebd0c6a4c420b6e3e9866af9b335eef2b44d9ae2",
+      "size": 23341
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/README.md",
+      "blob": "d0477bab5ac3bf03da4bf0bb4c7e54b50b14ba6f",
+      "size": 8883
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/extra/minutes.csv",
+      "blob": "4a76dbac47e1ef52b9d785f4755f66287e5748ac",
+      "size": 2120
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/extra/trials.csv",
+      "blob": "866869779da019e5a3c09f7eebb5c571012b64b1",
+      "size": 1723
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/extra/widths.csv",
+      "blob": "0fc2e9b88aba045144213644ba9d806479883a0f",
+      "size": 1942
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/hour/minutes.csv",
+      "blob": "375ae99fdc29f4ab3bf59ac77a85fcd30d729b06",
+      "size": 8356
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/hour/traversal.svg",
+      "blob": "913314ccd42cf840c8445a372e201a5049687d37",
+      "size": 4918
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/hour/trials.csv",
+      "blob": "eadfcedac48b0eda05525421245de53b670fc28d",
+      "size": 708
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/hour/widths.csv",
+      "blob": "290d41f596c9daf4df7a9875e1beba11cdb05a85",
+      "size": 3732
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/new/minutes.csv",
+      "blob": "009eb9df5688712c17581f643e1f0e988fb0a412",
+      "size": 4669
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/new/trials.csv",
+      "blob": "2414188e6733988354a3ea6e703063adec111ccf",
+      "size": 3161
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/new/widths.csv",
+      "blob": "08c80f4b6085e92de15bb7b4e65dc21b3d1ddc81",
+      "size": 4288
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/standard/trials.csv",
+      "blob": "630807d5a5b217dc7b54b1e13a7ca93f4b84173f",
+      "size": 23916
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19-v31/standard/widths.csv",
+      "blob": "480b085cdb6db69da49f2f801ac9277ed09ad0a3",
+      "size": 34865
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19/README.md",
+      "blob": "00a2c6a9a238f83707ebf3a07841f4412fd6ca58",
+      "size": 3742
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19/delay-aware.csv",
+      "blob": "d74a4d102289cef61ed175fa0e64626ce6520abb",
+      "size": 4985
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-19/recovery.csv",
+      "blob": "ae395cb59af1b7300e61035200f8b156d37dbed5",
+      "size": 4969
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-21-v34/README.md",
+      "blob": "6841499c4c37897d1ddd311dbb4142fda6f8a122",
+      "size": 7030
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-21-v34/extra/trials.csv",
+      "blob": "7863dbfe1b9437e711c33b5655706985b66c14c8",
+      "size": 3597
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-21-v34/hour/minutes.csv",
+      "blob": "fc37d37f17e446f247ff3406e2b0065913ea22b5",
+      "size": 11224
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-21-v34/hour/traversal.svg",
+      "blob": "b042ce6257ca861680fa718e4203c342e3edf504",
+      "size": 5838
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-21-v34/hour/trials.csv",
+      "blob": "586473fd79364d0bf3cccc9878506b69d61171f2",
+      "size": 1133
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-21-v34/hour/widths.csv",
+      "blob": "1b7c0f75f5abc4161ba8a1b8ecbeb43ec7e88fab",
+      "size": 4976
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-21-v34/new/trials.csv",
+      "blob": "0b89ee190bf451dd6db25eb799f16ee8010e26f3",
+      "size": 5235
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-21-v34/standard/trials.csv",
+      "blob": "21fb74c82990c5c40962dd28c8ddabb44e2d43a4",
+      "size": 39880
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-23-v35/README.md",
+      "blob": "e2750a51aec075ac336dd46d02592cb0640dc0ff",
+      "size": 2546
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-23-v35/approaches/trials.csv",
+      "blob": "77487f979478c7c6565029cda95aca305c864776",
+      "size": 1693
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-23-v35/extra/trials.csv",
+      "blob": "792d1619ee335c2b7a70a11cf2bd9b9572bb9e50",
+      "size": 2185
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-23-v35/hour/minutes.csv",
+      "blob": "0097531dd27870134714ccc61fbeb8607b6f304d",
+      "size": 5486
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-23-v35/hour/trials.csv",
+      "blob": "c0849d8f4debd5656e858c4d5ab7ea784465f5ba",
+      "size": 844
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-23-v35/new-rooms/trials.csv",
+      "blob": "32290586dfa69e68aabd3d1b1e3a8462bff4dd8a",
+      "size": 3086
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-23-v35/v35/trials.csv",
+      "blob": "fab1d3cb25e65b3f15b32a3406432a5f4d4fd918",
+      "size": 22071
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-26-v36/README.md",
+      "blob": "a781423a6510a9b12bd1accdc44b7ce5a31bffad",
+      "size": 4622
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-26-v36/cross.csv",
+      "blob": "cf853a338a199aa5b0d8948b0129f710a12721a5",
+      "size": 3119
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-26-v36/extra.csv",
+      "blob": "a4b2863332700179395f18674c2dbb4ac3562c8a",
+      "size": 2187
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-26-v36/hour.csv",
+      "blob": "7638446ceb41840d3a95442e2b75496d22da76bd",
+      "size": 844
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-26-v36/new-rooms.csv",
+      "blob": "9208398d58d8bfa8a92b5cc088db037cc1681f31",
+      "size": 3083
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-26-v36/standard.csv",
+      "blob": "ab2e059209682833f9ea3d78c19b0a80cff5f76e",
+      "size": 22058
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-27-v37/README.md",
+      "blob": "a7f38771e87f36d0961d2f7d0d056fd60a8b50a1",
+      "size": 7321
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-27-v37/cross.csv",
+      "blob": "828066259a2337134eef9bd89569cbdaa46e4040",
+      "size": 3119
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-27-v37/extra.csv",
+      "blob": "9ae31424d5bc92e5831cf5b9c91de1b14cc91680",
+      "size": 2187
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-27-v37/faults.csv",
+      "blob": "a5210f0806ddef37bc9236230d2ae3e996dab208",
+      "size": 67705
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-27-v37/geometry-parity.csv",
+      "blob": "8134cadf26a42b357a1af6b3f51d7bcfe2f09bfe",
+      "size": 6611
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-27-v37/hour.csv",
+      "blob": "d015021e476b1018dbcbd12992b934d8e51ebba9",
+      "size": 843
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-27-v37/new-rooms.csv",
+      "blob": "ae6e01e9a58f0d358073bf8e6b182e5f2a630328",
+      "size": 3083
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-27-v37/standard.csv",
+      "blob": "3fb91d2a3250918004c057af4ee94dfebdfdeea7",
+      "size": 22051
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-27-v37/timing-geometry.csv",
+      "blob": "b1fbfd40352596153dc81b5207bad16283f0a74b",
+      "size": 6092
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-27-v37/timing-v35.json",
+      "blob": "affe7110a0abc29afcb6dce78925fbe7e2c111bc",
+      "size": 3788
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-27-v37/timing-v36.json",
+      "blob": "32698b007f8257f1f82b5493a4d2412bd0d89b9a",
+      "size": 3798
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-27-v37/timing-v37.json",
+      "blob": "cb0d0d0ef52179149f35dd1c663c54fe2ec17883",
+      "size": 3798
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-28-registration/EDGE-STUDY.md",
+      "blob": "1fc8d782732dee306dd58992f63f7f8a92332836",
+      "size": 3841
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-28-registration/README.md",
+      "blob": "cbe4237e1858b9ec078f290832fedaeac77ee6ea",
+      "size": 6619
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-28-registration/edges-held.json",
+      "blob": "8fc00bd1395a473006d0133918f0d16306674690",
+      "size": 23024
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-28-registration/edges-known.json",
+      "blob": "69b66b89330fa46545b6a90c1a341114ba42ee36",
+      "size": 23312
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-28-registration/matrix.csv",
+      "blob": "c33b26288bb2ff73e1bce9f8cb1aa39e2e2e9395",
+      "size": 13245
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-28-registration/matrix.json",
+      "blob": "bb72a73fafc05e7faf6223ed4d3936136ccac276",
+      "size": 81971
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-28-registration/mirrors.json",
+      "blob": "33eee5e09e1939e60e014c9c5880b7d935c6a512",
+      "size": 88372
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-28-registration/run_cycle_check.py",
+      "blob": "54f42284d610a5ce75521774674001f8b34438c2",
+      "size": 9090
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-28-registration/run_edge_study.py",
+      "blob": "e8d33cc6397554febd202c0b9056ebe36ec03456",
+      "size": 10824
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-28-registration/run_matrix.py",
+      "blob": "0bd8c29f7c7a21d9b46f7249713d45b1b36fce41",
+      "size": 5310
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-28-registration/run_mirrors.py",
+      "blob": "b18024d7cfa4e01bd14d6d801287a9e62aa85660",
+      "size": 7135
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-phase-1/README.md",
+      "blob": "bba2a3ce5390adb7f2ba5c08d12392951d4f2f0a",
+      "size": 8188
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-phase-1/straight_stop_candidate.py",
+      "blob": "638588024b78a2c4f1a6b3369a991d4ace860251",
+      "size": 4333
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-phase-1/straight_stop_cases.py",
+      "blob": "181ebaaf17a606b33e3c5014c4ae6a90b30a96eb",
+      "size": 23635
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-phase-1/straight_stop_harness.py",
+      "blob": "9746d61f66cc891f0991a2b895f9e2f33def7dcb",
+      "size": 13563
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-phase-1/straight_stop_replay.py",
+      "blob": "5b182f9a2ba480d6e136f6bf44f420cbf1868019",
+      "size": 13811
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-phase-1/straight_stop_study.py",
+      "blob": "b11d23975192ef723b33c7100fabaf0dc60b0daf",
+      "size": 1335
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-tracking/README.md",
+      "blob": "e85285d4ff5d54a2b864c3485fcacc424fa17faa",
+      "size": 4447
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-tracking/batch.py",
+      "blob": "f1779b51701d01786c654ddcd31d6ee0e0678ae3",
+      "size": 5949
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-tracking/challenge_cases.py",
+      "blob": "1c6deddbd296fbe5fe5aa30d8366ff9d282cbf5c",
+      "size": 5757
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-tracking/compare.py",
+      "blob": "3dcb5c7df3e1e129fb0dae9811ad93bc9f50e1bc",
+      "size": 6389
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-tracking/scenes.py",
+      "blob": "9337a6e408e410993cd9a66a877dc13216e7e978",
+      "size": 6311
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-tracking/score.py",
+      "blob": "83e60ac8a5dd0f396e28b65f72065c56a7e7c1a6",
+      "size": 10256
+    },
+    {
+      "path": "robot_control/argus_avoidance/results/2026-12-30-tracking/study.py",
+      "blob": "fc47810a9a8b7286cf61ad7fb0395b54ac306f94",
+      "size": 7711
+    },
+    {
+      "path": "robot_control/argus_avoidance/robustness_v2_results.csv",
+      "blob": "326d3bfc3b4ed465fdca5409a0b93317b098ebb8",
+      "size": 4973
+    },
+    {
+      "path": "robot_control/argus_avoidance/setup.cfg",
+      "blob": "a9a27f52e28256db82e9ae3a76cd0d874a68dc0c",
+      "size": 99
+    },
+    {
+      "path": "robot_control/argus_avoidance/setup.py",
+      "blob": "f665d9284141dd6df289300afca824d34cda626a",
+      "size": 900
+    },
+    {
+      "path": "robot_control/argus_avoidance/systemd/argus-bridge-avoidance.conf",
+      "blob": "5376f3ca946c2ac41e447154663caa8d3803c56b",
+      "size": 496
+    },
+    {
+      "path": "robot_control/argus_avoidance/systemd/argus-bridge-roam.conf",
+      "blob": "08d6cbc8df413a06ad30534a76154564e10a1c2c",
+      "size": 372
+    },
+    {
+      "path": "robot_control/argus_avoidance/systemd/argus-manual33-shared-c1.conf",
+      "blob": "2b0bee3305b4fdd4941de39d4596d7027cf9e52e",
+      "size": 206
+    },
+    {
+      "path": "robot_control/argus_avoidance/systemd/argus-manual33.service",
+      "blob": "d64429bb2bd1b1a99df53aa98454489930c599f4",
+      "size": 573
+    },
+    {
+      "path": "robot_control/argus_avoidance/systemd/argus-obstacle-preview.service",
+      "blob": "9bac981b2f2e597cb4b2196e26d9356293fb7dcb",
+      "size": 378
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/__init__.py",
+      "blob": "e331b77d96d2f40bf838220bf6adde068dc524ea",
+      "size": 56
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/controller33_check.js",
+      "blob": "c586492f255ba79186321bbe86e0b3753a30a38c",
+      "size": 4690
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/controller33_stop_check.js",
+      "blob": "393d4a2ae40559dd80481f28f7c8f1a48baeeb66",
+      "size": 10139
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_adapter.py",
+      "blob": "d2c9c435df60d8b7da77c58134bb18357af7cb30",
+      "size": 9647
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_build_sensor_check.py",
+      "blob": "68b2a7d5f09dbe2d1a8d8cc23330da2ca30a3deb",
+      "size": 5451
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_c1_bridge.py",
+      "blob": "04ffd12b887351288768ef30a9644d8f3cb541b7",
+      "size": 1481
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_c1_continuity.py",
+      "blob": "9b990b532fafe0c44cf320f6603bba4fd11c423f",
+      "size": 2179
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_camera_health.py",
+      "blob": "0ad76d4d4820c9488e64f22e5b0f93f69a0fc9ee",
+      "size": 9144
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_camera_motion.py",
+      "blob": "0923e1fbffcfd09e59ec7019575239e364ff4f26",
+      "size": 2268
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_camera_session.py",
+      "blob": "cae514d73b4ef8939c9e2c03fa726a2f45b5c4b6",
+      "size": 6068
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_clearance_v2.py",
+      "blob": "39d677fa7adfcbd1e3f9cce0a73f381cdaa57490",
+      "size": 5868
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_closed_loop_v2.py",
+      "blob": "c8c5ba757ce45e7e898cc94a2b7457e920fa316a",
+      "size": 1922
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_comparison_video.py",
+      "blob": "488f1445c50ec422a696860a0cfe19e8affa56aa",
+      "size": 3317
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_consensus_handoff.py",
+      "blob": "04428c6f1ec1b72b8b6e243a4255d41329aae6ff",
+      "size": 2065
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_control33.py",
+      "blob": "939e3539c2fe433147169d7cf081badbc7e916ca",
+      "size": 4889
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_core.py",
+      "blob": "3e96e774114b9dd81f132a228c6170ab04171c6f",
+      "size": 17869
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_corner.py",
+      "blob": "dc4b6c316c4eb235a292806f74a781c85a1f48da",
+      "size": 44615
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_corner_escape.py",
+      "blob": "bbba82cdab80ad4e7674dd9316c4e2582974df71",
+      "size": 5548
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_corner_loop.py",
+      "blob": "5529e1c0e9d05420b28255b0f365a11a89f71c66",
+      "size": 3518
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_coverage_v21.py",
+      "blob": "2a15355a2ce2226d3d53c78c20f9d4bf2ccf6680",
+      "size": 3455
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_cycle_recovery.py",
+      "blob": "26ef1afff6f304d26c0bfc144b64dfc77496edf4",
+      "size": 14601
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_decision_stability.py",
+      "blob": "396d2572ecbc4d8c8a1a9d5f2d14b1f23bb1aecb",
+      "size": 2078
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_delay_v2.py",
+      "blob": "ae42898653c42070c5a788d094d6bfbbe5de9022",
+      "size": 3170
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_direction_stability.py",
+      "blob": "ea468dd330330c473b5b96f46cda4be9c4b26433",
+      "size": 1865
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_disarmed_ready.py",
+      "blob": "40a63fd667b4009bf30bf07fc747ffc97ae33304",
+      "size": 2961
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_escape_scenarios.py",
+      "blob": "764c45fe898ffa87148b7ac2d769d88ac5c57bd1",
+      "size": 6804
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_escape_uncertainty.py",
+      "blob": "14cc008a38f30381a3eb26294a3c82d85bce6467",
+      "size": 2387
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_fault_study.py",
+      "blob": "1e737650138213f6aa47383402670c6619b73678",
+      "size": 10957
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_floor_calibration.py",
+      "blob": "5678ce3ff99d4d0dc21b0c5db4184fc39c359569",
+      "size": 2183
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_floor_check.py",
+      "blob": "9f5bbe7d53616987d8b85edac9d0e2b50d3f963a",
+      "size": 4240
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_follow.py",
+      "blob": "0e5a9e1f0d7212b5588db4298a47dd6046afcc82",
+      "size": 9141
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_front33.py",
+      "blob": "633fdde6e5c8a9565c939592b483c6618450e26d",
+      "size": 2051
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_fusion.py",
+      "blob": "08f975a689d3d5d3a3fd2a66788ce8c58bd8ccf5",
+      "size": 1451
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_geometry_parity.py",
+      "blob": "05d688e8e6b3e200743d557da0af6d5d92d96cd0",
+      "size": 5990
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_heading_consensus.py",
+      "blob": "fcf1d54ea2a807e0f8be841e98ded08af4c000f7",
+      "size": 1018
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_heading_history_v2.py",
+      "blob": "652b6988c3b01ffbc0896c3ea4426b146fc0819c",
+      "size": 3964
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_heading_replay.py",
+      "blob": "c2d56ac4e0d98000f425dbba6f40ac147889eb31",
+      "size": 4084
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_heldout_v2.py",
+      "blob": "d13478eff678653f5e54fad6d9338347824be124",
+      "size": 4472
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_indoor.py",
+      "blob": "f1ffe1086f96de1703a3354ea9abac467a0cf7e2",
+      "size": 21537
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_landing_v37.py",
+      "blob": "5baa198aeffb025bb4e5dce517f1bb8c1c3f0a5f",
+      "size": 9869
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_lidar_hub.py",
+      "blob": "c9182551ba8665ce7acd836f243485ae50a77697",
+      "size": 7574
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_lidar_v2.py",
+      "blob": "54f336c783b4117ddc2e4ea3eb4fa2f5dda5ac65",
+      "size": 4247
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_line_preview.py",
+      "blob": "d216980adb8b12ee1ed779fa0e55f9cb15ad3410",
+      "size": 9319
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_link_check.py",
+      "blob": "df6cec5fd3b7b50df20193d4a84feb94cc24d8a6",
+      "size": 2196
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_live32.py",
+      "blob": "911d10e979f19384d37cf083e71b6a7bd618edda",
+      "size": 3138
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_loops_v22.py",
+      "blob": "a0b9f7275217fe8974dc4ba6d0f22f9566d73d57",
+      "size": 4992
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_manual33.py",
+      "blob": "69f353d57c2a91f62c5bc2cb6a2c578aa24b771f",
+      "size": 12954
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_manual_guard.py",
+      "blob": "b9f571251ccd3cb531d0e164d99879781017b071",
+      "size": 2053
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_manual_timing_study.py",
+      "blob": "76399a704355b14937317c809e49c01f54dd8bc7",
+      "size": 6477
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_mapping_faults.py",
+      "blob": "c7f0c19fd342ea96968c9cb8b143b5e51c67f565",
+      "size": 8816
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_mega33.py",
+      "blob": "0b48558ee8817020889dc47e4937bfbce1a4520b",
+      "size": 10728
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_mission_v2.py",
+      "blob": "b3e84aabedc2376e6ca6d5c0a428f1689da369a4",
+      "size": 8541
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_navigation33.py",
+      "blob": "ed6189e83484068cb372f1ba986b2bbd9f421f74",
+      "size": 21438
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_navigation_faults_v36.py",
+      "blob": "f57a96d878c73481f4e861375041c39eb139c928",
+      "size": 8466
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_navigation_scenarios.py",
+      "blob": "4cda49c496264bad666f20a9120ecb5a30660a5a",
+      "size": 2673
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_navigation_v2.py",
+      "blob": "f4c4c9b0ef0709d1a486aa4b00ad6682f81966ae",
+      "size": 9353
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_network33.py",
+      "blob": "cc6582df6daaeb4eaac2e529981556896727eb2f",
+      "size": 4323
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_obstacles.py",
+      "blob": "d39456e0d6a9d6ef5494404981bd85720b459795",
+      "size": 2736
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_offset_study.py",
+      "blob": "60a68eef4b8a94e2881c341d03e541d52c4c9d84",
+      "size": 5655
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_onboard_camera.py",
+      "blob": "8f7b2487c0a8c5448855beb53232342ffa616deb",
+      "size": 14088
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_onboard_check.py",
+      "blob": "0a3053f32f22fb41ecc2fc90ba8d0c5ef2f06ef2",
+      "size": 20909
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_onboard_overlap.py",
+      "blob": "5fc79b9d37ad544547de4337e0c4f6030cd7ac6d",
+      "size": 9963
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_onboard_pipeline.py",
+      "blob": "d80467b06b03beb56e2c15724bb79fed4c49361e",
+      "size": 10835
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_pair_diagnostics.py",
+      "blob": "602b526d229b9471b153b4a3d0dc29d74839c365",
+      "size": 11709
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_pair_pipeline.py",
+      "blob": "937b0f26d7e71858cf6c3c6bfd0b6494beb96782",
+      "size": 6635
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_parked_advisory33.py",
+      "blob": "5a07a2b2366e689cd4579e6c991b0e3a4b058c89",
+      "size": 1390
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_passive_preflight.py",
+      "blob": "c59b95c24fb36871f866c62461a9dfc3150cb1e4",
+      "size": 8910
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_pivot_v2.py",
+      "blob": "54669ac53b9a41be47d54cadd4f41c53653493b8",
+      "size": 4722
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_point_observer.py",
+      "blob": "becfa88c0f3710a511c940a3ac0f3df429271dab",
+      "size": 27688
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_predictive_v2.py",
+      "blob": "8b9d59cfac5db0d3ec5a1a93669c62a921ab05ce",
+      "size": 1446
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_protected_straight.py",
+      "blob": "7b187ed72aba4af50569cc83025a4d5c4f44702c",
+      "size": 5953
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_qualify_straight.py",
+      "blob": "4238974bbb38ce64040670f0e7d2fcd874a0f0e6",
+      "size": 3822
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_recent_v2.py",
+      "blob": "c30ac69cf1102fbdd21e44e547d5a0e85b4d3591",
+      "size": 4905
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_recovery_v2.py",
+      "blob": "02acf72d84fbad9f2b10418032ad51af81fda9db",
+      "size": 1321
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_recovery_v36.py",
+      "blob": "90330e7ca9f7ec8fe7ecbff6a540da8e2b4cb9cf",
+      "size": 10778
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_registration_edges.py",
+      "blob": "e0db96606a2e0ecb35c1196ba7a94d0593a70735",
+      "size": 6633
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_registration_matrix.py",
+      "blob": "4c0c03c37e7ef22795dc63636e60eb04229bc569",
+      "size": 4135
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_registration_mirrors.py",
+      "blob": "c4cd00c808abf6b2d7386d31f436603a7d9180e0",
+      "size": 3550
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_registration_study.py",
+      "blob": "ec552a2dd58ad62c7634e78bc7d7a151a41af0c8",
+      "size": 8067
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_relative_observer.py",
+      "blob": "4f7fb0b881b3a861639f56ebe7474f013998e828",
+      "size": 12858
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_relative_ties.py",
+      "blob": "a79c9a4d98a007cb5e984a3f025506d256e388b8",
+      "size": 1815
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_replay33.py",
+      "blob": "82066875e542efb6a4016b3ced3922888b8713cb",
+      "size": 11479
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_roam.py",
+      "blob": "ff4e46da639c481a6202f051630697637bd0b2d3",
+      "size": 13447
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_robustness_v2.py",
+      "blob": "254fdf938f1d3c29f0f9f9ea75a2814e40df426f",
+      "size": 1839
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_rooms_v2.py",
+      "blob": "f15500dca0433404b7495f665034d54311ad1ace",
+      "size": 3635
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_scan_lesson.py",
+      "blob": "4a20a63fb47e6488faa77b0214d5d87bc0d031ae",
+      "size": 1453
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_scan_study.py",
+      "blob": "af178c6bf7b6a9b9b33b30769b2326988f5a0f1e",
+      "size": 6867
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_score_v2.py",
+      "blob": "0c9680000c442c8d3c0aa6296fc4a0fbcfc2a3ba",
+      "size": 5176
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_sensor_check.py",
+      "blob": "f54ad97d74dceed188f2a03d9f4e86d286e69a48",
+      "size": 12941
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_serial_control.py",
+      "blob": "06ca704062c334c57056e1400adcdf05ec97417c",
+      "size": 3473
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_shadow.py",
+      "blob": "2afee10acdcd8bb83f4e34ff8e082dd4a490c6c7",
+      "size": 5773
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_shared_stationary.py",
+      "blob": "dffe45e51ea7be77ac11f0465a0fecb66c6b9b6e",
+      "size": 27189
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_simulated_stop_tail.py",
+      "blob": "bbed4f1a90a7d04635da5346febcedf7572aa655",
+      "size": 3428
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_simulation.py",
+      "blob": "34abfb5a19852b7bd03377900274de48deffb822",
+      "size": 9862
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_stationary_shadow.py",
+      "blob": "8c4aac2db323b7c94b74089b6277f109af1d345d",
+      "size": 18566
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_stationary_timing.py",
+      "blob": "afe4caaa96413fc76d4b06568933da0bfe47a5a6",
+      "size": 7329
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_stopped_state.py",
+      "blob": "b6dbb0659b3962e9c3200176174100e29dc6be26",
+      "size": 5069
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_straight_escape.py",
+      "blob": "fa8795cc2244cd9417ca2eed911d1c056878d617",
+      "size": 3212
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_straight_run.py",
+      "blob": "97b77ebcc3aeeac15509b53a3291b6eda02bb3c5",
+      "size": 3573
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_straight_stop_study.py",
+      "blob": "69455b2361cbb829f6d8fd5fee819216633e0dd9",
+      "size": 13242
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_sweep_data.py",
+      "blob": "3e9943ef673c901c1099839e39f3720810035617",
+      "size": 2810
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_sweep_export.py",
+      "blob": "381f4aabd1153899b1945037227954f78d501337",
+      "size": 14925
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_sweep_rehearsal.py",
+      "blob": "14931bd2ff7ab5a8ca368ef773c8aa89c4264e78",
+      "size": 5082
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_sweep_shadow.py",
+      "blob": "63355874f299bd0cb5b5d263c43fe18b7774cff1",
+      "size": 31940
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_timing_study.py",
+      "blob": "07e2094d03e69278837b136efbee11256d7bd917",
+      "size": 4188
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_tracking_batch.py",
+      "blob": "b32c9760189dec10e2d19dcd23af1b9298c0070b",
+      "size": 7132
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_tracking_challenges.py",
+      "blob": "bfaa9b21c67b859b81581835041cbaf94912d83f",
+      "size": 4416
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_tracking_scores.py",
+      "blob": "81653d8ad948abe9c92f275130e033c25177b1b9",
+      "size": 6636
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_tracking_study.py",
+      "blob": "f57fe7485f9ceb87e8924b5981dbf75a3011271f",
+      "size": 6883
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_travel32.py",
+      "blob": "dc9599d1f07ce36b47931df50f2d77681bbffd0c",
+      "size": 9253
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_usb_bridge.py",
+      "blob": "a463458a9e5bc7131555d24f020e6174d5888089",
+      "size": 14091
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_usb_link33.py",
+      "blob": "2e95bad0a79d6e665af1735c1f2e1b6bed71edae",
+      "size": 3696
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_v3.py",
+      "blob": "964cc1f9233acdfb5f68d6b06eb91b778b1f56a3",
+      "size": 9304
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_v31.py",
+      "blob": "48f0e9ebc068fa7269564bd486934da9d4009f19",
+      "size": 7056
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_v34.py",
+      "blob": "da4acd47257ad24c5682eecf9748348ba5c6fba1",
+      "size": 7698
+    },
+    {
+      "path": "robot_control/argus_avoidance/tests/test_v36_integration.py",
+      "blob": "07bd4014b6304beec9b08b1d711b0199355fd59f",
+      "size": 4126
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/build_replay.py",
+      "blob": "063270b7b49a85686b5912b84318fccd4538e86d",
+      "size": 1275
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/build_sensor_check.py",
+      "blob": "7e1d8376346d874a1138b64156d1f686fb59d531",
+      "size": 2717
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/check-front33",
+      "blob": "c480f5ee822b30b8b73b8e27d3484b3b486efe85",
+      "size": 3927
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/check-manual33",
+      "blob": "069934ad2d0bac643486ac0b0dc96ecc26d7a96e",
+      "size": 1539
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/install-roam-when-ready.sh",
+      "blob": "8b9b8a9bc14a7d389ea709fe020d9946b546965f",
+      "size": 2095
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/parked-advisory33",
+      "blob": "0c20c38fe2eb28eda1ee7844d417b0853257da94",
+      "size": 4277
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/print_floor_target.py",
+      "blob": "a11230746aa290846b343b8f6de912cfeb044d30",
+      "size": 1139
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/rehearse_sweep_socket.py",
+      "blob": "2ab100e4c1b456d0a5c65e3c21cf739be1313b31",
+      "size": 8498
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/setup-manual33",
+      "blob": "5e1f2b4cca4cb6b3a62b8fc5c58290b7dfd30dda",
+      "size": 2795
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/wifi33/README.md",
+      "blob": "0fa5f59f3710a5b48f4219a3d85fd705e0b3e6c8",
+      "size": 4873
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/wifi33/argus-network",
+      "blob": "ceec39bd67cfa7ac472374d5a988309ea3981cde",
+      "size": 4718
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/wifi33/argus-network-development.service",
+      "blob": "710f8b8f31105592d6c7d307a91e7ecd3deec748",
+      "size": 166
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/wifi33/argus-network-direct.service",
+      "blob": "7514514f5a59dc296c04e2cc1efcbb17321a874c",
+      "size": 244
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/wifi33/argus-network-dnsmasq.service",
+      "blob": "1152e9802de93f8a0d2ddb6918387d8f4d7f1f6f",
+      "size": 177
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/wifi33/argus-network-hostapd.service",
+      "blob": "9b4d2149def7ef91ef033f595bb06ba1eae0274f",
+      "size": 145
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/wifi33/argus-network-recover.service",
+      "blob": "b33cb81a6b5420c8d4ede4e1fc4f7045f75ff107",
+      "size": 217
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/wifi33/argus-network-recover.timer",
+      "blob": "0bba3c0df5ffce3a3a08268b0a301ac193b3fada",
+      "size": 166
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/wifi33/argus-network-rollback.service",
+      "blob": "95a4b122263e2a8ebc5a8656b2b2f4326ea19079",
+      "size": 166
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/wifi33/argus-network-rollback.timer",
+      "blob": "536ffa217faebaa6e3d6864ffae6a72b99534a4b",
+      "size": 137
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/wifi33/install-recovery",
+      "blob": "cdefc1c9c9978308755d4e0626daa47426a49af8",
+      "size": 698
+    },
+    {
+      "path": "robot_control/argus_avoidance/tools/wifi33/install-wifi",
+      "blob": "35f2ba32aeb5484d3ce2be5fecd1e1b8c0af82bf",
+      "size": 4754
+    },
+    {
+      "path": "robot_control/check_offline.py",
+      "blob": "ff6ba64a34b55cc50f6096317a988357d18f47d2",
+      "size": 2897
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/.gitignore",
+      "blob": "1ae51fe612a7bbfafb863f6c3744d1bf37f8b09d",
+      "size": 38
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/ControlPacketParser.h",
+      "blob": "bf786a5bf81faf1bf4ad245954ac5e0d82cabb21",
+      "size": 1510
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/DriveControl.h",
+      "blob": "0131653a12c7dacf9517de9ee7e6f04ff46e9c9c",
+      "size": 2608
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/LidarMap.h",
+      "blob": "4600213a9bf34c6a2279800c2a738e1c08251de9",
+      "size": 1712
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/ManualGuard.h",
+      "blob": "d080d44be34efdbb0fdf0458559763e7876f8272",
+      "size": 1758
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/PhonePage.h",
+      "blob": "7f1dcb3f9c2c01413afc1d4a1f600e9ecd946b05",
+      "size": 20868
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/PhoneStart.h",
+      "blob": "73453ae0dcb300d251d0c9f577c4bffc891c36b3",
+      "size": 1311
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/config.h.example",
+      "blob": "aa60e8f0ea913ed6da5b79cfdaca69a858dbc9c2",
+      "size": 172
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/esp32_wifi_controlcam_auto.ino",
+      "blob": "71eee1f15adc2671e3a743236ecb8a6166f0f083",
+      "size": 22954
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/tests/browser_check.js",
+      "blob": "b19c61b400adedd2b7476fa4ca8104f2033b934b",
+      "size": 8819
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/tests/host_check.cpp",
+      "blob": "560dfd2075c36502136e0bd3fccb93db1293a39a",
+      "size": 21381
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/tests/phone_start_check.cpp",
+      "blob": "3281696e2dd8e97d40f17ec4bfc5828c6563f74d",
+      "size": 1450
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/tests/stubs/Arduino.h",
+      "blob": "9c884d10ebcb705e2950d1ee0b8706cbde620799",
+      "size": 1374
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/tests/stubs/WebServer.h",
+      "blob": "1e101c061bd6a8e2401c76a2aa0581fd902b3845",
+      "size": 1374
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/tests/stubs/WiFi.h",
+      "blob": "ab2bd38f1249092e4a5f8db3e101858d1e696859",
+      "size": 252
+    },
+    {
+      "path": "robot_control/firmware/esp32_wifi_controlcam_auto/tests/stubs/config.h",
+      "blob": "185c069c3cc61e6aeed2d5b690cd9bfba9011729",
+      "size": 150
+    },
+    {
+      "path": "robot_control/firmware/mega/Arduino_Mega_Manual_Control/Arduino_Mega_Manual_Control.ino",
+      "blob": "ede04bbd8304fb1001713036c1cf4c1c890b211f",
+      "size": 6112
+    },
+    {
+      "path": "robot_control/firmware/mega/ArgusMega33/ArgusMega33.ino",
+      "blob": "46c8abe688ba35368122aa4a5dae3fe493f78bb3",
+      "size": 4240
+    },
+    {
+      "path": "robot_control/firmware/mega/ArgusMega33/Protocol.h",
+      "blob": "5c629e64c56797ccac26395e5dc0717f00874aea",
+      "size": 4371
+    },
+    {
+      "path": "robot_control/firmware/mega/ArgusMega33/tests/check_stop_link.py",
+      "blob": "21152c99bed955bcf310ef92d861a1c926df0517",
+      "size": 14195
+    },
+    {
+      "path": "robot_control/firmware/mega/ArgusMega33/tests/host_check.cpp",
+      "blob": "d5ea94fb79437d48914cb414cab4f70570f8d487",
+      "size": 2420
+    },
+    {
+      "path": "robot_control/firmware/mega/ArgusMega33/tests/sketch_check.cpp",
+      "blob": "e6fc55626656fcbfd798ff2ee8586f219e45f572",
+      "size": 3620
+    },
+    {
+      "path": "robot_control/firmware/mega/ArgusMega33/tests/sketch_fixture.cpp",
+      "blob": "d90ce93a0b306097d9f8fcadfa3bacfcb37b44f6",
+      "size": 3534
+    },
+    {
+      "path": "robot_control/firmware/mega/ArgusMega33/tests/stubs/AccelStepper.h",
+      "blob": "1e512b339387e4ef2c039d578f5c2b333b1fc9ff",
+      "size": 564
+    },
+    {
+      "path": "robot_control/firmware/mega/ArgusMega33/tests/stubs/EEPROM.h",
+      "blob": "3dcb9621055ff8f1b9da5678473930465d654c25",
+      "size": 611
+    },
+    {
+      "path": "robot_control/firmware/mega/tests/host_check.cpp",
+      "blob": "5430ceb7efc4cfd74c8649592fbbc4edffdefd9b",
+      "size": 1340
+    },
+    {
+      "path": "robot_control/firmware/mega/tests/ramp_check.cpp",
+      "blob": "6010a7a4525ab3e7e796c3887d7802d22fd43630",
+      "size": 1252
+    },
+    {
+      "path": "robot_control/firmware/mega/tests/stubs/AccelStepper.h",
+      "blob": "227d9e8c18a72543550574713ad257b191416132",
+      "size": 746
+    }
+  ]
+}

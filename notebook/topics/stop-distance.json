@@ -1,0 +1,141 @@
+{
+  "id": "stop-distance",
+  "title": "How far did the model travel after Stop?",
+  "area": "simulations",
+  "date": "2026-12-24",
+  "order": 4.5,
+  "kind": "Recorded replay",
+  "view": "stop-distance",
+  "inputs": {
+    "timer": "robot_control/navigation-v31/stop-study/timer.json",
+    "lag": "robot_control/navigation-v31/stop-study/lag.json",
+    "obstacle": "robot_control/navigation-v31/stop-study/obstacle.json",
+    "blocked": "robot_control/navigation-v31/stop-study/blocked.json"
+  },
+  "tags": [
+    "Stop",
+    "V3.1",
+    "timer",
+    "lag",
+    "obstacle",
+    "blocked",
+    "braking budget",
+    "queued request",
+    "distance"
+  ],
+  "links": [
+    {
+      "label": "Movie 1 · timer and lag",
+      "target": "file:robot_control/navigation-v31/stop-study/Argus-Stop-1.mp4",
+      "section": "timer"
+    },
+    {
+      "label": "Movie 2 · obstacle and refusal",
+      "target": "file:robot_control/navigation-v31/stop-study/Argus-Stop-2.mp4",
+      "section": "obstacle"
+    },
+    {
+      "label": "Timer samples",
+      "target": "file:robot_control/navigation-v31/stop-study/timer.json",
+      "section": "timer"
+    },
+    {
+      "label": "Delay samples",
+      "target": "file:robot_control/navigation-v31/stop-study/lag.json",
+      "section": "timer"
+    },
+    {
+      "label": "Obstacle samples",
+      "target": "file:robot_control/navigation-v31/stop-study/obstacle.json",
+      "section": "obstacle"
+    },
+    {
+      "label": "Refusal samples",
+      "target": "file:robot_control/navigation-v31/stop-study/blocked.json",
+      "section": "obstacle"
+    },
+    {
+      "label": "How the frames were drawn",
+      "target": "file:robot_control/navigation-v31/stop-study/render.py",
+      "section": "reference",
+      "primary": true
+    }
+  ],
+  "related": [
+    "braking-feedback",
+    "toy-stop",
+    "manual-stop",
+    "straight-stop",
+    "movies"
+  ],
+  "help": {
+    "student": "Pause at the timer, then jump to the first fault. Compare the speed request with the speed the wheels still have in the model.",
+    "engineering": "Compare the two archived traces at each timestamp. Inspect outstanding commands and residual path at the first limit violation."
+  },
+  "sections": [
+    {
+      "id": "reference",
+      "title": "Where does the ruler begin?",
+      "facts": {
+        "period": "20 ms",
+        "samples": "100",
+        "end": "2.00 s",
+        "max": "40 mm"
+      },
+      "severity": "note",
+      "student": "Each lane has {samples} saved samples spaced {period} apart. Both traces end at {end}. The movie measures travel from the sample just before the Stop request, including the next short step. Subtract that reference position from the current position. The dotted line marks the model’s {max} budget.",
+      "engineering": "Each trace contains {samples} samples at {period} intervals through {end}. Residual travel is the current path minus the stored pre-Stop reference, so the first interval spanning issuance counts toward the {max} limit. The dotted marker indicates that model budget."
+    },
+    {
+      "id": "timer",
+      "title": "The two models end at the same place",
+      "facts": {
+        "time": "0.80 s",
+        "extra": "200 ms",
+        "finish": "80.00 mm",
+        "first": "57.04 mm",
+        "second": "25.04 mm",
+        "short": "22.96 mm",
+        "far": "54.96 mm",
+        "pending": "10",
+        "fault": "1.04 s"
+      },
+      "severity": "note",
+      "student": "At {time} both models requested zero. With no extra delay, the reference was {first}. An unexpected {extra} delay left {pending} requests waiting and the reference was only {second}. Both eventually reached {finish} from the start. The first traveled another {short} and the delayed one another {far}. The delayed run crossed its limit by {fault}.",
+      "engineering": "Both timer traces set the request to zero at {time}. The nominal reference was {first}. Unexpected latency of {extra} left {pending} commands pending at a reference of {second}. The common final path of {finish} gives {short} nominal and {far} delayed residual travel. The delayed trace latched the excess-distance fault at {fault}."
+    },
+    {
+      "id": "settling",
+      "title": "Zero speed and a settled result occur at different times",
+      "facts": {
+        "zero": "1.08 s",
+        "verdict": "1.24 s",
+        "late": "1.28 s"
+      },
+      "severity": "note",
+      "student": "The first model reached zero speed at {zero}. It waited until {verdict} to say it had settled. The delayed model reached zero speed at {late}, after the distance fault. The fault stayed visible. Reaching zero eventually cannot undo a limit that was already exceeded.",
+      "engineering": "The nominal trace first sampled zero velocity at {zero} and changed from braking to settled at {verdict}. The delayed trace reached zero at {late}. Its earlier distance violation remained latched despite the eventual zero velocity."
+    },
+    {
+      "id": "obstacle",
+      "title": "Reacting to an obstacle or refusing the start",
+      "facts": {
+        "time": "0.60 s",
+        "travel": "22.96 mm",
+        "done": "1.04 s",
+        "first": "0.02 s"
+      },
+      "severity": "note",
+      "student": "The other movie starts with two different conditions. In one lane an obstacle appears at {time}. The model travels another {travel} from the reference and settles at {done}. In the second lane the software already knows its stopping budget is too small. It refuses motion at the first sample, {first}. The dash in that lane means there was no Stop reference.",
+      "engineering": "In the obstacle trace a body or margin conflict at {time} triggers braking. Residual path is {travel} and the settled verdict appears at {done}. The preflight rejection trace reports a braking-budget fault at {first}, holds zero command and velocity throughout, and has no residual-path origin."
+    },
+    {
+      "id": "limit",
+      "title": "What the movie cannot show",
+      "facts": {},
+      "severity": "hold",
+      "student": "The old movie uses the words “Stop verified” for a result in a model. These samples came from a simulation. The other Stop experiments used different clocks and different measurements. We still do not know how far the loaded robot travels after a Stop request. Keep Argus on HOLD.",
+      "engineering": "The movie’s “Stop verified” label denotes a simulated settled state. These traces do not share the later receiver-expiry study’s timing origin or measure physical braking. Loaded stopping distance remains unverified. HOLD applies."
+    }
+  ]
+}

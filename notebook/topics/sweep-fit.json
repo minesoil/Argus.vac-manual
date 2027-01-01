@@ -1,0 +1,188 @@
+{
+  "id": "sweep-fit",
+  "title": "When two LiDAR sweeps disagree",
+  "area": "simulations",
+  "date": "2026-12-28",
+  "kind": "Recorded comparison",
+  "order": 14.5,
+  "view": "sweep-fit",
+  "dataset": "notebook/data/sweep-fit.json",
+  "tags": [
+    "C1",
+    "LiDAR",
+    "registration",
+    "fit",
+    "mirror symmetry",
+    "point cloud",
+    "residual",
+    "range noise",
+    "false motion"
+  ],
+  "links": [
+    {
+      "label": "Study and scanner observations",
+      "target": "code:results/2026-12-28-registration/README.md"
+    },
+    {
+      "label": "All groups in CSV",
+      "target": "code:results/2026-12-28-registration/matrix.csv"
+    },
+    {
+      "label": "Motion and error data",
+      "target": "code:results/2026-12-28-registration/matrix.json"
+    },
+    {
+      "label": "Reflected rooms",
+      "target": "code:results/2026-12-28-registration/mirrors.json"
+    },
+    {
+      "label": "Line segments and ties",
+      "target": "code:results/2026-12-28-registration/EDGE-STUDY.md"
+    },
+    {
+      "label": "Original draws",
+      "target": "code:results/2026-12-28-registration/edges-known.json"
+    },
+    {
+      "label": "Repeat draws",
+      "target": "code:results/2026-12-28-registration/edges-held.json"
+    },
+    {
+      "label": "Fitting code",
+      "target": "code:argus_avoidance/v3/relative.py"
+    },
+    {
+      "label": "Pair validation",
+      "target": "code:argus_avoidance/v3/registration_study.py"
+    },
+    {
+      "label": "Matrix tests",
+      "target": "tests:test_registration_matrix.py"
+    },
+    {
+      "label": "Mirror tests",
+      "target": "tests:test_registration_mirrors.py"
+    },
+    {
+      "label": "Edge tests",
+      "target": "tests:test_registration_edges.py"
+    },
+    {
+      "label": "Table builder",
+      "target": "file:notebook/tools/registration.py",
+      "section": "reproduce"
+    }
+  ],
+  "related": [
+    "sensor-agreement",
+    "morning-scan-alignment",
+    "navigation-v3",
+    "passive-check"
+  ],
+  "help": {
+    "student": "Try Dining turn, then Doorway at rest. Look for a match that says the scanner moved when the model stood still.",
+    "engineering": "Compare near-limit motion in the dining room with stationary doorway controls. Separate match yield from error against known poses."
+  },
+  "sections": [
+    {
+      "id": "fit",
+      "title": "What does a match tell us?",
+      "facts": {
+        "rooms": "3",
+        "moves": "6",
+        "noise": "0, 3 and 9 mm",
+        "low": "12",
+        "high": "25"
+      },
+      "severity": "note",
+      "student": "Registration means lining up two LiDAR sweeps to estimate a change in position. The program tries both directions and checks whether they agree. The study used {rooms} rooms, {moves} moves and random range errors at {noise}. The experimental fit ranks ties differently, reduces its final corrections and allows up to {high} attempts instead of {low}.",
+      "engineering": "Registration estimates the change in scanner pose from consecutive sweeps. Each solver must converge both ways and pass the inverse consistency check. The same points and references cover {rooms} rooms, {moves} motions and noise levels of {noise}. The study variant changes tie ranking, damps fine corrections and raises the iteration limit from {low} to {high}."
+    },
+    {
+      "id": "matches",
+      "title": "Where did the extra matches come from?",
+      "facts": {
+        "total": "597",
+        "moving": "306",
+        "rest": "291",
+        "m": "284 to 283",
+        "s": "273 to 285",
+        "flags": "5 mm or 0.5°",
+        "count": "3",
+        "limit": "12 mm or 0.75°"
+      },
+      "severity": "note",
+      "student": "Of {total} simulated pairs, {moving} involved motion and {rest} were still. Matches went from {m} during motion and from {s} at rest. The study flagged a stationary fit if it reported more than {flags}. Both methods did this {count} times. No accepted result crossed the wider {limit} limits. A missing error means the fit failed.",
+      "engineering": "Across {total} pairs, accepted counts changed from {m} on {moving} moving pairs and from {s} on {rest} stationary controls. Each solver produced {count} stationary false positives beyond {flags}. No accepted estimate exceeded {limit} against ground truth. Error statistics condition on acceptance and omit rejected pairs."
+    },
+    {
+      "id": "turn",
+      "title": "Why the room matters",
+      "facts": {
+        "forward": "78 mm",
+        "side": "25 mm",
+        "angle": "5.75°",
+        "n": "17",
+        "pair": "49/51"
+      },
+      "severity": "note",
+      "student": "Select Dining turn. The axle moved {forward} forward and {side} to the right while turning {angle} right. Both methods missed all {n} pairs in that room. Both matched every one in the lounge. The opposite move gave {pair} across the rooms for each method. The furniture, sideways shift and turn all changed what the scanner saw.",
+      "engineering": "The near-limit right motion combines {forward} forward translation, {side} right translation and {angle} clockwise rotation. Both methods rejected all {n} dining pairs and accepted the entire lounge group. Each accepted {pair} for the opposite combined move across rooms. Geometry and lateral translation confound an inference about turn direction."
+    },
+    {
+      "id": "reflect",
+      "title": "Flip the scene and try again",
+      "facts": {
+        "n": "261",
+        "pairs": "10 and 11",
+        "ray": "(14 − i) mod 360",
+        "sector": "(2 − j) mod 72",
+        "heading": "7.5°"
+      },
+      "severity": "note",
+      "student": "Imagine putting the whole room in a mirror. The furniture, motion and noise have to flip with it. With a scanner heading of {heading}, ray i moves to {ray} and sector j to {sector}. “Mod” wraps an index back around the circle. Of {n} verified reflections, the two fits changed their yes or no answer in {pairs} cases respectively.",
+      "engineering": "Reflection at a scanner heading of {heading} maps ray i to {ray} and sector j to {sector}. The driver reflects the geometry, true step and noise together, then verifies the returns with an independent raycast. On {n} paired orientations, the baseline and study fits disagreed with their own reflections in {pairs} cases respectively."
+    },
+    {
+      "id": "edges",
+      "title": "What did better symmetry cost?",
+      "facts": {
+        "original": "30 lost and 13 gained",
+        "repeat": "26 lost and 14 gained",
+        "limit": "12",
+        "issues": "0/261",
+        "shared": "527 and 525"
+      },
+      "severity": "note",
+      "student": "A separate experiment checked each short line segment from both ends. When two segments were equally close, it favored the line that passed closer to the point. This time every method got {limit} attempts with no damping. Together the changes gave {issues} mirror disagreements in each run. But the trade was {original} on the original pairs and {repeat} on a repeat with fresh noise. The error comparison uses the {shared} pairs both methods accepted. Keep the current fit.",
+      "engineering": "The edge study applies length limits from both endpoints and resolves equal distances by line residual. Every variant uses {limit} iterations without damping. The combined variant recorded {issues} reflection disagreements per run, with {original} in the original matrix and {repeat} in the new draws. Paired error comparisons use {shared} common acceptances. Noise-free poses recur and exact ties remain possible. Retain the baseline."
+    },
+    {
+      "id": "observations",
+      "title": "What the stationary check could establish",
+      "facts": {
+        "sectors": "72",
+        "usable": "55",
+        "one": "1",
+        "matches": "46 and 53",
+        "common": "45",
+        "limits": "12 mm and 0.75°",
+        "older": "0"
+      },
+      "severity": "hold",
+      "student": "With Argus stationary, the scanner reported the nearest return in each of {sectors} sectors. The two methods took turns going first. Of the comparisons, {usable} met both timing rules and {one} finished late, forcing a fresh start. The methods found {matches} matches. Their estimates were within {limits} of each other on the {common} they shared. The older recordings had {older} consecutive pairs that met the rules. No independent measurement verified motion.",
+      "engineering": "The stopped observation used {sectors} complete sector minima, alternating solver order. Of the comparisons, {usable} met both timing criteria and {one} late result forced a reference reset. The solvers produced {matches} matches, agreeing within {limits} on {common} common matches. The older logs yielded {older} eligible consecutive pairs. Agreement between estimates cannot establish physical movement without independent ground truth."
+    },
+    {
+      "id": "reproduce",
+      "title": "Check the archived comparison",
+      "facts": {
+        "path": "robot_control/argus_avoidance"
+      },
+      "severity": "note",
+      "student": "In an isolated copy of the pinned code, open {path}. These tests use saved or generated inputs. The optional synthetic example includes a circular room. Without a distinctive feature, a turn can leave every distance looking the same, so both fits refuse those ambiguous pairs.",
+      "engineering": "From {path} in an isolated checkout of the cited revision, exercise the recorded matrix, reflection and edge checks. The synthetic example also tests rejection of unobservable rotation in a circular room. Those ambiguity controls are separate from the room matrix.",
+      "code": "python -B -m unittest tests.test_registration_study tests.test_registration_matrix tests.test_registration_mirrors tests.test_registration_edges\npython -B -m argus_avoidance.v3.registration_study --synthetic"
+    }
+  ]
+}

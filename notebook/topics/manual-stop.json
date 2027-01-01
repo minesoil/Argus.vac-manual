@@ -1,0 +1,80 @@
+{
+  "id": "manual-stop",
+  "title": "Did the board get the Stop message?",
+  "area": "simulations",
+  "date": "2026-12-30",
+  "kind": "Manual link model",
+  "tags": [
+    "Stop",
+    "reply",
+    "timeout",
+    "USB",
+    "late write",
+    "manual control"
+  ],
+  "view": "manual-stop",
+  "links": [
+    {
+      "label": "Timing checks",
+      "target": "code:tests/test_manual_timing_study.py"
+    },
+    {
+      "label": "Protocol tests",
+      "target": "root:robot_control/firmware/mega/ArgusMega33/tests/host_check.cpp"
+    },
+    {
+      "label": "Earlier motion record",
+      "target": "file:robot_control/progress/2026-12-24-motion.md",
+      "section": "loss"
+    }
+  ],
+  "related": [
+    "straight-stop",
+    "braking-feedback",
+    "virtual-route"
+  ],
+  "sections": [
+    {
+      "id": "loss",
+      "title": "Same timeout, different targets",
+      "facts": {
+        "wait": "150 ms"
+      },
+      "severity": "note",
+      "student": "The host waited {wait} in both examples. Lose the request and the board keeps its old target. Lose only the reply and the board has already switched to zero. Compare the two rows at the instant the host gives up.",
+      "engineering": "Both schedules time out at {wait}. Request loss preserves the prior target at host return. Acknowledgement loss follows a successful zero-target update. Compare receiver samples independently of the host result."
+    },
+    {
+      "id": "order",
+      "title": "A renewal slips through",
+      "facts": {
+        "check": "50 ms",
+        "stop": "55 ms",
+        "receive": "359 ms",
+        "end": "360 ms",
+        "next": "709 ms",
+        "diff": "+654 ms"
+      },
+      "severity": "note",
+      "student": "In Late write, the earlier message passed its check at {check}. Stop became pending at {stop}. The message reached the board at {receive}, just before its permission ended at {end}. Both Stops disappeared, so the new deadline was {next}. Subtract the Stop time to get {diff}. One more ms makes the board refuse the message.",
+      "engineering": "The admission check at {check} preceded a pending Stop at {stop}. The delayed write arrived at {receive}, ahead of lease expiry at {end}. With both Stops lost, the lease moved to {next}, or {diff} relative to the notice. Delivery on the expiry tick is rejected."
+    },
+    {
+      "id": "busy",
+      "title": "The two clocks",
+      "facts": {
+        "delay": "146 ms",
+        "total": "596 ms"
+      },
+      "severity": "hold",
+      "student": "In Busy host, the computer has to wait for an earlier reply before it can send Stop. The first backup Stop starts {delay} after the notice. The computer finishes waiting after {total}. The board can run its own timeout in the meantime. The test cannot tell us how often this happens or how quickly real wheels stop.",
+      "engineering": "The outstanding operation holds the host lock. The first fallback Stop starts {delay} after notice and the host returns at {total}. Receiver expiry proceeds independently of host lock acquisition. The imposed schedule establishes neither field incidence nor loaded braking time."
+    }
+  ],
+  "help": {
+    "student": "Compare a missing Stop with a missing reply. Then pick Late write and check when the board’s target reaches zero.",
+    "engineering": "Compare request loss with acknowledgement loss. Inspect host return, expiry and target transitions in the late-write fixture."
+  },
+  "dataset": "notebook/data/manual-stop.json",
+  "order": 6
+}

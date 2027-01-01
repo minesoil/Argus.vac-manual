@@ -1,0 +1,95 @@
+{
+  "id": "electronics",
+  "title": "Which board receives the request?",
+  "area": "build",
+  "date": "2026-12-24",
+  "kind": "Electronics",
+  "tags": [
+    "electronics",
+    "wiring",
+    "Pi",
+    "Orange Pi",
+    "ESP32",
+    "Mega",
+    "TB6600",
+    "A4988",
+    "USB",
+    "firmware",
+    "V3.3",
+    "C1"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Direct control record",
+      "target": "file:robot_control/progress/2026-12-24-argus-direct.md",
+      "section": "path",
+      "primary": true
+    },
+    {
+      "label": "Older signal path",
+      "target": "file:robot_control/argus_avoidance/PI-ESP32-WIRING.md",
+      "section": "path"
+    },
+    {
+      "label": "Historical bench index",
+      "target": "file:archive/indexes/a4988-bench.md",
+      "section": "drivers"
+    },
+    {
+      "label": "Mega reference",
+      "target": "root:robot_control/firmware/mega/ArgusMega33/ArgusMega33.ino"
+    },
+    {
+      "label": "Firmware checks",
+      "target": "root:robot_control/firmware/mega/ArgusMega33/tests/host_check.cpp"
+    },
+    {
+      "label": "Link tests",
+      "target": "tests:test_usb_link33.py"
+    }
+  ],
+  "related": [
+    "bill-of-materials",
+    "manual-stop",
+    "field-history",
+    "evidence",
+    "camera-guard"
+  ],
+  "sections": [
+    {
+      "id": "path",
+      "title": "Follow the December message",
+      "facts": {
+        "date": "24 December",
+        "esp": "ESP32",
+        "version": "V3.3"
+      },
+      "severity": "note",
+      "student": "The {date} manual-control record puts the web page on the Orange Pi. The Pi passes requests over USB to the Arduino Mega. The older diagrams put the {esp} in this path. That board sits outside the recorded {version} route.",
+      "engineering": "The {date} installation record describes browser requests terminating on the Orange Pi with a direct USB link to the Arduino Mega. The {esp} command intermediary belongs to the earlier architecture and is absent from the {version} path."
+    },
+    {
+      "id": "drivers",
+      "title": "The driver names matter",
+      "facts": {
+        "current": "TB6600",
+        "legacy": "A4988"
+      },
+      "severity": "note",
+      "student": "The project parts list names two {current} motor drivers. The {legacy} material came from an earlier bench setup. Keep its wiring drawings with that experiment. The exact driver variant and terminal connections on the later machine remain unverified.",
+      "engineering": "The later bill of materials records two {current} drives. The {legacy} bench diagrams are historical and provide no terminal mapping for this assembly. Driver variant and terminal continuity remain undocumented."
+    },
+    {
+      "id": "timeout",
+      "title": "A timer on the board",
+      "facts": {
+        "lease": "350 ms"
+      },
+      "severity": "hold",
+      "student": "The Mega board lets a movement request last {lease} unless a new message renews it. The old controller page reported no automatic obstacle guard in manual mode. A zero target is the speed the board asks for. Even a reply cannot tell us when the wheels stopped.",
+      "engineering": "The Mega applies a renewable {lease} command timeout. The recorded manual path lacked automatic obstacle protection. A zero target or protocol reply establishes no measured wheel deceleration or rest."
+    }
+  ],
+  "order": 19
+}

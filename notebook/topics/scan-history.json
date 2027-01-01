@@ -1,0 +1,127 @@
+{
+  "id": "scan-history",
+  "title": "From the first C1 scan to a wall-following trial",
+  "area": "history",
+  "date": "2026-11-14",
+  "order": 138,
+  "kind": "Bench and floor records",
+  "tags": [
+    "C1",
+    "CP2102",
+    "RPLIDAR",
+    "serial",
+    "right wall",
+    "roaming",
+    "RPLIDAR C1",
+    "wall clearance",
+    "tethered trial",
+    "November"
+  ],
+  "links": [
+    {
+      "label": "Adapter arrival",
+      "target": "file:robot_control/progress/2026-11-14-cp2102-arrival.md",
+      "section": "bench"
+    },
+    {
+      "label": "Laptop bench result",
+      "target": "file:robot_control/progress/2026-11-14-c1-laptop-bench-test.md",
+      "section": "bench",
+      "primary": true
+    },
+    {
+      "label": "Roaming trial sequence",
+      "target": "file:robot_control/progress/2026-11-14-lidar-roaming.md",
+      "section": "room"
+    },
+    {
+      "label": "Implementation and later changes",
+      "target": "file:robot_control/LIDAR-ROAMING.md",
+      "section": "sweep"
+    },
+    {
+      "label": "Wall-following record",
+      "target": "file:robot_control/progress/2026-11-22-wall-follow-demo.md",
+      "section": "wall"
+    },
+    {
+      "label": "December indoor review",
+      "target": "file:robot_control/progress/2026-12-14-indoor.md",
+      "section": "wall"
+    }
+  ],
+  "related": [
+    "field-history",
+    "corner",
+    "motion-estimate",
+    "sweep-fit",
+    "electronics"
+  ],
+  "sections": [
+    {
+      "id": "bench",
+      "title": "A part arrived. What had actually been tested?",
+      "facts": {
+        "board": "CP2102",
+        "device": "C1",
+        "length": "3 seconds",
+        "samples": "4,153",
+        "markers": "9"
+      },
+      "severity": "note",
+      "student": "The {board} adapter arrival established that the part was available. Its labels could not prove that the connections or power were right. A separate laptop check read the {device} scanner’s identity and health and received distances for {length}. The stream had {samples} positive ranges with a quality signal and {markers} markers for new turns of the scanner. It said nothing yet about wheel movement.",
+      "engineering": "The {board} receipt documents availability, leaving connector, voltage and supply questions open. The subsequent laptop check established {device} identification, health and {length} of live ranging. The stream contained {samples} positive distances with nonzero quality and {markers} revolution markers. Motor behavior was outside this bench check."
+    },
+    {
+      "id": "sweep",
+      "title": "Why an empty direction stays unknown",
+      "facts": {
+        "bins": "72",
+        "step": "5°",
+        "groups": "36",
+        "broad": "10°",
+        "age": "600 ms"
+      },
+      "severity": "note",
+      "student": "The earlier system divided a full turn into {bins} slices of {step}. With readings in every slice, wall following could use them all. The coarser check paired neighbors into {groups} slices of {broad} and kept the nearest reading. If neither neighbor had a return, that direction stayed unknown. Scan age started when the sweep began, with a limit of {age}.",
+      "engineering": "The historical wall follower could consume {bins} complete {step} sectors. The fallback reduction used {groups} adjacent {broad} bins with the nearest available return. A pair with no valid return remained unknown and could not satisfy the coverage check. The acquisition-age limit was {age} from revolution start."
+    },
+    {
+      "id": "frame",
+      "title": "Why the scanner and wheels use different centers",
+      "facts": {
+        "offset": "80 mm",
+        "radius": "150 mm",
+        "yaw": "7.5°"
+      },
+      "severity": "note",
+      "student": "The earlier working estimate put the scanner {offset} ahead of the drive-wheel midpoint and used a body radius of {radius}. A later trial corrected the scanner heading to {yaw}. A distance starts at the scanner, so its direction and offset matter when deciding whether the whole body can turn. A picture on the phone used a separate copy of the scan.",
+      "engineering": "The trial profile assumed a {radius} body radius about the drive axle and a {offset} forward sensor offset. A subsequent trial used a corrected heading of {yaw}. Transforming returns into the body frame is necessary for swept-footprint reasoning. The phone map used an independent display stream without motion authority."
+    },
+    {
+      "id": "room",
+      "title": "Which run actually lasted a minute?",
+      "facts": {
+        "time": "60 s",
+        "limit": "20 s"
+      },
+      "severity": "note",
+      "student": "The supervised, tethered command-line trial ran for {time}. The observer reported no contact and the final record showed zero outputs. A different phone trial without a time limit ended early when the control session ended. The cause is unknown. The normal service still used a {limit} cap. None of this establishes reliable unattended roaming.",
+      "engineering": "The supervised tethered command-line run completed {time}, with zero final output and no reported contact. A separate uncapped phone attempt ended on loss of the control session. The record cannot distinguish operator action, page visibility or heartbeat loss. The regular service retained a {limit} cap. No unattended-duration result follows."
+    },
+    {
+      "id": "wall",
+      "title": "A later profile asked a narrower question",
+      "facts": {
+        "day": "14 December",
+        "timeout": "30 s",
+        "scans": "3",
+        "threshold": "0.30 m",
+        "bound": "0.1854 m"
+      },
+      "severity": "hold",
+      "student": "The {day} review described a right-wall trial with a {timeout} limit. A confirmed wall end or {scans} front-obstacle sweeps at or below {threshold} of modeled clearance could end the trial. The side bound of {bound} was an assumption. Neither the true closest gap nor a loaded stopping distance had been measured. Argus stays on HOLD.",
+      "engineering": "The {day} right-wall profile enforced a {timeout} timeout with termination on confirmed wall end or {scans} front-obstacle scans at modeled clearance no greater than {threshold}. The {bound} tracked-wall bound remained provisional. Physical minimum gap and loaded stopping distance were unresolved. HOLD applies."
+    }
+  ]
+}

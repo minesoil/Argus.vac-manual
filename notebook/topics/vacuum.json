@@ -1,0 +1,82 @@
+{
+  "id": "vacuum",
+  "title": "From the nozzle to the fan",
+  "area": "build",
+  "date": "2026-12-17",
+  "kind": "Design proposal",
+  "tags": [
+    "nozzle",
+    "bin",
+    "filter",
+    "blower",
+    "fan",
+    "San Ace",
+    "PLA",
+    "print",
+    "D01",
+    "N20",
+    "FLOW32",
+    "PETG"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Printable vacuum proposal",
+      "target": "file:robot_control/V1-PRINTABLE-VACUUM.md",
+      "section": "air",
+      "primary": true
+    },
+    {
+      "label": "Development plate",
+      "target": "file:robot_control/V1-PRINT-REGISTRY.md",
+      "section": "plate",
+      "primary": true
+    },
+    {
+      "label": "BOM and plans",
+      "target": "file:robot_control/V1-BUILD-PLAN.md",
+      "section": "fit"
+    }
+  ],
+  "related": [
+    "bill-of-materials",
+    "brush-width",
+    "layout"
+  ],
+  "sections": [
+    {
+      "id": "air",
+      "title": "Where a crumb would go",
+      "facts": {
+        "fan": "San Ace 40"
+      },
+      "severity": "note",
+      "student": "The plan aims to pick up dry crumbs on hard floors without a main roller. Side brushes feed the nozzle. A duct carries the air to a removable bin and filter. The available {fan} fan still has to show it can pull enough air through that filter.",
+      "engineering": "The proposed hard-floor system omits a main roller. Side brushes feed a ducted nozzle leading to a removable separator and filter. Filtered airflow and pickup with the available {fan} axial fan remain unmeasured."
+    },
+    {
+      "id": "fit",
+      "title": "Why the nozzle stayed a draft",
+      "facts": {
+        "front": "20 mm",
+        "old": "51 mm",
+        "nozzle": "9 mm"
+      },
+      "severity": "note",
+      "student": "A later estimate put the front gap near {front} with the back almost touching the floor. That replaced an earlier {old} estimate. The {nozzle} nozzle only checks fit. The angle of the chassis affects the whole air path.",
+      "engineering": "The reported front clearance fell to about {front} with near-zero rear clearance, superseding the {old} estimate. Chassis pitch constrains installation. The {nozzle} nozzle remains a fit-only prototype."
+    },
+    {
+      "id": "plate",
+      "title": "Read the print registry",
+      "facts": {
+        "plate": "D01",
+        "pieces": "48"
+      },
+      "severity": "hold",
+      "student": "The {plate} plate lists {pieces} pieces, including brackets, rails, seals and test shapes. The change from PETG to PLA followed printer availability. These parts have no documented slice, print, load test or heat test. The bin and filter dimensions remain open.",
+      "engineering": "Plate {plate} contains {pieces} development components including mounts, interfaces and coupons. Available PLA replaced the PETG assumption. Slicing, printing, thermal and structural suitability remain unverified. Bin and filter geometry is provisional."
+    }
+  ],
+  "order": 21
+}

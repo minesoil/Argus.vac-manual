@@ -1,0 +1,89 @@
+{
+  "id": "navigation-v36",
+  "title": "The same turn, two different endings",
+  "area": "simulations",
+  "date": "2026-12-26",
+  "kind": "Navigation study",
+  "tags": [
+    "V3.6",
+    "V3.5",
+    "Galley B",
+    "Office A",
+    "spin",
+    "recovery",
+    "274.2",
+    "turn"
+  ],
+  "view": null,
+  "links": [
+    {
+      "label": "Side-by-side results",
+      "target": "file:robot_control/navigation-v36/RESULTS.md",
+      "section": "galley",
+      "primary": true
+    },
+    {
+      "label": "Traces as source",
+      "target": "file:robot_control/navigation-v36/galley-comparison.svg",
+      "section": "galley"
+    },
+    {
+      "label": "Full study",
+      "target": "code:results/2026-12-26-v36/README.md"
+    },
+    {
+      "label": "Recovery tests",
+      "target": "tests:test_recovery_v36.py"
+    }
+  ],
+  "related": [
+    "navigation-v34",
+    "navigation-v37",
+    "missing-scan",
+    "movies"
+  ],
+  "sections": [
+    {
+      "id": "galley",
+      "title": "Galley B reached the timer",
+      "facts": {
+        "t": "274.2 s",
+        "l": "176°",
+        "r": "175°"
+      },
+      "severity": "note",
+      "student": "At {t} in Galley B the older planner asked to turn {l} left. The new planner chose {r} right. The older model stopped early. The new one reached the end of the timed run.",
+      "engineering": "In the matched Galley B case the requested yaw diverged at {t}, from {l} left to {r} right. The previous policy terminated early and the candidate reached TIMEOUT."
+    },
+    {
+      "id": "office",
+      "title": "Office A lost ground",
+      "facts": {
+        "t": "11.2 s",
+        "old": "45°",
+        "new": "30°",
+        "turns": "8",
+        "loss": "6.64"
+      },
+      "severity": "note",
+      "student": "At {t} in Office A both turned right. The angle changed from {old} to {new}. Both reached the timer, but the newer planner made {turns} extra turns and reached {loss} percentage points less floor.",
+      "engineering": "The Office A turn at {t} changed from {old} to {new} right. Timer completion was unchanged. The newer route added {turns} turns and lost {loss} percentage points of traversal."
+    },
+    {
+      "id": "count",
+      "title": "What the set shows",
+      "facts": {
+        "count": "48",
+        "a": "2",
+        "b": "4",
+        "n": "3",
+        "time": "8 s",
+        "distance": "12 cm"
+      },
+      "severity": "hold",
+      "student": "All {count} new runs reached the timer. Long spins rose from {a} to {b}. The study counts a spin after at least {n} turns lasting at least {time} while the axle stays within {distance} of the starting spot. None of this measures real wheel motion.",
+      "engineering": "The candidate reached all {count} timers while prolonged spins rose from {a} to {b}. An episode requires at least {n} turns over {time} or more before axle displacement reaches {distance}. No physical motion was measured."
+    }
+  ],
+  "order": 119
+}
