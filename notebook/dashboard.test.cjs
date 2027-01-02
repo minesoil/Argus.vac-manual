@@ -180,6 +180,42 @@ for(const engine of ['chromium','webkit']) {
     t.diagnostic(registry.movies.length+' distinct movies decoded and saved byte-for-byte');
   });
 
+  for(const input of ['keyboard','touch'])test(engine+' keeps the chapter fixed through repeated '+input+' reading changes',async t=>{
+    const {p}=await visit(t,engine,'snapshot',820);
+    const path='#topic=straight-stop&section=checks&case=renewal_before_commit_both_stops_lost&variant=candidate&step=39&edition=student';
+    await go(p,path,'.event-focus');
+    await stable(p,'#read-checks');
+    const bounds=()=>p.evaluate(()=>{
+      const title=document.getElementById('read-checks').getBoundingClientRect();
+      return {y:title.top,bar:document.querySelector('.topbar').getBoundingClientRect().bottom};
+    });
+    const start=await bounds(),controls=await stateOf(p);
+    assert.ok(start.y>=start.bar && start.y<250);
+    assert.match(await textOf(p,'.event-focus'),/\+250 ms/);
+    if(input==='keyboard'){
+      await p.locator('[data-level=student]').evaluate(b=>b.focus({preventScroll:true}));
+    }
+    for(let n=0;n<24;n++){
+      const edition=n%2?'student':'engineering';
+      if(input==='keyboard'){
+        await p.keyboard.press(n%2?'Shift+Tab':'Tab');
+        assert.equal(await p.evaluate(()=>document.activeElement.dataset.level),edition);
+        assert.ok(Math.abs((await bounds()).y-start.y)<2,'Tab to a visible sticky button must not move the reader');
+        await p.keyboard.press('Enter');
+      }else await level(p,edition);
+      const after=await bounds();
+      assert.ok(after.y>=after.bar && Math.abs(after.y-start.y)<2,'A round trip must not accumulate scroll drift');
+      assert.equal(await p.locator('[data-level='+edition+']').getAttribute('aria-pressed'),'true');
+      assert.deepEqual(await stateOf(p),controls);
+      assert.match(await textOf(p,'.event-focus'),/\+250 ms/);
+      assert.equal(await button(p,'Play').count(),1);
+    }
+    await p.reload();await p.locator('.event-focus').waitFor();
+    await stable(p,'#read-checks');
+    assert.deepEqual(await stateOf(p),controls);
+    assert.ok(Math.abs((await bounds()).y-start.y)<2);
+  });
+
   test(engine+' preserves a paused replay, chapter, warning, clock and chosen test',async t=>{
     const {p}=await visit(t,engine);
     await go(p,'','.first-trace');

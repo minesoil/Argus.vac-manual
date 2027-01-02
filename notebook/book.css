@@ -5,7 +5,12 @@
   --shade:#eaece4; --warn:#773d0b; --hot:#ffbc69; --aqua:#65e0c7; --gutter:clamp(16px,4.7vw,76px);
   --header:77px; --measure:66ch;
 }
-html { scroll-padding-top:calc(var(--nav-offset,var(--header)) + 1rem); -webkit-text-size-adjust:100%; }
+html { --reading-offset:calc(var(--nav-offset,var(--header)) + 1rem); -webkit-text-size-adjust:100%; }
+/* Clear the sticky bar for content links. Root scroll padding also moves the page when a visible header button gains focus. */
+#main, #main :where([id],[tabindex],a,button,input,select,textarea,summary), #statusline :where(a,button) {
+  scroll-margin-top:var(--reading-offset);
+}
+#main .viewer, #main .library {scroll-margin-top:calc(var(--reading-offset) + 15px)}
 body { font-family:var(--sans);font-size:1rem; font-variant-numeric:tabular-nums; }
 .page-width {width:min(1240px,100% - 2 * var(--gutter))}
 #page, #main, .file-content, #results, .explanation { overflow-wrap:anywhere; }
@@ -336,7 +341,7 @@ input[type=range] {appearance:auto;min-width:130px;width:100%;flex:1 1 120px;acc
 #file-content .archive-image img {display:block;width:100%;height:clamp(190px,36vh,440px);object-fit:contain;background:var(--paper);border:1px solid var(--line)}
 #file-content .archive-image span {display:block;padding-block:8px;font-size:.94rem}
 #file-content :where(pre,code) {font-size:.91rem}
-#file-content :is(h1,h2,h3,h4)[id] {scroll-margin-top:16px}
+#file-content :is(h1,h2,h3,h4)[id] {scroll-margin-top:calc(var(--reading-offset) + 16px)}
 #file-content .source-code {overflow-x:auto}
 #file-content .source-code>.source-line {width:max-content;min-width:100%}
 .explanation-origin span {display:block;overflow-wrap:anywhere;margin:7px 0}

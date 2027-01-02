@@ -93,7 +93,11 @@ function setEdition(level,save=true) {
     $('file-context').querySelectorAll('details').forEach((n,i)=>{n.open=!!open[i];});
   }
   book.lab?.redraw?.(); book.refresh?.();
-  if (anchor && before!=null && anchor.isConnected) scrollBy(0,anchor.getBoundingClientRect().top-before);
+  if (anchor && before!=null && anchor.isConnected) {
+    // Round the two positions separately. A fractional scrollBy can lose a pixel on every return in WebKit.
+    const topInDocument=scrollY+anchor.getBoundingClientRect().top;
+    scrollTo(scrollX,Math.round(topInDocument)-Math.round(before));
+  }
 }
 function currentRoute() {
   const p=params(),first=location.hash.slice(1).split('&')[0];
