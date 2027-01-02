@@ -1,5 +1,7 @@
 # Argus Vac Manual
 
+**3 January 2027 · HOLD** · [Why does the phone list Roam when only Manual is available?](https://github.com/minesoil/Argus_Vac_Main_Code/blob/2e8706f23fdb3be0fce51c1cdae10707a3d5997b/robot_control/argus_avoidance/results/2027-01-03-controller-path/README.md) The live service advertised manual input only. The earlier powered pilot used another controller, and the later USB qualification sent zero wheel targets.
+
 [Start coding](robot_control/LEARN.md) · [Build timeline](robot_control/TIMELINE.md) · [Compare two navigation runs](robot_control/navigation-v36/RESULTS.md) · [Find an earlier version](robot_control/INTEGRATION-HISTORY.md)
 
 The [V3.7 reliability checks](robot_control/navigation-v37/RESULTS.md) cover the simulator, Pi processing times and what the sensors could see in the dark. The physical robot still runs the V3.3 manual controller.

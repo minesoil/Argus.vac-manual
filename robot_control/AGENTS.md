@@ -1,8 +1,10 @@
 # Argus manual contributors
 
-**HOLD · 2 January 2027.** Read the [current robot priorities](https://github.com/minesoil/Argus_Vac_Main_Code/blob/main/robot_control/AGENTS.md)
-before choosing work. The immediate question is whether the stationary
-camera can measure an independent floor length accurately enough.
+**HOLD · 3 January 2027.** Read the [current robot priorities](https://github.com/minesoil/Argus_Vac_Main_Code/blob/main/robot_control/AGENTS.md)
+before choosing work. The [controller check](https://github.com/minesoil/Argus_Vac_Main_Code/blob/2e8706f23fdb3be0fce51c1cdae10707a3d5997b/robot_control/argus_avoidance/results/2027-01-03-controller-path/README.md)
+found that the active service offered manual driving only. Identify the exact
+program proposed for autonomous output on the current hardware. Carry prior
+evidence forward. Repeat a measurement only when it can resolve a specific gap.
 
 Keep the lead, executor and reviewer focused on one decision. Cite the run,
 date, units, result and uncertainty. Keep simulated results, stopped sensor
