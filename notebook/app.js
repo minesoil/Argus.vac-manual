@@ -3,7 +3,7 @@
 const book = {
   level: 'student', topics: [], tests: [], code: [], movies: [], search: {}, guides: {}, studies: [],
   current: '', date: '', serial: 0, lab: null, refresh: null, testFilter: {}, lists: {},
-  labels: new Map(), head: '', anchor: '', resume: new Map()
+  labels: new Map(), head: '', anchor: '', resume: new Map(), pendingChapter: null
 };
 const say = (student, engineering) => book.level === 'engineering' ? engineering : student;
 const page = $('page');
@@ -52,6 +52,32 @@ function message(text) {
   $('message').textContent=text; $('message').hidden=!text;
   clearTimeout(book.toast); book.toast=setTimeout(()=>{$('message').hidden=true;},4800);
 }
+function writeHistory(method,data,hash,privateNavigation=false) {
+  try {history[method](data,'',hash);return true;}
+  catch (e) {
+    if(e?.name!=='SecurityError')throw e;
+    let text=say('The address could not catch up. Use Copy link to save your place.',
+      'The browser limited history updates. Copy link uses the current selection.');
+    if(privateNavigation)text=method==='pushState' ?
+      say('The browser paused navigation. Try the PC link again in a moment.',
+        'The browser limited history updates. Retry the PC link when the limit clears.') :
+      say('This reading changed. The address stayed the same.',
+        'The browser limited address updates. The current reading stays on this PC.');
+    if($('message').hidden||$('message').textContent!==text)message(text);
+    return false;
+  }
+}
+function topicControls(p,topic) {
+  if(topic==='movies'&&book.lists.movies) {
+    if(book.lists.movies==='All')p.delete('group');else p.set('group',book.lists.movies);
+  }
+  if(book.current==='topic|'+topic) {
+    for(const [key,value] of Object.entries(book.lab?.serialize?.()||{}))p.set(key,String(value));
+  }
+}
+function readingSection(topic) {
+  return book.pendingChapter?.topic===topic ? book.pendingChapter.section : params().get('section');
+}
 function setParams(changes) {
   const p=params(),first=location.hash.slice(1).split('&')[0]||'home';
   const plain=!first.includes('=');
@@ -59,15 +85,14 @@ function setParams(changes) {
   for (const [k,v] of Object.entries(changes)) {
     if (v==null || v==='') p.delete(k); else p.set(k,v);
   }
-  const hash='#'+(plain?first+(p.size?'&':''):'')+p.toString();
-  if (hash===location.hash) return;
-  try {history.replaceState(history.state,'',hash);}
-  catch (e) {
-    if (e.name!=='SecurityError') throw e;
-    // Very rapid actions can temporarily exhaust the browser's URL update budget.
-    message(say('The address could not catch up. Use Copy link to save your place.',
-      'The browser limited history updates. Copy link reads the current selection.'));
+  const topic=p.get('topic');
+  if(topic&&book.current==='topic|'+topic) {
+    if(book.pendingChapter?.topic===topic)p.set('section',book.pendingChapter.section);
+    p.set('edition',book.level);topicControls(p,topic);
   }
+  const hash='#'+(plain?first+(p.size?'&':''):'')+p.toString();
+  const privateNavigation=OWNER&&(first==='owner'||first==='pc');
+  if(hash===location.hash||writeHistory('replaceState',history.state,hash,privateNavigation))book.pendingChapter=null;
 }
 function setEdition(level,save=true) {
   const candidates=page.hidden?document.querySelectorAll('#file-content [id^="section-"]'):
@@ -120,7 +145,7 @@ function shareURL() {
   if (!Object.hasOwn(pageName,area) && area!=='topic') return '';
   const p=new URLSearchParams();
   if (key) p.set(({topic:'topic',files:'file',tests:'test'})[area],key);
-  const section=params().get('section');
+  const section=area==='topic'?readingSection(key):params().get('section');
   if (section && (area==='topic'&&(topicById(key)?.sections.some(s=>s.id===section)||section==='experiment'&&book.lab||section==='sources') ||
       area==='files' && $('section-'+section))) p.set('section',section);
   if (area==='home' && book.homeAfter) p.set('comparison','after');
@@ -129,9 +154,8 @@ function shareURL() {
   if (area==='tests'&&!key) for(const field of ['suite','subsystem','date','version','study','platform','status']) {
     if(book.testFilter[field]) p.set(field,book.testFilter[field]);
   }
-  const group=area==='topic'&&key==='movies'?'movies':area;
-  if (book.lists[group] && book.lists[group]!=='All') p.set('group',book.lists[group]);
-  if (area==='topic' && book.lab?.serialize) for(const [k,v] of Object.entries(book.lab.serialize())) p.set(k,String(v));
+  if(area==='topic')topicControls(p,key);
+  else if(book.lists[area]&&book.lists[area]!=='All')p.set('group',book.lists[area]);
   if (area==='tests' && key && book.tests.find(m=>m.path===key)?.tests.some(t=>String(t.line)===params().get('line'))) p.set('line',params().get('line'));
   const v=$('file-content').querySelector('video');
   if (area==='files' && v && Number.isFinite(v.currentTime)) p.set('t',v.currentTime.toFixed(2));
@@ -402,9 +426,10 @@ function collection(area) {
     }
   }
 }
+function sectionNode(key) {return key==='experiment'?$('experiment'):$('read-'+key);}
 function gotoSection(key) {
   if (!key) {book.anchor='';return;}
-  const n=key==='experiment'?$('experiment'):$('read-'+key);
+  const n=sectionNode(key);
   if (!n) return;
   book.anchor=n.id;n.focus({preventScroll:true});n.scrollIntoView();
 }
@@ -431,7 +456,7 @@ async function topicView(topic,seq) {
   const jumpList=node('div','link-row reading-links',link('Library','#files'));
   if(topic.sections.length) jumpList.prepend(link('Read the explanation','#topic='+id+'&section='+topic.sections[0].id));
   jumpList.append(link('Evidence & source','#topic='+id+'&section=sources'));
-  const viewer=node('section','experiment');viewer.id='experiment';
+  const viewer=node('section','experiment');viewer.id='experiment';viewer.tabIndex=-1;
   if (topic.view) {
     viewer.append(phrase('Loading the saved example…','Loading the recorded dataset…'));
     rail.append(link('Experiment','#topic='+id+'&section=experiment'));
@@ -506,7 +531,7 @@ async function topicView(topic,seq) {
         'The viewer could not load a verified dataset. The reading and evidence links remain available.'),action('Retry example',()=>navigate(true)));
     }
   }
-  if(seq===book.serial)gotoSection(params().get('section'));
+  if(seq===book.serial)gotoSection(readingSection(id));
 }
 function movieRow(m) {
   const a=link('',fileHash(m.path),'movie-row');
@@ -793,11 +818,11 @@ function browsePC(preset) {
 function openPC(topic='',connection='') {
   if (!OWNER||!privateItems.size) return;
   if (topic && !pcTopics.has(topic)) return;
+  if(currentRoute()[0]!=='pc'&&!writeHistory('pushState',null,'#pc',true))return;
   if (topic) {
     Object.assign(pc,pcDefaults,{topic,connection});
     $('search').value='';
   }
-  if (currentRoute()[0]!=='pc') history.pushState(null,'','#pc');
   void navigate(true);
 }
 function pcOverview() {
@@ -913,7 +938,7 @@ function pcContext(ctx,item) {
 }
 function openOwner(id) {
   if (!OWNER||!privateItems.has(id))return;
-  history.pushState({item:id},'','#owner');
+  if(!writeHistory('pushState',{item:id},'#owner',true))return;
   void navigate(true);
 }
 async function showOwner(id) {
@@ -979,13 +1004,14 @@ function setMenu(open) {
 }
 async function navigate(force=false) {
   const [area,key]=currentRoute(),signature=area+'|'+(key||'');
+  if(book.current!==signature)book.pendingChapter=null;
   const level=params().get('edition');
   if (level==='student'||level==='engineering')setEdition(level,false);
   setMenu(false);
   $('share').disabled=area==='owner'||area==='pc';
   if (!force && book.current===signature && area==='owner') return;
   if (!force && book.current===signature && area==='topic'&&book.lab?.restore) {
-    book.lab.restore();gotoSection(params().get('section'));return;
+    book.lab.restore();gotoSection(readingSection(key));return;
   }
   const seq=++book.serial;
   book.current=signature;
@@ -1051,8 +1077,14 @@ function events() {
     catch {window.prompt('Copy this public link',url);}
   };
   for (const b of document.querySelectorAll('[data-level]')) b.onclick=()=>setEdition(b.dataset.level);
-  addEventListener('hashchange',()=>void navigate());
-  addEventListener('popstate',()=>{if(OWNER && currentRoute()[0]==='owner' && history.state?.item!==state.owner?.id)void navigate(true);});
+  addEventListener('hashchange',()=>{book.pendingChapter=null;void navigate();});
+  addEventListener('popstate',()=>{
+    const pending=book.pendingChapter;
+    book.pendingChapter=null;
+    const [area,key]=currentRoute();
+    if(OWNER&&area==='owner'&&key!==state.owner?.id)void navigate(true);
+    else if(area==='topic'&&pending?.topic===key&&pending.hash===location.hash)void navigate();
+  });
   addEventListener('keydown',e=>{
     if (e.key==='Escape' && $('finder').open) {e.preventDefault();$('finder').close();return;}
     if (e.key==='Escape' && $('menu').getAttribute('aria-expanded')==='true') {setMenu(false);$('menu').focus();}
@@ -1065,9 +1097,14 @@ function events() {
     if ($('finder').open) $('finder').close();
     if (!a.getAttribute('href')?.startsWith('#')) return;
     const p=new URLSearchParams(a.hash.slice(1));
-    if(p.has('topic')&&p.get('topic')===currentRoute()[1]&&p.has('section')) {
-      e.preventDefault();const q=params();q.set('section',p.get('section'));
-      history.pushState(null,'','#'+q.toString());gotoSection(p.get('section'));return;
+    const [area,topic]=currentRoute(),section=p.get('section');
+    if(area==='topic'&&p.get('topic')===topic&&section&&sectionNode(section)) {
+      e.preventDefault();
+      const q=params();q.set('section',section);q.set('edition',book.level);topicControls(q,topic);
+      const hash='#'+q.toString();
+      book.pendingChapter=hash===location.hash||writeHistory('pushState',null,hash) ?
+        null : {topic,section,hash:location.hash};
+      gotoSection(section);return;
     }
     if(a.hash===location.hash) {e.preventDefault();if (p.has('file')) void route({reveal:true});else if(!p.has('topic'))void navigate(true);}
   });

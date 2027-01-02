@@ -118,6 +118,26 @@ const pauseAt=async (p,step)=>{
 const stateOf=p=>p.locator('#experiment').evaluate(el=>[...el.querySelectorAll('select,input')].map(n=>n.value));
 const opt=(p,name,value)=>p.getByLabel(name,{exact:true}).selectOption(String(value));
 const button=(p,name)=>p.getByRole('button',{name,exact:true});
+async function limitHistory(p) {
+  await p.addInitScript(()=>{
+    window.deniedHistory={};
+    for(const method of ['pushState','replaceState']) {
+      const write=history[method].bind(history);
+      history[method]=(...args)=>{
+        if(window.deniedHistory[method])throw new DOMException('Browser rate limit','SecurityError');
+        return write(...args);
+      };
+    }
+  });
+}
+const denyHistory=(p,settings)=>p.evaluate(value=>{window.deniedHistory=value;},settings);
+const fragment=url=>new URLSearchParams(new URL(url).hash.slice(1));
+const chapter=async(p,topic,section)=>{
+  await p.locator(`.rail a[href="#topic=${topic}&section=${section}"]`).click();
+  const id=section==='experiment'?'experiment':'read-'+section;
+  await p.locator('#'+id+':focus').waitFor();
+  await stable(p,'#'+id);
+};
 const stable=async(p,selector)=>{
   await p.waitForFunction(s=>{
     const n=document.querySelector(s);if(!n)return false;
@@ -214,6 +234,167 @@ for(const engine of ['chromium','webkit']) {
     await stable(p,'#read-checks');
     assert.deepEqual(await stateOf(p),controls);
     assert.ok(Math.abs((await bounds()).y-start.y)<2);
+  });
+
+  test(engine+' denied history keeps the visible chapter and shares the full replay selection',async t=>{
+    const {p}=await visit(t,engine,'snapshot',820);
+    await limitHistory(p);
+    const initial='#topic=straight-stop&section=before&case=renewal_before_commit_both_stops_lost&variant=unchanged&step=20&edition=student';
+    await go(p,initial,'.event-focus');
+    const start=await stateOf(p);
+    const length=await p.evaluate(()=>history.length);
+    await denyHistory(p,{replaceState:true,pushState:true});
+    await opt(p,'Inspect events from','candidate');
+    await button(p,'First zero').click();
+    await level(p,'engineering');
+    const changed=await stateOf(p);
+    assert.notDeepEqual(changed,start);
+    assert.match(await textOf(p,'.event-focus'),/\+250 ms/);
+    await chapter(p,'straight-stop','checks');
+    assert.equal(new URL(p.url()).hash,initial);
+    assert.equal(await p.evaluate(()=>history.length),length);
+    assert.match(await textOf(p,'#message'),/browser limited history updates/i);
+    const shared=fragment(await copy(p));
+    for(const [field,value] of Object.entries({section:'checks',edition:'engineering',variant:'candidate',step:changed.at(-1)}))
+      assert.equal(shared.get(field),value,field);
+    assert.deepEqual(await stateOf(p),changed);
+    assert.ok(await button(p,'Play').isVisible());
+
+    await denyHistory(p,{replaceState:true});
+    await chapter(p,'straight-stop','confirmation');
+    const recovered=fragment(p.url());
+    assert.equal(recovered.get('section'),'confirmation');
+    for(const field of ['edition','case','variant','step'])assert.equal(recovered.get(field),shared.get(field));
+    assert.deepEqual(await stateOf(p),changed);
+    await p.goBack();
+    await p.locator('#read-before:focus').waitFor();
+    assert.deepEqual(await stateOf(p),start);
+    assert.equal(await p.locator('html').getAttribute('data-edition'),'student');
+    assert.equal(fragment(await copy(p)).get('section'),'before');
+    await p.goForward();
+    await p.locator('#read-confirmation:focus').waitFor();
+    assert.deepEqual(await stateOf(p),changed);
+
+    await denyHistory(p,{pushState:true});
+    await chapter(p,'straight-stop','experiment');
+    assert.equal(fragment(p.url()).get('section'),'confirmation');
+    assert.equal(fragment(await copy(p)).get('section'),'experiment');
+    const backLength=await p.evaluate(()=>history.length);
+    await level(p,'student');
+    assert.equal(await p.evaluate(()=>history.length),backLength);
+    const replaced=fragment(p.url());
+    assert.equal(replaced.get('section'),'experiment');
+    assert.equal(replaced.get('edition'),'student');
+    assert.deepEqual(await stateOf(p),changed);
+    await chapter(p,'straight-stop','checks');
+    assert.equal(fragment(await copy(p)).get('section'),'checks');
+    await p.goBack();
+    await p.locator('#read-before:focus').waitFor();
+    assert.equal(fragment(await copy(p)).get('section'),'before');
+    await p.goForward();
+    await p.locator('#experiment:focus').waitFor();
+    assert.equal(fragment(await copy(p)).get('section'),'experiment');
+    assert.deepEqual(await stateOf(p),changed);
+    await denyHistory(p,{pushState:true,replaceState:true});
+    await level(p,'engineering');
+    assert.equal(fragment(p.url()).get('edition'),'student');
+    await denyHistory(p,{pushState:true});
+    await button(p,'Previous').click();
+    assert.equal(fragment(p.url()).get('edition'),'engineering');
+    assert.notDeepEqual(await stateOf(p),changed);
+    await button(p,'Play').click();
+    await chapter(p,'straight-stop','checks');
+    assert.ok(await button(p,'Pause').isVisible());
+    await button(p,'Pause').click();
+  });
+
+  test(engine+' denied chapter writes retain the movie group and discard pending state on public navigation',async t=>{
+    const {p}=await visit(t,engine,'snapshot',820);
+    await limitHistory(p);
+    await go(p,'#topic=movies&section=play&edition=student','.movie-row');
+    const [first,group]=[...new Set(registry.movies.map(m=>m.version))];
+    await denyHistory(p,{replaceState:true});
+    await button(p,first).click();
+    assert.equal(fragment(p.url()).get('group'),null);
+    await denyHistory(p,{});
+    await level(p,'engineering');
+    assert.equal(fragment(p.url()).get('group'),first);
+    assert.equal(fragment(p.url()).get('edition'),'engineering');
+    await p.reload();
+    await p.locator('.movie-row').first().waitFor();
+    assert.equal(await button(p,first).getAttribute('aria-pressed'),'true');
+    assert.equal(await p.locator('html').getAttribute('data-edition'),'engineering');
+    await denyHistory(p,{replaceState:true,pushState:true});
+    await button(p,group).click();
+    await chapter(p,'movies','versions');
+    const shared=fragment(await copy(p));
+    assert.equal(shared.get('section'),'versions');
+    assert.equal(shared.get('group'),group);
+    await denyHistory(p,{replaceState:true});
+    await chapter(p,'movies','limit');
+    assert.equal(fragment(p.url()).get('group'),group);
+    assert.equal(await button(p,group).getAttribute('aria-pressed'),'true');
+    await denyHistory(p,{replaceState:true,pushState:true});
+    await chapter(p,'movies','versions');
+    assert.equal(fragment(await copy(p)).get('section'),'versions');
+    await go(p,'#topic=school-lab&section=hold','#read-hold');
+    assert.equal(fragment(await copy(p)).get('section'),'hold');
+    await p.goBack();
+    await p.locator('#read-limit:focus').waitFor();
+    const restored=fragment(await copy(p));
+    assert.equal(restored.get('section'),'limit');
+    assert.equal(restored.get('group'),group);
+  });
+
+  test(engine+' denies private history pushes without opening or sharing a PC record',async t=>{
+    const {p}=await visit(t,engine,'snapshot',820);
+    await limitHistory(p);
+    const id='history-fixture-'+'a'.repeat(24),title='Synthetic local note.md';
+    const item={id,title,category:'Tests',sourceFamily:'Fixture',canDownload:true,bytes:16,aliases:[],
+      provenanceRecords:1,artifactType:'document',readingSections:[{topic:'straight-stop',section:'checks',relation:'study-source'}]};
+    let reads=0;
+    await p.route(base,route=>route.fulfill({contentType:'text/html',
+      body:read('index.html').toString().replace('<html ','<html data-private-library ')}));
+    await p.route(base+'_library/index',route=>route.fulfill({json:{items:[item]}}));
+    await p.route(base+'_library/text/**',route=>{reads++;return route.fulfill({body:'Synthetic note.\n'});});
+    await go(p,'#topic=straight-stop&section=sources&edition=student','#read-sources');
+    const library=p.getByRole('button',{name:/Study records on this PC/});
+    await denyHistory(p,{pushState:true});
+    await library.click();
+    assert.equal(fragment(p.url()).get('section'),'sources');
+    assert.equal(await p.locator('#files').isHidden(),true);
+    assert.match(await textOf(p,'#message'),/try the PC link/i);
+    assert.ok(!(await copy(p)).href.includes(id));
+    assert.equal(await p.evaluate(()=>history.state?.item),undefined);
+    await denyHistory(p,{});
+    await library.click();
+    await p.locator('#pc-overview h3').waitFor();
+    if(!(await p.locator('.pc-item').isVisible()))await p.locator('#file-list-toggle').click();
+    const row=p.locator('.pc-item').filter({hasText:title});
+    await denyHistory(p,{pushState:true});
+    await row.click();
+    assert.equal(new URL(p.url()).hash,'#pc');
+    assert.equal(await p.locator('#share').isDisabled(),true);
+    assert.equal(await p.evaluate(()=>shareURL()),'');
+    assert.equal(await p.evaluate(()=>history.state?.item),undefined);
+    assert.equal(await p.locator('#viewer').isHidden(),true);
+    assert.equal(reads,0);
+    await denyHistory(p,{});
+    await row.click();
+    await p.locator('#file-content').getByText('Synthetic note.').waitFor();
+    assert.equal(reads,1);
+    assert.equal(new URL(p.url()).hash,'#owner');
+    assert.equal(await p.evaluate(()=>shareURL()),'');
+    await denyHistory(p,{replaceState:true});
+    await level(p,'engineering');
+    assert.equal(new URL(p.url()).hash,'#owner');
+    assert.equal(await p.evaluate(()=>history.state?.item),id);
+    assert.equal(await p.locator('#share').isDisabled(),true);
+    assert.match(await textOf(p,'#message'),/the current reading stays on this PC/i);
+    assert.doesNotMatch(await textOf(p,'#message'),/copy link/i);
+    await p.goBack();
+    await p.locator('#pc-overview h3').waitFor();
+    assert.equal(await p.locator('#share').isDisabled(),true);
   });
 
   test(engine+' preserves a paused replay, chapter, warning, clock and chosen test',async t=>{
